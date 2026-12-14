@@ -1,5 +1,15 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.7 — meer Pro Gear
+Nieuw bij Pro Gear (standaard uit; zet aan met "Toon Pro Gear" op de pagina Gear):
+- Water en overstroming: reddingsvest per persoon, waadpak of hoge laarzen, draagbaar waterfilter per persoon, watervaten van 200 L of een regenton met filter.
+- Communicatie: Meshtastic LoRa-apparaten, satellietcommunicator, wereldontvanger/kortegolfradio.
+- Medisch: traumakit (IFAK).
+- Zelfvoorziening: handgraanmolen, hout- of raketkacheltje, zadenvoorraad (niet-hybride), tuingereedschap.
+- Overig: faradayzak, fiets met aanhanger of bakfiets, slaapzak voor vier seizoenen, tent.
+- Pepperspray en stroomstootwapen, met de notitie dat ze in Nederland verboden zijn voor burgers.
+- Bij de diepe voorraad: tarwekorrels (gevacumeerd). Ze staan standaard uit; zet ze aan als je een graanmolen hebt.
+
 ## 3.6
 - Calorieën volgens het Voedingscentrum: 2500 kcal per man/jongen en 2000 kcal per vrouw/meisje per dag (was 2400 en 1900). Alle voedselhoeveelheden worden automatisch ongeveer 4–5% groter.
 - Had je deze waarden zelf aangepast, dan blijven jouw getallen staan.

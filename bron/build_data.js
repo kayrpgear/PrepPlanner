@@ -246,9 +246,38 @@ NEWGEAR.forEach(([id, group, cat, nl, en, basis, norm, u, pack, note, calc]) => 
   gear.push(g);
 });
 
+// ---------- 3.7: extra Pro Gear (Kay) ----------
+const PRO37 = [
+  ['p-lifejacket', 'gear', 'safety-and-specialist-equipment', 'Reddingsvest', 'Life jacket', 'person', 1, ['stuks', 'pcs'], 1, ['Hoort bij de boot. Let op de juiste maat, ook voor kinderen.', 'Goes with the boat. Check the right size, also for children.']],
+  ['p-waders', 'gear', 'safety-and-specialist-equipment', 'Waadpak of hoge laarzen', 'Waders or high boots', 'adult', 1, ['stuks', 'pcs'], 1],
+  ['p-portfilter', 'gear', 'water-and-purification', 'Draagbaar waterfilter (Sawyer/LifeStraw)', 'Portable water filter (Sawyer/LifeStraw)', 'person', 1, ['stuks', 'pcs'], 1, ['Voor in de evacuatierugzak; het grote filter blijft thuis.', 'For the evacuation backpack; the large filter stays at home.']],
+  ['p-watertank', 'gear', 'water-and-purification', 'Watervat 200 L of regenton met filter', '200 L water drum or rain barrel with filter', 'household', 2, ['stuks', 'pcs'], 1, ['Voor langere uitval van de waterleiding. Kraanwater ververs je elk half jaar, of je gebruikt een waterconserveringsmiddel.', 'For longer water outages. Refresh tap water every six months, or use a water preserver.']],
+  ['p-meshtastic', 'gear', 'communication-and-navigation', 'Meshtastic LoRa-apparaat', 'Meshtastic LoRa device', 'household', 2, ['stuks', 'pcs'], 1, ['Tekstberichten zonder gsm-netwerk; vergunningsvrij. Werkt het best als buren of familie er ook een hebben.', 'Text messages without a mobile network; licence-free. Works best when neighbours or family have one too.']],
+  ['p-satcom', 'gear', 'communication-and-navigation', 'Satellietcommunicator (bijv. Garmin inReach)', 'Satellite communicator (e.g. Garmin inReach)', 'household', 1, ['stuks', 'pcs'], 1, ['Berichten en SOS via satelliet; vaak met abonnement.', 'Messages and SOS via satellite; usually needs a subscription.']],
+  ['p-shortwave', 'gear', 'communication-and-navigation', 'Wereldontvanger / kortegolfradio', 'World receiver / shortwave radio', 'household', 1, ['stuks', 'pcs'], 1, ['Nieuws van buiten de regio als lokale zenders uitvallen.', 'News from outside the region when local stations fail.'], 'AA', 4],
+  ['p-ifak', 'gear', 'medical-and-first-aid', 'Traumakit (IFAK)', 'Trauma kit (IFAK)', 'household', 1, ['sets', 'sets'], 1, ['Israëlische drukverbanden, hemostatisch gaas, chest seals en een verbandschaar. Volg een cursus.', 'Israeli bandages, haemostatic gauze, chest seals and trauma shears. Take a course.']],
+  ['p-mill', 'gear', 'cooking-and-food-preparation', 'Handgraanmolen', 'Manual grain mill', 'household', 1, ['stuks', 'pcs'], 1, ['Nodig voor de tarwekorrels in de diepe voorraad.', 'Needed for the wheat berries in deep storage.']],
+  ['p-rocketstove', 'gear', 'cooking-and-food-preparation', 'Hout- of raketkacheltje (bijv. Kelly Kettle)', 'Wood or rocket stove (e.g. Kelly Kettle)', 'household', 1, ['stuks', 'pcs'], 1, ['Koken zonder gas, op takjes en hout. Alleen buiten gebruiken.', 'Cook without gas, on twigs and wood. Use outdoors only.']],
+  ['p-seeds', 'gear', 'self-reliance-knowledge', 'Zadenvoorraad (niet-hybride)', 'Seed stock (non-hybrid)', 'household', 1, ['sets', 'sets'], 1, ['Niet-hybride zaden kun je zelf weer opkweken. Koel, droog en donker bewaren.', 'Non-hybrid seeds can be saved and regrown. Store cool, dry and dark.']],
+  ['p-gardentools', 'gear', 'self-reliance-knowledge', 'Tuingereedschap (spade, hark, schoffel)', 'Garden tools (spade, rake, hoe)', 'household', 1, ['sets', 'sets'], 1],
+  ['p-faraday', 'gear', 'power-and-energy', 'Faradayzak of -kooi', 'Faraday bag or cage', 'household', 2, ['stuks', 'pcs'], 1, ['Voor een reserve-radio, telefoon en powerbank.', 'For a spare radio, phone and power bank.']],
+  ['p-cargobike', 'gear', 'storage-and-evacuation', 'Fiets met aanhanger of bakfiets', 'Bicycle with trailer or cargo bike', 'household', 1, ['stuks', 'pcs'], 1, ['Evacueren en water halen zonder brandstof.', 'Evacuate and fetch water without fuel.']],
+  ['p-sleepbag', 'gear', 'lighting-heating-and-shelter', 'Slaapzak (vier seizoenen)', 'Sleeping bag (four-season)', 'person', 1, ['stuks', 'pcs'], 1],
+  ['p-tent', 'gear', 'lighting-heating-and-shelter', 'Tent', 'Tent', 'household', 1, ['stuks', 'pcs'], 1],
+  ['p-pepper', 'gear', 'safety-and-specialist-equipment', 'Pepperspray', 'Pepper spray', 'adult', 1, ['stuks', 'pcs'], 1, ['In Nederland verboden voor burgers (Wet wapens en munitie). Alleen waar de wet het toestaat.', 'Prohibited for civilians in the Netherlands. Only where the law allows it.']],
+  ['p-stungun', 'gear', 'safety-and-specialist-equipment', 'Stroomstootwapen', 'Stun gun', 'household', 1, ['stuks', 'pcs'], 1, ['In Nederland verboden voor burgers (Wet wapens en munitie). Alleen waar de wet het toestaat.', 'Prohibited for civilians in the Netherlands. Only where the law allows it.'], '9V', 1]
+];
+PRO37.forEach(([id, group, cat, nl, en, basis, norm, u, pack, note, battery, cells]) => {
+  gear.push({ id, active: true, owned: false, group, cat, name: L(nl, en), kind: 'once', basis, norm,
+    unit: u[0] === u[1] ? u[0] : L(u[0], u[1]), pack, battery: battery || '', cells: cells || 0, note: note ? L(note[0], note[1]) : '', link: '', proGear: true, since: 4 });
+});
+food.push({ id: 'f-wheat', active: false, owned: false, period: 'long', cat: 'grains-v2', name: L('Tarwekorrels, gevacumeerd', 'Wheat berries, vacuum-sealed'),
+  unit: 'g', daily: 30, kcal: 340, pack: 1000, shelf: L('25–30 jr', '25–30 yr'), seal: true, since: 4, link: '',
+  note: L('Pro: staat uit. Zet aan als je een handgraanmolen hebt, en verlaag dan de rijst zodat de calorieën kloppen.', 'Pro: off by default. Switch on if you have a manual grain mill, and lower the rice so the calories still add up.') });
+
 const FOOD_CATS = [
   ['breakfast-spreads', 'Ontbijt & beleg', 'Breakfast & spreads', 'f5 f6 f7 f8 f9 f10 f11 f33 f-coffee'],
-  ['grains-v2', 'Rijst, pasta & granen', 'Rice, pasta & grains', 'f16 f17 f12 f18 f40 f42'],
+  ['grains-v2', 'Rijst, pasta & granen', 'Rice, pasta & grains', 'f16 f17 f12 f18 f40 f42 f-wheat'],
   ['legumes-v2', 'Peulvruchten', 'Legumes', 'f22 f41 f59'],
   ['vegetables-soup', 'Groente & soep', 'Vegetables & soup', 'f19 f20 f21 f45 f36'],
   ['fish-meat-egg', 'Vis, vlees & ei', 'Fish, meat & egg', 'f14 f15 f-meat f-mackerel f38 f44'],
@@ -337,7 +366,7 @@ const contacts = CONTACTS.map((a, i) => ({ id: 'c' + i, name: L(a[0], a[1]), pho
 cats.food.set('other', { id: 'other', label: L('Overig', 'Other') });
 cats.gear.set('other', { id: 'other', label: L('Overig', 'Other') });
 const result = {
-  schema: 3, catVersion: 2, listVersion: 3, settings,
+  schema: 3, catVersion: 2, listVersion: 4, settings,
   categories: { food: [...cats.food.values()], gear: [...cats.gear.values()] },
   food, gear, planning, contacts, iceContact: { name: '', phone: '' },
   specialOwned: {}, trash: [], proGearEnabled: false
