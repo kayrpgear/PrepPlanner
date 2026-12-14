@@ -2,7 +2,7 @@
   "id": "./",
   "name": "PrepPlanner",
   "short_name": "PrepPlanner",
-  "description": "Offline noodvoorraad planner / emergency supply planner",
+  "description": "Noodvoorraad planner / emergency supply planner",
   "start_url": "./PrepPlanner.html",
   "scope": "./",
   "display": "standalone",

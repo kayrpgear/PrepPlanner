@@ -1,5 +1,8 @@
 # PrepPlanner 3.0 — wat is er veranderd
 
+## 3.0.1
+- Teksten "Offline · lokaal opgeslagen" en "Offline · direct herberekend" weggehaald (klopt niet meer nu de app ook als website draait). Privacymelding bij Noodplanning aangepast: je gegevens blijven op dit apparaat.
+
 Basis: Engelse PrepPlanner 2.0 (V2) en Nederlandse Noodvoorraad 1.1 (hersteld). Uiterlijk en functies zijn gelijk gebleven; de code is opnieuw opgebouwd.
 
 ## Eén app, twee talen

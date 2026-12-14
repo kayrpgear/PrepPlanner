@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.0';
+  var VERSION = '3.0.1';
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
     WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort';
   var OLD_KEYS = ['prepplanner_project_en_v1_1', 'noodvoorraad_project_v2', 'prepplanner_legacy_en_1', 'noodvoorraad_v15_proto_1'];
@@ -410,8 +410,8 @@
       '<button type="button" data-act="lang" data-id="en" class="' + (lang === 'en' ? 'on' : '') + '" aria-pressed="' + (lang === 'en') + '" title="English">' + FLAG_EN + '<span>EN</span></button>';
     byId('donateBtn').innerHTML = '<span class="btc-icon" aria-hidden="true">₿</span><span class="donate-text"><strong>' + esc(t('donate.btn')) + '</strong><small>' + esc(t('donate.btnSub')) + '</small></span>';
     byId('donateBtn').setAttribute('aria-label', t('donate.btn'));
-    byId('footInfo').innerHTML = '<div>' + esc(t('foot.offline')) + '</div><div class="credit"><span>' + esc(t('foot.version', { v: VERSION })) + '</span><span>' + esc(t('foot.by')) + '</span></div>';
-    byId('mobileFoot').innerHTML = '<span>' + esc(t('foot.offline')) + '</span><span>' + esc(t('foot.version', { v: VERSION })) + ' · ' + esc(t('foot.by')) + '</span>';
+    byId('footInfo').innerHTML = '<div class="credit"><span>' + esc(t('foot.version', { v: VERSION })) + '</span><span>' + esc(t('foot.by')) + '</span></div>';
+    byId('mobileFoot').innerHTML = '<span>' + esc(t('foot.version', { v: VERSION })) + '</span><span>' + esc(t('foot.by')) + '</span>';
     document.documentElement.lang = lang;
     document.title = 'PrepPlanner ' + VERSION + ' · ' + t('app.subtitleShort');
   }

@@ -1,6 +1,6 @@
 # PrepPlanner
 
-Offline noodvoorraad planner / emergency supply planner (NL + EN). Gemaakt door Kay.
+Noodvoorraad planner / emergency supply planner (NL + EN). Gemaakt door Kay.
 
 **Online openen (pc, iPad, iPhone):** https://kayrpgear.github.io/prepplanner/
 
