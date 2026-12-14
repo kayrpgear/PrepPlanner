@@ -1,0 +1,189 @@
+// Builds the bilingual default data (NL + EN) for PrepPlanner 3 from the
+// approved EN 2.0 and NL 1.1 default lists, and applies the logic fixes.
+// Usage: node build_data.js <en-default-data.js> <nl-standaardlijst.js> <out.json>
+const fs = require('fs');
+function load(p) { global.window = {}; delete require.cache[require.resolve(p)]; require(p); return window.START_DATA; }
+const en = load(process.argv[2]);
+const nl = load(process.argv[3]);
+const out = process.argv[4];
+
+const L = (n, e) => ({ nl: n, en: e });
+const slug = s => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// ---------- categories ----------
+const cats = { food: new Map(), gear: new Map() };
+function catId(type, enLabel, nlLabel) {
+  // NL data has a typo variant 'Ge vriesdroogd'
+  if (/^ge\s*vriesdroogd$/i.test(nlLabel)) nlLabel = 'Gevriesdroogd';
+  if (/^Long-life energy bars/.test(enLabel)) { enLabel = 'Energy bars'; nlLabel = 'Energierepen'; }
+  const id = slug(enLabel);
+  if (!cats[type].has(id)) cats[type].set(id, { id, label: L(nlLabel, enLabel) });
+  return id;
+}
+// ---------- units ----------
+const unitMap = {};
+function unit(enU, nlU) { unitMap[enU] = nlU; return enU === nlU ? enU : L(nlU, enU); }
+
+// ---------- food ----------
+const nlFood = Object.fromEntries(nl.food.map(x => [x.id, x]));
+const periodKey = p => ({ 'Regular': 'regular', 'Long shelf life': 'long', 'Emergency rations': 'ration' })[p];
+let food = en.food.filter(x => x.id !== 'f78').map(x => {
+  const n = nlFood[x.id];
+  let enName = x.name;
+  if (x.id === 'f43') enName = 'Long-life energy bars';
+  return {
+    id: x.id, active: true, owned: false, period: periodKey(x.period),
+    cat: catId('food', x.category, n.category), name: L(n.name, enName), unit: x.unit,
+    daily: x.daily, kcal: x.kcal, pack: x.pack, note: x.note ? L(n.note, x.note) : '', link: ''
+  };
+});
+
+// Fix 1: daily portions must add up to the calorie reference (setting 17) per
+// adult-equivalent per day. The V15 list added up to ~3140 kcal (+40%).
+const REF = en.settings['17'];
+for (const period of ['regular', 'long']) {
+  const items = food.filter(f => f.period === period);
+  const sum = () => items.reduce((a, f) => a + f.daily * f.kcal / 100, 0);
+  const factor = REF / sum();
+  for (const f of items) f.daily = Math.max(1, Math.round(f.daily * factor));
+  // nudge upward with the main staple until the reference is met
+  const staple = items.find(f => f.id === (period === 'regular' ? 'f16' : 'f40'));
+  while (sum() < REF) staple.daily += 1;
+  console.log(period, 'kcal per adult-equivalent per day =', sum().toFixed(1), 'factor', factor.toFixed(3));
+}
+// Fix 2: emergency rations and infant feeding were missing from the default list.
+catId('food', 'Emergency rations', 'Noodrantsoenen');
+catId('food', 'Babies', "Baby's");
+food.push(
+  { id: 'f-ration', active: true, owned: false, period: 'ration', cat: 'emergency-rations', calc: 'rationBlocks',
+    name: L('Noodrantsoenblokken (compact, lang houdbaar)', 'Emergency ration blocks (compact, long shelf life)'),
+    unit: 'g', daily: 0, kcal: 480, pack: 500,
+    note: L('Aantal = max(1 blok per persoon per dag, kcal-behoefte). Baby’s krijgen geen rantsoenblokken. Controleer kcal en gewicht van jouw merk.',
+            'Quantity = max(1 block per person per day, calorie need). Babies never get ration blocks. Check kcal and weight of your brand.'), link: '' },
+  { id: 'f-rtf', active: true, owned: false, period: 'ration', cat: 'babies', calc: 'rtf', baby: true,
+    name: L('Kant-en-klare zuigelingenvoeding (RTF, flesje)', 'Ready-to-feed infant formula (RTF bottle)'),
+    unit: 'ml', daily: 0, kcal: null, pack: 200,
+    note: L('Steriele kant-en-klare melkvoeding voor de noodrantsoendagen. Hoeveelheid volgt uit Instellingen → Babyvoeding.',
+            'Sterile ready-to-feed formula for the emergency ration days. Quantity follows Settings → Baby formula.'), link: '' },
+  { id: 'f-formula', active: true, owned: false, period: 'regular', cat: 'babies', calc: 'formula', baby: true,
+    name: L('Zuigelingenvoeding (poeder)', 'Infant formula (powder)'),
+    unit: 'g', daily: 0, kcal: null, pack: 800,
+    note: L('Voor normaal + extra lang houdbare dagen. Hoeveelheid volgt uit Instellingen → Babyvoeding. Volg altijd het etiket.',
+            'For the regular + long shelf life days. Quantity follows Settings → Baby formula. Always follow the label.'), link: '' }
+);
+
+// ---------- gear ----------
+const nlGear = Object.fromEntries(nl.gear.map(x => [x.id, x]));
+const basisKey = b => ({ 'Manual': 'manual', 'Household': 'household', 'Person': 'person', 'Person (including babies)': 'person',
+  'Adult': 'adult', 'Vehicle': 'vehicle', 'Per day': 'perDay', 'Per baby per day': 'babyPerDay', 'Women per 30 days': 'women30', 'Batteries': 'batteries' })[b];
+// Fix 3: per-day items now scale with the household (old norms were calibrated for 2 people).
+const BASIS_FIX = {
+  g7: ['personPerDay', 0.5], g54: ['personPerDay', 1], g55: ['personPerDay', 1], g57: ['personPerDay', 2],
+  g58: ['adultPerDay', 1], g59: ['personPerDay', 0.5], g61: ['adultPerDay', 0.3], g62: ['personPerDay', 0.025],
+  g63: ['personPerDay', 0.025], g65: ['adultPerDay', 0.025], g66: ['personPerDay', 4], g86: ['adultPerDay', 1],
+  g110: ['perDay', 1],          // was 31 per day -> 961 bolts
+  g84: ['adult', 1],            // gas masks: was linked to the number of cars
+  g88: ['person', 1],           // iodine: 1 per household member (purchase norm only)
+  g72: ['babyPerDay', 8]
+};
+const CALC = { g12: 'cookingGas', g87: 'maskFilters', g102: 'waterFilters', g104: 'fuel', g103: 'fuelCans',
+  g95: 'batteries', g96: 'batteries', g97: 'batteries', g98: 'batteries', g99: 'batteries', g100: 'batteries', g101: 'batteries' };
+const consumablesIds = new Set(['g104', 'g12', 'g85']);
+let gear = en.gear.map(x => {
+  const n = nlGear[x.id];
+  let [basis, norm] = BASIS_FIX[x.id] || [basisKey(x.basis), x.norm];
+  const g = {
+    id: x.id, active: true, owned: false,
+    group: (x.kind === 'Consumable' || consumablesIds.has(x.id)) ? 'consumables' : 'gear',
+    cat: catId('gear', x.category, n.category), name: L(n.name, x.name),
+    kind: x.kind === 'Consumable' ? 'consumable' : 'once', basis, norm,
+    unit: unit(x.unit, n.unit), pack: x.pack, battery: x.battery || '', cells: x.cells || 0,
+    note: x.note ? L(n.note, x.note) : '', link: x.link || '', proGear: false
+  };
+  if (CALC[x.id]) { g.calc = CALC[x.id]; if (g.calc !== 'batteries') { g.basis = 'manual'; g.norm = 0; } }
+  if (g.calc === 'batteries') { g.basis = 'batteries'; g.norm = 0; g.battery = x.battery; }
+  return g;
+});
+// V2.6 additions, now part of the default list (with Dutch names from NL 1.1).
+const ADD = [
+  ['Vishengel', 'Fishing rod', 'household', 'Recreatie & zelfvoorziening', 'Recreation & self-reliance'],
+  ['Visgerei (haken, lijn, dobbers)', 'Fishing tackle (hooks, line, floats)', 'household', 'Recreatie & zelfvoorziening', 'Recreation & self-reliance', 'sets'],
+  ['Verrekijker', 'Binoculars', 'household', 'Communicatie & navigatie', 'Communication and navigation'],
+  ['SAS Survival Handbook', 'SAS Survival Handbook', 'household', 'Kennis & voorbereiding', 'Knowledge & preparedness'],
+  ['Goede evacuatierugzak', 'Quality evacuation backpack', 'person', 'Opslag & evacuatie', 'Storage and evacuation'],
+  ['High-vis veiligheidshesje', 'High-visibility vest', 'person', 'Opslag & evacuatie', 'Storage and evacuation'],
+  ['Regenponcho', 'Rain poncho', 'person', 'Verlichting, warmte & onderdak', 'Lighting, heating and shelter'],
+  ['Tourniquet (training vereist)', 'Tourniquet (training required)', 'household', 'Medisch & EHBO', 'Medical and first aid'],
+  ['Gasverwarming (geschikt en veilig)', 'Gas heater (suitable and safe)', 'household', 'Verlichting, warmte & onderdak', 'Lighting, heating and shelter'],
+  ['Hazmatpak / chemisch beschermpak', 'Hazmat suit / chemical protective suit', 'person', 'PRO'],
+  ['Geigerteller / stralingsmeter', 'Geiger counter / radiation meter', 'household', 'PRO'],
+  ['Pressure canner (drukinmaakpan)', 'Pressure canner', 'household', 'PRO'],
+  ['Boot / opblaasboot', 'Boat / inflatable boat', 'household', 'PRO'],
+  ['Kogelwerend vest', 'Ballistic vest', 'person', 'PRO'],
+  ['Nachtkijker', 'Night-vision device', 'household', 'PRO']
+];
+ADD.forEach(([nln, enn, basis, catNl, catEn, u], i) => {
+  const pro = catNl === 'PRO';
+  const cat = pro ? catId('gear', 'Safety and specialist equipment', 'Veiligheid & specialistische uitrusting') : catId('gear', catEn, catNl);
+  const id = 'v26gear' + i;
+  gear.push({
+    id, active: true, owned: false, group: 'gear', cat, name: L(nln, enn), kind: 'once', basis, norm: 1,
+    unit: u === 'sets' ? 'sets' : L('stuks', 'pcs'), pack: 1, battery: '', cells: 0, link: '', proGear: pro,
+    note: pro ? L('Optionele geavanceerde uitrusting; beoordeel gebruik, wetgeving en training.', 'Optional specialist equipment; consider safe use, legal requirements and training.')
+      : id === 'v26gear8' ? L('Let op koolmonoxide, ventilatie en fabrikantvoorschriften. Vul het gasverbruik in bij Instellingen → Gasverwarming.', 'Beware of carbon monoxide. Follow ventilation and manufacturer instructions. Enter its gas consumption under Settings → Gas heating.') : ''
+  });
+});
+const heater = gear.find(g => g.id === 'v26gear8'); heater.calcRole = 'heater';
+const cash = gear.find(g => g.id === 'g85'); cash.unit = 'euro';
+cash.note = L('€100 per gezinslid (ook baby’s), alleen in briefjes van €20. "Te kopen" = aantal briefjes.', '€100 per household member (including babies), in €20 notes only. "To buy" = number of notes.');
+
+// ---------- settings ----------
+const settings = Object.assign({}, en.settings, { '121': 0, '122': 0 });
+
+// ---------- emergency plan seeds ----------
+const PLAN = [
+  ['Documenten', 'Documents', 'Kopieën van paspoorten en ID-kaarten maken', 'Make copies of passports and ID cards'],
+  ['Documenten', 'Documents', 'Verzekeringspolissen en belangrijke documenten verzamelen', 'Gather insurance policies and important documents'],
+  ['Documenten', 'Documents', 'Medische informatie en medicatielijst op papier bewaren', 'Keep a paper copy of medical information and medication lists'],
+  ['Familie', 'Family', 'Recente foto’s van alle gezinsleden bewaren', 'Keep recent photos of every household member'],
+  ['Familie', 'Family', 'ICE-contactpersoon aanwijzen', 'Assign an emergency contact'],
+  ['Familie', 'Family', 'Een ontmoetingsplaats afspreken', 'Agree on a meeting point'],
+  ['Communicatie', 'Communication', 'Noodcontactenlijst afdrukken', 'Print emergency contact list'],
+  ['Communicatie', 'Communication', 'Communicatieplan maken voor uitval van mobiel netwerk', 'Plan communication in case mobile networks fail'],
+  ['Communicatie', 'Communication', 'Stel de noodradio in op de regionale rampenzender', 'Tune the emergency radio to the regional emergency broadcast station'],
+  ['Evacuatie', 'Evacuation', 'Evacuatieroutes en een alternatief bepalen', 'Identify evacuation routes and an alternative'],
+  ['Evacuatie', 'Evacuation', 'Vluchttassen gereedzetten', 'Prepare emergency bags'],
+  ['Evacuatie', 'Evacuation', 'Afspreken wie kinderen of huisdieren meeneemt', 'Agree who will take children or pets'],
+  ['Woning', 'Home', 'Locatie van gas-, water- en elektriciteitsafsluiters vastleggen', 'Record gas, water and electricity shutoff locations'],
+  ['Woning', 'Home', 'Instructies voor veilig afsluiten van nutsvoorzieningen bekijken', 'Review instructions for safely shutting off utilities'],
+  ['Financiën', 'Finances', 'Noodgeld apart bewaren', 'Set aside emergency cash'],
+  ['Digitaal', 'Digital', 'Belangrijke documenten offline beschikbaar maken', 'Make important documents available offline'],
+  ['Digitaal', 'Digital', 'Versleutelde back-up van belangrijke bestanden maken', 'Create an encrypted backup of important files'],
+  ['Onderhoud', 'Maintenance', 'Houdbaarheidsdatums periodiek nalopen', 'Check expiration dates regularly'],
+  ['Onderhoud', 'Maintenance', 'Noodapparatuur en batterijen testen', 'Test emergency equipment and batteries']
+];
+const planning = PLAN.map((a, i) => ({ id: 'p' + i, cat: L(a[0], a[1]), name: L(a[2], a[3]), note: '', review: '', done: false }));
+const CONTACTS = [
+  ['Alarmnummer (spoed)', 'Emergency number', '112', 'Instanties', 'Emergency services', 'Bij direct levensgevaar', 'For immediate life-threatening emergencies'],
+  ['Politie (geen spoed)', 'Police (non-emergency)', '0900-8844', 'Instanties', 'Emergency services', 'Geen spoed', 'Non-emergency'],
+  ['Rode Kruis', 'Red Cross', '070 445 56 78', 'Instanties', 'Emergency services', 'Algemeen contact; niet voor directe 112-spoed', 'General contact; not for immediate 112 emergencies'],
+  ['ANWB Alarmcentrale', 'ANWB roadside assistance', '088-269 2888', 'Instanties', 'Emergency services', 'Bij onveilige pechsituatie', 'For unsafe breakdown situations'],
+  ['Huisarts', 'General practitioner', '', 'Zorg', 'Healthcare'],
+  ['Huisartsenpost', 'Out-of-hours GP service', '', 'Zorg', 'Healthcare'],
+  ['Zorgverzekeraar', 'Health insurer', '', 'Zorg', 'Healthcare', 'Polisnummer: (zelf invullen)', 'Policy number (enter your own)'],
+  ['Gemeente', 'Municipality', '', 'Instanties', 'Emergency services'],
+  ['Gas-/stroomstoring', 'Gas or electricity outage', '', 'Storingen', 'Service outages'],
+  ['Waterbedrijf', 'Water provider', '', 'Storingen', 'Service outages'],
+  ['Familie / buren', 'Family / neighbours', '', 'Persoonlijk', 'Personal']
+];
+const contacts = CONTACTS.map((a, i) => ({ id: 'c' + i, name: L(a[0], a[1]), phone: a[2], cat: L(a[3], a[4]), address: '', note: a[5] ? L(a[5], a[6]) : '' }));
+
+const result = {
+  schema: 3, settings,
+  categories: { food: [...cats.food.values()], gear: [...cats.gear.values()] },
+  food, gear, planning, contacts, iceContact: { name: '', phone: '' },
+  specialOwned: {}, trash: [], proGearEnabled: false
+};
+fs.writeFileSync(out, JSON.stringify(result));
+fs.writeFileSync(out.replace(/\.json$/, '.units.json'), JSON.stringify(unitMap, null, 1));
+console.log('food', food.length, 'gear', gear.length, 'food cats', cats.food.size, 'gear cats', cats.gear.size, 'bytes', JSON.stringify(result).length);

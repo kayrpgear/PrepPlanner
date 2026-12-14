@@ -1,0 +1,57 @@
+# PrepPlanner 3.0 — wat is er veranderd
+
+Basis: Engelse PrepPlanner 2.0 (V2) en Nederlandse Noodvoorraad 1.1 (hersteld). Uiterlijk en functies zijn gelijk gebleven; de code is opnieuw opgebouwd.
+
+## Eén app, twee talen
+- Eén bestand voor NL en EN, met vlaggetjes-knop (eigen afbeeldingen, dus ook zichtbaar op Windows). De app start in de taal van het apparaat en onthoudt de keuze.
+- Alle teksten staan in één vertaallijst (418 teksten × 2 talen). Bij het bouwen wordt gecontroleerd dat elke tekst in beide talen bestaat.
+- De standaardproducten, categorieën, eenheden, notities, checklist en contacten hebben een NL- én een EN-naam (gekoppeld op product-ID uit beide versies). Wat je zelf typt blijft zoals je het typt. Pas je de naam van een standaardproduct aan, dan verandert alleen de taal waarin je dat doet.
+
+## iPad / iPhone
+- Oorzaak van het witte scherm gevonden en nagebootst: de productlijst stond in een apart bestand (`App Data/default-data.js`) dat Safari niet meekrijgt. Nu zit alles in één bestand.
+- WhatsApp, Mail en Bestanden tonen op iOS alleen een voorvertoning zonder JavaScript. In plaats van wit zie je nu een duidelijke melding (NL + EN) met uitleg.
+- Menu op iPad rechtop: alle 10 knoppen zichtbaar in twee rijen (in V2 stond er maar één in beeld). Op iPhone een veegbaar menu.
+- iPhone: compacte tabellen (“Te kopen” altijd in beeld).
+- Grotere aanraakvlakken, geen `<dialog>` meer (eigen venster dat ook op oudere iPads werkt), code beperkt tot ES2017 (werkt op oudere Safari).
+- Afdrukken/PDF gebeurt in de pagina zelf, zonder pop-upvenster (pop-ups worden op iPad vaak geblokkeerd).
+- Website-versie: offline-cache haalt bij internet altijd de nieuwste versie op (in V2 kon een iPad op een oude versie blijven hangen).
+
+## Rekenfouten opgelost
+| Onderwerp | Was | Nu |
+|---|---|---|
+| Voedselporties | ~3.140 kcal per referentiepersoon per dag (bij 2.250 kcal referentie): 35–40% te veel eten | Porties herschaald: normaal en extra lang houdbaar komen precies op 100% |
+| Noodrantsoenen | Ontbraken in de lijst (0 kcal, 0%) | Noodrantsoenblokken: per persoon min. 1 per dag of meer volgens kcal-behoefte (zoals in Excel V15) |
+| Babyvoeding | Geen poeder en geen kant-en-klare voeding op de lijst | Zuigelingenvoeding (poeder) voor normale + lang houdbare dagen; kant-en-klare flesjes voor noodrantsoendagen |
+| Toiletpapier | Eerst afgerond, dan × dagen (62 rollen bij 4 pers./31 dagen) | 0,3 rol × personen (excl. baby’s) × dagen (38 rollen) |
+| “Per dag”-artikelen | Groeiden niet mee met het gezin (zeep, doekjes, verband, handschoenen, FFP2, ORS, pijnstillers, waterzuiveringstabletten) | Per persoon per dag; voor 2 personen dezelfde uitkomst als vroeger |
+| Gasmaskers | Gekoppeld aan het aantal auto’s | 1 per persoon (excl. baby’s); filters = maskers × (1 + extra filters) |
+| Jodiumtabletten | Vast getal 4 | 1 per gezinslid (inkoopnorm, geen dosisadvies) |
+| Kruisboogpijlen | 31 per dag × 31 dagen = 961 | 1 per voorraaddag |
+| Drinkwater | Baby’s telden als volwassene (3 L) én kregen babywater; geen reserve | Volwassenen 3 L, baby’s bereide voeding + extra babywater; reserve-% telt mee (zoals Excel V15) |
+| Huishoudwater | Baby’s dubbel geteld | Volwassenen × 3 L + baby’s × 2 L, plus reserve |
+| Batterijen | Losse systeemregels; de reservebatterij-items stonden met 0 in de lijst | Reservebatterij-items rekenen zelf (apparaten × cellen × (1 + extra sets)), met verpakking en link |
+| Gasverwarming | Standaard een waarschuwing zonder dat je iets fout deed | Rustige uitleg; verwarmingsgas telt mee zodra je verbruik en branduren invult |
+| Water/batterijen afgevinkt | Konden niet meer worden teruggezet | Staan bovenaan bij Verbruiksartikelen en zijn daar terug te zetten |
+
+## Overige opgeschoonde punten
+- Geen dubbele dashboardkaarten meer (er stonden twee verschillende “Gear to buy”-getallen).
+- Losse Nederlandse resten uit de Engelse versie verwijderd (o.a. “Voedingscontrole”, “Bekijk”, “Import mislukt”).
+- Checklist-taak bewerken via een normaal formulier in plaats van vier pop-upvragen.
+- Boodschappenlijst zonder geneste scrollbalken.
+- Testitem “xxxxx” uit de standaardlijst verwijderd; categorie “Lang houdbare energierepen (snack, geen noodrantsoenblokken)” heet nu “Energierepen”.
+- “Standaardlijst publiceren” maakt nu een nieuwe PrepPlanner.html met jouw lijst (zonder ICE, contacten, vinkjes en prullenbak), in plaats van een los databestand.
+
+## Oude projecten
+- JSON-projecten uit Noodvoorraad 1.x en PrepPlanner 1.x/2.0 openen gewoon.
+- Staan oude gegevens nog in dezelfde browser, dan worden ze bij de eerste start automatisch overgenomen.
+- Normen die je zelf had aangepast blijven staan; onaangeroerde standaardnormen krijgen de gecorrigeerde waarde.
+
+## Getest (Chrome, automatisch)
+- Alle 10 pagina’s in NL en EN op pc (1440 px), iPad rechtop (820 px) en iPhone (390 px): geen fouten, geen ontbrekende vertalingen.
+- 47 functietests: berekeningen met handmatig nagerekende uitkomsten, bewerken/dupliceren/verplaatsen, prullenbak, Pro Gear, afvinken, filters, checklist, ICE, Excel (gecontroleerd geopend), project opslaan/openen, oud NL-project, oude browsergegevens van V2, eigen standaardlijst delen.
+- Website-versie: laden, internet uit, herladen → werkt offline met bewaarde gegevens.
+- Weergave als voorvertoning zonder JavaScript → duidelijke melding.
+
+## Niet getest (kan hier niet)
+- Echte iPad/iPhone met Safari (installeren op beginscherm, bestanden openen/opslaan via Bestanden).
+- Firefox en Safari op de Mac.

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PrepPlanner</title>
+<meta name="theme-color" content="#152438">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PrepPlanner">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+/*@@CSS@@*/
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><h1>◈ PrepPlanner</h1><small id="brandSub">NOODVOORRAAD PLANNER</small></div>
+  <nav id="nav" aria-label="Menu"></nav>
+  <div class="side-bottom">
+    <div class="lang" id="langSwitch" role="group" aria-label="Taal / Language"></div>
+    <button type="button" class="donate" id="donateBtn" data-act="donate"></button>
+    <div class="foot" id="footInfo"></div>
+  </div>
+</aside>
+<main id="app">
+  <div id="boot-message">
+    <h2>PrepPlanner</h2>
+    <p><b>NL —</b> Je ziet een voorvertoning zonder werkende app. Open dit bestand in een webbrowser: op een computer dubbelklikken (Chrome, Edge, Firefox of Safari). Op iPad of iPhone werkt een los bestand niet; open daar de websitelink van PrepPlanner in Safari.</p>
+    <p><b>EN —</b> You are looking at a preview without a working app. Open this file in a web browser: on a computer, double-click it (Chrome, Edge, Firefox or Safari). On iPad or iPhone a local file does not work; open the PrepPlanner website link in Safari instead.</p>
+  </div>
+</main>
+<div class="mobile-foot" id="mobileFoot"></div>
+<div class="modal" id="modal" hidden><div class="modal-box" id="modalContent" role="dialog" aria-modal="true"></div></div>
+<input type="file" id="projectFile" accept=".json,application/json" hidden>
+<div id="printArea"></div>
+<span id="pp-qr" hidden data-src="@@QR@@"></span>
+<script type="application/json" id="pp-default-data">@@DATA@@</script>
+<script type="application/json" id="pp-legacy-data">@@LEGACY@@</script>
+<script>
+/*@@I18N@@*/
+</script>
+<script>
+/*@@APP@@*/
+</script>
+</body>
+</html>

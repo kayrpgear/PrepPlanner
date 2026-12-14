@@ -1,0 +1,16 @@
+Broncode PrepPlanner 3.0 (voor verder ontwikkelen, ook met een andere AI)
+
+app.js        alle logica (ES2017, geen ?. / ?? / <dialog> i.v.m. oudere iPads)
+i18n.js       alle teksten NL + EN (elke sleutel moet in beide talen bestaan)
+styles.css    opmaak (pc, iPad, iPhone, afdrukken)
+template.html HTML-sjabloon
+default-data.json  tweetalige standaardlijst (gemaakt met build_data.js uit EN 2.0 + NL 1.1)
+legacy.json   oude standaardnormen, om bij het openen van oude projecten onaangeroerde normen te herkennen
+web/          bestanden voor de website-versie (offline cache, manifest, iconen)
+
+Bouwen:  python3 build.py <uitvoermap>
+  - controleert dat NL en EN dezelfde sleutels hebben
+  - controleert dat alle gebruikte teksten bestaan
+  - controleert ES2017-syntax (npm-pakket acorn nodig)
+  - schrijft PrepPlanner.html (alles in één bestand) + websitebestanden
+Pas bij een nieuwe versie VERSION in app.js aan; de offline-cache volgt automatisch.

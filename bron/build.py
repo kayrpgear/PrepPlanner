@@ -1,0 +1,39 @@
+import json, re, subprocess, shutil, os, sys
+import os
+W=os.path.dirname(os.path.abspath(__file__))+'/'
+out=sys.argv[1]
+os.makedirs(out+'/icons',exist_ok=True)
+data=json.load(open(W+'default-data.json'))
+legacy=json.load(open(W+'legacy.json'))
+units=json.load(open(W+'default-data.units.json'))
+i18n=open(W+'i18n.js',encoding='utf-8').read()
+app=open(W+'app.js',encoding='utf-8').read()
+css=open(W+'styles.css',encoding='utf-8').read()
+tpl=open(W+'template.html',encoding='utf-8').read()
+qr=open(W+'qr.txt').read()
+# 1) i18n parity
+r=subprocess.run(['node','-e','global.window={};require(process.argv[1]);const d=window.PP_I18N;const a=Object.keys(d.nl),b=Object.keys(d.en);console.log(JSON.stringify({onlyNl:a.filter(k=>!(k in d.en)),onlyEn:b.filter(k=>!(k in d.nl)),n:a.length}))',W+'i18n.js'],capture_output=True,text=True)
+par=json.loads(r.stdout); print('i18n keys',par['n'])
+assert not par['onlyNl'] and not par['onlyEn'], par
+# 2) every literal t('key') must exist
+keys=set(json.loads(subprocess.run(['node','-e','global.window={};require(process.argv[1]);console.log(JSON.stringify(Object.keys(window.PP_I18N.nl)))',W+'i18n.js'],capture_output=True,text=True).stdout))
+lit=set(re.findall(r"\bt\('([^']+)'",app))
+missing=[k for k in lit if k not in keys and not k.endswith('.')]; assert not missing, missing
+# 3) syntax check for older Safari: ES2017 only
+for name,src in [('app',app),('i18n',i18n)]:
+    r=subprocess.run(['node','-e','require("acorn").parse(require("fs").readFileSync(0,"utf8"),{ecmaVersion:2017})'],input=src,capture_output=True,text=True)
+    assert r.returncode==0, (name,r.stderr[-500:])
+print('ES2017 syntax ok')
+js_units='window.PP_UNITS='+json.dumps(units,ensure_ascii=False)+';\n'
+def safe(o): return json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+html=tpl.replace('/*@@CSS@@*/',css).replace('@@QR@@',qr).replace('@@DATA@@',safe(data)).replace('@@LEGACY@@',safe(legacy))
+html=html.replace('/*@@I18N@@*/',(i18n+js_units).replace('</script','<\\/script')).replace('/*@@APP@@*/',app.replace('</script','<\\/script'))
+assert '@@' not in html
+open(out+'/PrepPlanner.html','w',encoding='utf-8').write(html)
+print('PrepPlanner.html',len(html),'bytes')
+# website files (optional, for iPad/iPhone via HTTPS)
+ver=re.search(r"var VERSION = '([^']+)'",app).group(1)
+for f in ['manifest.webmanifest','index.html']: shutil.copy(W+'web/'+f,out+'/'+f)
+open(out+'/sw.js','w').write(open(W+'web/sw.js').read().replace('@@VERSION@@',ver))
+for f in ['icon-192.png','icon-512.png']: shutil.copy(W+'web/'+f,out+'/icons/'+f)
+print('web files ok, cache version',ver)
