@@ -37,3 +37,11 @@ for f in ['manifest.webmanifest','index.html']: shutil.copy(W+'web/'+f,out+'/'+f
 open(out+'/sw.js','w').write(open(W+'web/sw.js').read().replace('@@VERSION@@',ver))
 for f in ['icon-192.png','icon-512.png']: shutil.copy(W+'web/'+f,out+'/icons/'+f)
 print('web files ok, cache version',ver)
+# offline download: one HTML in the root, explanation in a subfolder
+import zipfile
+os.makedirs(out+'/download',exist_ok=True)
+zp=out+'/download/PrepPlanner-offline.zip'
+with zipfile.ZipFile(zp,'w',zipfile.ZIP_DEFLATED) as z:
+    z.write(out+'/PrepPlanner.html','PrepPlanner-offline/PrepPlanner.html')
+    z.write(W+'offline/LEESMIJ.txt','PrepPlanner-offline/Uitleg - Info/LEESMIJ.txt')
+print('offline zip', os.path.getsize(zp))

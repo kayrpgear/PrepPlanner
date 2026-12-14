@@ -1,0 +1,21 @@
+PREPPLANNER — OFFLINE VERSIE / OFFLINE VERSION
+Gemaakt door Kay
+
+NEDERLANDS
+1. Pak deze zip uit (rechtsklik → Alles uitpakken).
+2. Open PrepPlanner.html (dubbelklikken). Dat is de hele app; je hebt geen internet nodig.
+3. Je gegevens worden in je browser bewaard. Kies regelmatig "Project opslaan" voor een back-up.
+
+Let op: de offline versie en de website hebben elk hun eigen opslag. Wil je je plan
+van de website hier gebruiken? Kies op de website "Project opslaan" en hier "Project openen".
+Tip: bewaar PrepPlanner.html en je projectbestand (.json) ook op een USB-stick in je noodpakket.
+Werkt niet op iPad/iPhone (Apple laat losse HTML-bestanden niet draaien); gebruik daar de website.
+
+ENGLISH
+1. Unzip this file.
+2. Open PrepPlanner.html (double-click). That is the whole app; no internet needed.
+3. Your data is stored in your browser. Use "Save project" regularly for a backup.
+
+Note: the offline version and the website each have their own storage. To use your plan from
+the website here, choose "Save project" on the website and "Open project" here.
+Does not work on iPad/iPhone; use the website there.

@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.1';
+  var VERSION = '3.2';
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
     WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort', SETUPKEY = 'prepplanner3_setup_done';
   var OLD_KEYS = ['prepplanner_project_en_v1_1', 'noodvoorraad_project_v2', 'prepplanner_legacy_en_1', 'noodvoorraad_v15_proto_1'];
@@ -428,6 +428,7 @@
   var FLAG_NL = '<svg viewBox="0 0 9 6" aria-hidden="true"><rect width="9" height="6" fill="#21468B"/><rect width="9" height="4" fill="#fff"/><rect width="9" height="2" fill="#AE1C28"/></svg>';
   var FLAG_EN = '<svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukc"><path d="M0,0v30h60v-30z"/></clipPath><clipPath id="ukt"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><g clip-path="url(#ukc)"><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#ukt)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></g></svg>';
 
+  function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function shell() {
     var navHtml = NAV.map(function (n) {
       var id = n[0], count = id === 'trash' && data.trash.length ? ' (' + data.trash.length + ')' : '';
@@ -439,6 +440,11 @@
     byId('langSwitch').innerHTML =
       '<button type="button" data-act="lang" data-id="nl" class="' + (lang === 'nl' ? 'on' : '') + '" aria-pressed="' + (lang === 'nl') + '" title="Nederlands">' + FLAG_NL + '<span>NL</span></button>' +
       '<button type="button" data-act="lang" data-id="en" class="' + (lang === 'en' ? 'on' : '') + '" aria-pressed="' + (lang === 'en') + '" title="English">' + FLAG_EN + '<span>EN</span></button>';
+    var showOffline = /^https?:$/.test(location.protocol) && !isIOS();
+    var ob = byId('offlineBtn');
+    ob.hidden = !showOffline;
+    ob.innerHTML = '<span class="offline-icon" aria-hidden="true">⇩</span><span class="offline-text"><strong>' + esc(t('offline.btn')) + '</strong><small>' + esc(t('offline.sub')) + '</small></span>';
+    ob.title = t('offline.tip'); ob.setAttribute('aria-label', t('offline.btn') + ' – ' + t('offline.sub'));
     byId('donateBtn').innerHTML = '<span class="btc-icon" aria-hidden="true">₿</span><span class="donate-text"><strong>' + esc(t('donate.btn')) + '</strong><small>' + esc(t('donate.btnSub')) + '</small></span>';
     byId('donateBtn').setAttribute('aria-label', t('donate.btn'));
     byId('footInfo').innerHTML = '<div class="credit"><span>' + esc(t('foot.version', { v: VERSION })) + '</span><span>' + esc(t('foot.by')) + '</span></div>';

@@ -1,5 +1,8 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.2
+- Knop "Offline versie" in de zijbalk (alleen op de website, niet op iPad/iPhone): downloadt een zip met één map, met daarin alleen PrepPlanner.html en een submap "Uitleg - Info" met de uitleg.
+
 ## 3.1
 - Categoriekleuren: vast palet met 9 duidelijk verschillende kleuren. Elke categorie houdt zijn eigen kleur; bij Categorieën kun je de kleur wijzigen (klik op het bolletje).
 - Houdbaarheid in eigen kleuren: normaal = groen, extra lang = blauw, noodrantsoen = oranje.
