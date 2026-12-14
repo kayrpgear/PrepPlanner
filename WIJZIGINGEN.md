@@ -1,5 +1,9 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.6
+- Calorieën volgens het Voedingscentrum: 2500 kcal per man/jongen en 2000 kcal per vrouw/meisje per dag (was 2400 en 1900). Alle voedselhoeveelheden worden automatisch ongeveer 4–5% groter.
+- Had je deze waarden zelf aangepast, dan blijven jouw getallen staan.
+
 ## 3.5 — inhoudelijke check van de standaardlijst
 Getoetst aan de Nederlandse overheid (Denk Vooruit, 72 uur), het Voedingscentrum, het advies van Clingendael/Erasmus (8 dagen), de Duitse BBK-lijst (10 dagen) en de 10 C's van survival.
 
