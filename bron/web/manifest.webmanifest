@@ -3,7 +3,7 @@
   "name": "PrepPlanner",
   "short_name": "PrepPlanner",
   "description": "Noodvoorraad planner / emergency supply planner",
-  "start_url": "./PrepPlanner.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f7fa",

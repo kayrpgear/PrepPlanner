@@ -715,7 +715,9 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
 (function () {
   'use strict';
 
-  var VERSION = '3.8';
+  var VERSION = '3.8.1';
+  // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
+  try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
     WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort', SETUPKEY = 'prepplanner3_setup_done';
   var OLD_KEYS = ['prepplanner_project_en_v1_1', 'noodvoorraad_project_v2', 'prepplanner_legacy_en_1', 'noodvoorraad_v15_proto_1'];
