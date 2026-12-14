@@ -1,6 +1,12 @@
 /* PrepPlanner 3 — all interface text. Every key must exist in both languages (checked at build time). */
 window.PP_I18N = {
   nl: {
+    'dash.progress': 'Voortgang per groep', 'prog.have': '{have} van {total} in huis', 'prog.left': 'nog {n} te kopen', 'prog.done': 'Alles in huis',
+    'items.babyHidden': '{n} babyproducten verborgen, omdat er geen baby’s zijn ingesteld. Ze verschijnen zodra je bij Instellingen een baby invult.',
+    'items.autoGroup': 'Automatisch berekend', 'cat.color': 'Kleur wijzigen',
+    'setup.title': 'Welkom bij PrepPlanner', 'setup.text': 'Vul je gezin en het aantal voorraaddagen in. Alles wordt daarna automatisch berekend. Je kunt dit later altijd aanpassen bij Instellingen.',
+    'setup.household': 'Je gezin', 'setup.days': 'Voorraaddagen', 'setup.daysHelp': 'Advies: 14 dagen normaal houdbaar, 14 dagen extra lang houdbaar en 3 dagen noodrantsoen.',
+    'setup.start': 'Start', 'setup.skip': 'Overslaan', 'set.rerunSetup': 'Startscherm opnieuw tonen',
     'app.subtitle': 'NOODVOORRAAD PLANNER',
     'app.subtitleShort': 'Noodvoorraad planner',
     'nav.dashboard': 'Dashboard', 'nav.food': 'Voedsel', 'nav.gear': 'Gear', 'nav.consumables': 'Verbruiksartikelen', 'nav.planning': 'Noodplanning',
@@ -151,6 +157,12 @@ window.PP_I18N = {
     'print.contactsIntro': 'Bewaar deze lijst op een goed bereikbare plek. Controleer de gegevens regelmatig.'
   },
   en: {
+    'dash.progress': 'Progress by group', 'prog.have': '{have} of {total} in stock', 'prog.left': '{n} still to buy', 'prog.done': 'Everything in stock',
+    'items.babyHidden': '{n} baby products hidden because no babies are set. They appear as soon as you add a baby in Settings.',
+    'items.autoGroup': 'Calculated automatically', 'cat.color': 'Change colour',
+    'setup.title': 'Welcome to PrepPlanner', 'setup.text': 'Enter your household and the number of supply days. Everything is then calculated automatically. You can change this any time in Settings.',
+    'setup.household': 'Your household', 'setup.days': 'Supply days', 'setup.daysHelp': 'Recommended: 14 days regular shelf life, 14 days extended shelf life and 3 days of emergency rations.',
+    'setup.start': 'Start', 'setup.skip': 'Skip', 'set.rerunSetup': 'Show start screen again',
     'app.subtitle': 'EMERGENCY SUPPLY PLANNER',
     'app.subtitleShort': 'Emergency supply planner',
     'nav.dashboard': 'Dashboard', 'nav.food': 'Food', 'nav.gear': 'Gear', 'nav.consumables': 'Consumables', 'nav.planning': 'Emergency plan',

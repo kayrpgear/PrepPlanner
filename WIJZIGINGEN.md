@@ -1,4 +1,16 @@
-# PrepPlanner 3.0 — wat is er veranderd
+# PrepPlanner — wat is er veranderd
+
+## 3.1
+- Categoriekleuren: vast palet met 9 duidelijk verschillende kleuren. Elke categorie houdt zijn eigen kleur; bij Categorieën kun je de kleur wijzigen (klik op het bolletje).
+- Houdbaarheid in eigen kleuren: normaal = groen, extra lang = blauw, noodrantsoen = oranje.
+- Voedsel, Gear en Verbruiksartikelen zijn gegroepeerd per categorie met tussenkopjes (bij sorteren op categorie); de categoriekolom is dan weg.
+- Babyproducten zijn verborgen zolang er geen baby is ingesteld (met een melding onder de lijst).
+- Voortgang per groep: "12 / 48 in huis" met balk op het dashboard en bij elke groep op de boodschappenlijst.
+- "Te kopen" en "Verpakkingen" tonen nu bijvoorbeeld "3 × 1 kg" of "4 stuks".
+- Startscherm bij het eerste bezoek: taal, gezin en voorraaddagen. Opnieuw te openen via Instellingen.
+- "Noodrantsoen energierepen" heet nu "Lang houdbare energierepen" (het zijn geen noodrantsoenblokken).
+
+# PrepPlanner 3.0
 
 ## 3.0.1
 - Teksten "Offline · lokaal opgeslagen" en "Offline · direct herberekend" weggehaald (klopt niet meer nu de app ook als website draait). Privacymelding bij Noodplanning aangepast: je gegevens blijven op dit apparaat.

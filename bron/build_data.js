@@ -31,9 +31,12 @@ let food = en.food.filter(x => x.id !== 'f78').map(x => {
   const n = nlFood[x.id];
   let enName = x.name;
   if (x.id === 'f43') enName = 'Long-life energy bars';
+  let nlName = n.name;
+  if (x.id === 'f43') nlName = 'Lang houdbare energierepen';
   return {
     id: x.id, active: true, owned: false, period: periodKey(x.period),
-    cat: catId('food', x.category, n.category), name: L(n.name, enName), unit: x.unit,
+    cat: catId('food', x.category, n.category), name: L(nlName, enName), unit: x.unit,
+    ...(x.id === 'f43' ? { alias: ['Noodrantsoen energierepen', 'Emergency ration energy bars'] } : {}),
     daily: x.daily, kcal: x.kcal, pack: x.pack, note: x.note ? L(n.note, x.note) : '', link: ''
   };
 });
