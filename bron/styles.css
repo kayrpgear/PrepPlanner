@@ -285,3 +285,22 @@ body.modal-open{overflow:hidden}
   .print-meta{color:#6b7b88;margin:0 0 10px}
   @page{size:A4;margin:14mm}
 }
+/* 3.5: rotating stock vs deep storage */
+tr.periodrow td{padding:26px 12px 12px;border-bottom:0}
+tr.periodrow:first-child td{padding-top:14px}
+tr.periodrow td{background:linear-gradient(#fff0,#fff0)}
+.period-title{font-size:18px;font-weight:800;color:#1c2937}
+.period-expl{font-size:13.5px;color:#4b5b69;line-height:1.45;margin-top:4px;max-width:760px;font-weight:400}
+tr.period-row-0 td{border-left:5px solid #97C459}
+tr.period-row-1 td{border-left:5px solid #85B7EB}
+tr.period-row-2 td{border-left:5px solid #EF9F27}
+.shelf{display:inline-block;font-size:12px;color:#5d6b77;background:#f1f3f5;border-radius:10px;padding:1px 8px;margin-left:4px;white-space:nowrap;font-weight:500}
+.shop-period+.shop-period{margin-top:10px}
+.print-expl{font-size:11px;color:#444;margin:0 0 6px}
+#printArea h3{font-size:13px;margin:12px 0 2px}
+.period-expl,.period-title{white-space:normal}
+@media (max-width:699px){
+  .period-expl{max-width:calc(100vw - 70px);font-size:12.5px}
+  .period-title{font-size:16.5px}
+  td.name .shelf{display:table;margin:3px 0 0;font-size:11px}
+}

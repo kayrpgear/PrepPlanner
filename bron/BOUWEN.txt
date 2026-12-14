@@ -14,3 +14,12 @@ Bouwen:  python3 build.py <uitvoermap>
   - controleert ES2017-syntax (npm-pakket acorn nodig)
   - schrijft PrepPlanner.html (alles in één bestand) + websitebestanden
 Pas bij een nieuwe versie VERSION in app.js aan; de offline-cache volgt automatisch.
+
+Standaardlijst wijzigen (sinds 3.5):
+  build_data.js maakt default-data.json én vult legacy.json aan met
+  - v34 / v34fields: vingerafdrukken van de 3.4-standaardlijst (default-data-3.4.json),
+    zodat de app bij bestaande gebruikers alleen waarden bijwerkt die ze nooit veranderd hebben;
+  - removedCat: categorie van standaardregels die in 3.5 zijn verwijderd.
+  De lijstupdate draait één keer per project (data.listVersion < 2).
+  Bij een volgende inhoudelijke update: maak een nieuwe snapshot, verhoog listVersion en voeg
+  een nieuwe updatestap toe in updateList() in app.js.

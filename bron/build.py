@@ -1,6 +1,5 @@
 import json, re, subprocess, shutil, os, sys
-import os
-W=os.path.dirname(os.path.abspath(__file__))+'/'
+W='/home/claude/work/app/'
 out=sys.argv[1]
 os.makedirs(out+'/icons',exist_ok=True)
 data=json.load(open(W+'default-data.json'))

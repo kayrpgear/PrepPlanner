@@ -71,8 +71,8 @@ food.push(
   { id: 'f-formula', active: true, owned: false, period: 'regular', cat: 'babies', calc: 'formula', baby: true,
     name: L('Zuigelingenvoeding (poeder)', 'Infant formula (powder)'),
     unit: 'g', daily: 0, kcal: null, pack: 800,
-    note: L('Voor normaal + extra lang houdbare dagen. Hoeveelheid volgt uit Instellingen → Babyvoeding. Volg altijd het etiket.',
-            'For the regular + long shelf life days. Quantity follows Settings → Baby formula. Always follow the label.'), link: '' }
+    note: L('Voor de dagen roulerende + diepe voorraad. Hoeveelheid volgt uit Instellingen → Babyvoeding. Volg altijd het etiket.',
+            'For the rotating stock + deep storage days. Quantity follows Settings → Baby formula. Always follow the label.'), link: '' }
 );
 
 // ---------- gear ----------
@@ -144,17 +144,119 @@ cash.note = L('€100 per gezinslid (ook baby’s), alleen in briefjes van €20
 const oldCat = {};
 food.forEach(f => { const c = cats.food.get(f.cat); oldCat[f.id] = [f.cat, c.label.en, c.label.nl]; });
 gear.forEach(g => { const c = cats.gear.get(g.cat); oldCat[g.id] = [g.cat, c.label.en, c.label.nl]; });
+// ---------- 3.5 content review (overheid / Voedingscentrum / BBK / 10 C's) ----------
+const fx = id => { const f = food.find(x => x.id === id); if (!f) throw new Error('no ' + id); return f; };
+const gx = id => { const g = gear.find(x => x.id === id); if (!g) throw new Error('no ' + id); return g; };
+const dropFood = (id, into) => { const f = fx(id); if (into) fx(into).daily += f.daily; food = food.filter(x => x !== f); };
+dropFood('f13', 'f22');            // two lines of canned legumes -> one
+dropFood('f61', 'f40');            // rice listed 3x -> rotating + deep storage
+dropFood('f60', 'f42');            // pasta listed 3x -> rotating + deep storage
+dropFood('f46');                   // oil twice; oil does not keep for decades
+fx('f22').name = L('Bonen, linzen & kikkererwten in blik, uitgelekt', 'Canned beans, lentils & chickpeas, drained');
+fx('f40').name = L('Witte rijst, gevacumeerd of in mylar', 'White rice, vacuum-sealed or in mylar');
+fx('f42').name = L('Pasta, gevacumeerd of in mylar', 'Pasta, vacuum-sealed or in mylar');
+fx('f41').name = L('Gedroogde linzen, gevacumeerd', 'Dried lentils, vacuum-sealed');
+fx('f59').name = L('Droge bonen, gevacumeerd', 'Dry beans, vacuum-sealed');
+fx('f59').note = L('Een nacht weken en ±1 uur koken: reken op extra water en gas.', 'Soak overnight and cook for about 1 hour: allow extra water and gas.');
+const pop = fx('f58');
+pop.name = L('Popcornmaïs, gevacumeerd', 'Popcorn kernels, vacuum-sealed'); pop.kcal = 375; pop.daily = 20;
+pop.note = L('Goede snack: poffen in een pan met deksel op het campingstel.', 'Good snack: pop in a lidded pan on the camping stove.');
+fx('f24').daily += 17; fx('f25').daily += 6; fx('f26').daily += 6;    // a little more fruit and nuts
+fx('f44').daily += 15;                                                // more protein in deep storage
+fx('f39').name = L('Melkpoeder (mager houdt het langst)', 'Milk powder (skimmed keeps longest)');
+const NEWFOOD = [
+  ['f-meat', 'regular', 'fish-meat-egg', 'Vlees in blik (kip, rundvlees, corned beef)', 'Canned meat (chicken, beef, corned beef)', 25, 200, 300],
+  ['f-mackerel', 'regular', 'fish-meat-egg', 'Makreel of zalm in blik', 'Canned mackerel or salmon', 20, 200, 125],
+  ['f-canmeal', 'regular', 'meals-rations', 'Kant-en-klaarmaaltijd in blik (chili, bruine bonen, ravioli)', 'Canned ready meal (chili, baked beans, ravioli)', 100, 100, 400,
+    'Kan koud of lauw gegeten worden: handig als je niet kunt koken.', 'Can be eaten cold or lukewarm: useful when you cannot cook.'],
+  ['f-coffee', 'regular', 'breakfast-spreads', 'Koffie en thee', 'Coffee and tea', 10, 0, 250,
+    'Weinig calorieën, maar goed voor de moraal (advies Voedingscentrum).', 'Few calories, but good for morale.'],
+  ['f-salt', 'long', 'oil-seasoning', 'Zout (joodzout)', 'Salt (iodised)', 5, 0, 1000, 'Onbeperkt houdbaar.', 'Keeps indefinitely.']
+];
+NEWFOOD.forEach(([id, period, cat, nl, en, daily, kcal, pack, nn, ne]) => food.push({ id, active: true, owned: false, period, cat, name: L(nl, en), unit: 'g', daily, kcal, pack, note: nn ? L(nn, ne) : '', link: '' }));
+// Re-balance: rotating and deep storage each again add up to the calorie reference.
+for (const period of ['regular', 'long']) {
+  const items = food.filter(f => f.period === period && f.kcal > 0);
+  const sum = () => items.reduce((a, f) => a + f.daily * f.kcal / 100, 0);
+  const factor = REF / sum();
+  for (const f of items) f.daily = Math.max(1, Math.round(f.daily * factor));
+  const staple = items.find(f => f.id === (period === 'regular' ? 'f16' : 'f40'));
+  while (sum() < REF) staple.daily += 1;
+  while (sum() - staple.kcal / 100 >= REF) staple.daily -= 1;
+  console.log('3.5', period, 'kcal =', sum().toFixed(1));
+}
+// Shelf life label per product (typical, unopened).
+const SHELF = {
+  f5: '1–2 jr', f6: '1 jr', f7: '1 jr', f8: '1 jr', f9: '1 jr', f10: '1–2 jr', f11: '6 mnd', f12: '1–2 jr', f14: '3–4 jr', f15: '3–4 jr',
+  f16: '2 jr', f17: '2 jr', f18: '1 jr', f19: '2–3 jr', f20: '2 jr', f21: '2–3 jr', f22: '2–3 jr', f23: '2 jr', f24: '2 jr', f25: '1 jr',
+  f26: '6–12 mnd', f27: '6–12 mnd', f28: '6–12 mnd', f29: '6–9 mnd', f30: '1–2 jr', f31: '1–2 jr', f32: '6 mnd', f33: '2+ jr', f34: '1–2 jr',
+  'f-meat': '3–5 jr', 'f-mackerel': '3 jr', 'f-canmeal': '2–3 jr', 'f-coffee': '1–2 jr',
+  f35: '25 jr', f36: '25 jr', f37: '25 jr', f38: '5–10 jr', f39: '5–20 jr', f40: '25–30 jr', f41: '25+ jr', f42: '25+ jr', f43: '5 jr',
+  f44: '25 jr', f45: '8–12 jr', f47: 'onbeperkt', f58: '10+ jr', f59: '25–30 jr', 'f-salt': 'onbeperkt',
+  'f-ration': '5 jr', 'f-rtf': '1 jr', 'f-formula': '1–2 jr'
+};
+const shelfEn = s => s.replace(' jr', ' yr').replace(' mnd', ' mo').replace('onbeperkt', 'indefinite');
+food.forEach(f => { if (!SHELF[f.id]) throw new Error('no shelf for ' + f.id); f.shelf = L(SHELF[f.id], shelfEn(SHELF[f.id])); });
+['f40', 'f41', 'f42', 'f58', 'f59'].forEach(id => { fx(id).seal = true; });
+
+// Gear
+gear = gear.filter(g => g.id !== 'g90');                              // shelving units: furniture, not a supply
+['g109', 'g110', 'g84', 'g87', 'g94', 'g44', 'g45', 'g19', 'g103', 'g104', 'v26gear7', 'v26gear0', 'v26gear1'].forEach(id => { gx(id).proGear = true; });
+gx('g52').name = L('Splinterpincet en medische schaar', 'Splinter tweezers and medical scissors');
+Object.assign(gx('g5'), { name: L('Jerrycans of opvouwbare watertanks', 'Jerrycans or foldable water containers'), basis: 'person', norm: 1,
+  note: L('Om kraanwater te bewaren of water te halen bij een uitdeelpunt. Het drinkwater zelf staat bij Verbruiksartikelen.', 'To store tap water or fetch water from a distribution point. The drinking water itself is listed under Consumables.') });
+gx('g14').name = L('Vacuümzakken (voor de sealer)', 'Vacuum bags (for the sealer)');
+gx('g11').note = L('Nodig voor de diepe voorraad: rijst, bonen, pasta en linzen gaan gevacumeerd tientallen jaren mee.', 'Needed for deep storage: vacuum-sealed rice, beans, pasta and lentils keep for decades.');
+Object.assign(gx('g85'), { name: L('Contant geld (kleine biljetten en munten)', 'Emergency cash (small notes and coins)'), calc: 'cash', basis: 'manual', norm: 0, pack: 1,
+  note: L('Advies overheid: €70 per persoon en €30 per kind/baby. Neem kleine biljetten en munten, want bij een storing is er vaak geen wisselgeld.', 'Government advice: €70 per person and €30 per child/baby. Use small notes and coins: during an outage there is often no change.') });
+gx('g88').note = L('Alleen innemen op aanwijzing van de overheid. Bij een kernongeval deelt de overheid ze zelf uit. Voor mensen boven de 40 hebben ze volgens het advies geen zin.', 'Only take when the authorities say so. In a nuclear emergency the government distributes them. According to official advice they are not useful for people over 40.');
+const C = (id, en, nl) => catId('gear', en, nl);
+catId('gear', 'Pets', 'Huisdieren');
+const NEWGEAR = [
+  // id, group, cat, nl, en, basis, norm, unit [nl,en], pack, note [nl,en], calc
+  ['g-pan', 'gear', 'cooking-and-food-preparation', 'Pan of ketel die op het campingstel past', 'Pan or kettle that fits the camping stove', 'household', 1, ['stuks', 'pcs'], 1,
+    ['Check of je eigen pan op de brander past: inductiepannen zijn vaak te groot of te zwaar.', 'Check that your own pan fits the burner: induction pans are often too large or heavy.']],
+  ['g-mess', 'gear', 'cooking-and-food-preparation', 'Herbruikbaar bord, beker en bestek', 'Reusable plate, cup and cutlery', 'person', 1, ['sets', 'sets'], 1],
+  ['g-mylar', 'consumables', 'cooking-and-food-preparation', 'Mylarzakken (voor diepe voorraad)', 'Mylar bags (for deep storage)', 'manual', 0, ['zakken', 'bags'], 10,
+    ['Automatisch: ±1 zak per 3 kg rijst, pasta, bonen, linzen en popcornmaïs in de diepe voorraad.', 'Automatic: about 1 bag per 3 kg of rice, pasta, beans, lentils and popcorn in deep storage.'], 'mylarBags'],
+  ['g-absorber', 'consumables', 'cooking-and-food-preparation', 'Zuurstofabsorbers (300 cc)', 'Oxygen absorbers (300 cc)', 'manual', 0, ['stuks', 'pcs'], 20,
+    ['1 per mylarzak. Bewaar de rest luchtdicht.', 'One per mylar bag. Keep the rest airtight.'], 'mylarBags'],
+  ['g-toilet', 'consumables', 'hygiene-and-sanitation', 'Noodtoiletzakken met absorptiekorrels', 'Emergency toilet bags with absorbent', 'adultPerDay', 1, ['zakken', 'bags'], 10,
+    ['Voor in de emmer met deksel. Zonder waterleiding kun je niet doortrekken.', 'For use in the bucket with lid. Without mains water you cannot flush.']],
+  ['g-gloves', 'gear', 'hygiene-and-sanitation', 'Huishoudhandschoenen', 'Household gloves', 'adult', 1, ['paar', 'pairs'], 1],
+  ['g-kitchenroll', 'consumables', 'hygiene-and-sanitation', 'Keukenpapier', 'Kitchen roll', 'perDay', 0.25, ['rollen', 'rolls'], 4],
+  ['g-diarrhoea', 'consumables', 'medical-and-first-aid', 'Diarreeremmers en norit', 'Anti-diarrhoea tablets and activated charcoal', 'household', 1, ['verpakkingen', 'packs'], 1],
+  ['g-skin', 'consumables', 'medical-and-first-aid', 'Zalf tegen insectenbeten en zonnebrandcrème', 'Insect bite cream and sunscreen', 'household', 1, ['sets', 'sets'], 1],
+  ['g-bandana', 'gear', 'medical-and-first-aid', 'Katoenen bandana / driehoeksdoek', 'Cotton bandana / triangular bandage', 'person', 1, ['stuks', 'pcs'], 1,
+    ['Een van de 10 C’s: mitella, filter, stofmasker, pannenlap.', 'One of the 10 C’s: sling, filter, dust mask, pot holder.']],
+  ['g-glasses', 'gear', 'medical-and-first-aid', 'Reservebril of lenzen met lenzenvloeistof', 'Spare glasses or contact lenses with solution', 'manual', 1, ['sets', 'sets'], 1,
+    ['Alleen als iemand een bril of lenzen draagt: pas het aantal aan.', 'Only if someone wears glasses or lenses: adjust the quantity.']],
+  ['g-notebook', 'gear', 'communication-and-navigation', 'Pen, potlood en notitieblok', 'Pen, pencil and notebook', 'household', 1, ['sets', 'sets'], 1],
+  ['g-games', 'gear', 'self-reliance-knowledge', 'Kaartspel en spelletjes', 'Playing cards and games', 'household', 1, ['sets', 'sets'], 1,
+    ['Tip van de overheid: tegen verveling en stress, zeker met kinderen.', 'Government tip: against boredom and stress, especially with children.']],
+  ['g-petfood', 'consumables', 'pets', 'Huisdiervoer', 'Pet food', 'petPerDay', 150, ['g', 'g'], 2000,
+    ['Gemiddelde per huisdier per dag. Kat ±60 g, middelgrote hond ±250 g droogvoer: pas aan.', 'Average per pet per day. Cat about 60 g, medium dog about 250 g dry food: adjust.']],
+  ['g-petwaste', 'consumables', 'pets', 'Poepzakjes of kattenbakvulling', 'Poop bags or cat litter', 'petPerDay', 1, ['zakken', 'bags'], 50],
+  ['g-petcarrier', 'gear', 'pets', 'Reismand of riem (voor evacuatie)', 'Pet carrier or leash (for evacuation)', 'pet', 1, ['stuks', 'pcs'], 1]
+];
+NEWGEAR.forEach(([id, group, cat, nl, en, basis, norm, u, pack, note, calc]) => {
+  const g = { id, active: true, owned: false, group, cat, name: L(nl, en), kind: group === 'consumables' ? 'consumable' : 'once', basis, norm,
+    unit: u[0] === u[1] ? u[0] : L(u[0], u[1]), pack, battery: '', cells: 0, note: note ? L(note[0], note[1]) : '', link: '', proGear: false };
+  if (calc) g.calc = calc;
+  gear.push(g);
+});
+
 const FOOD_CATS = [
-  ['breakfast-spreads', 'Ontbijt & beleg', 'Breakfast & spreads', 'f5 f6 f7 f8 f9 f10 f11 f33'],
-  ['grains-v2', 'Rijst, pasta & granen', 'Rice, pasta & grains', 'f16 f17 f12 f18 f40 f42 f58 f60 f61'],
-  ['legumes-v2', 'Peulvruchten', 'Legumes', 'f13 f22 f41 f59'],
+  ['breakfast-spreads', 'Ontbijt & beleg', 'Breakfast & spreads', 'f5 f6 f7 f8 f9 f10 f11 f33 f-coffee'],
+  ['grains-v2', 'Rijst, pasta & granen', 'Rice, pasta & grains', 'f16 f17 f12 f18 f40 f42'],
+  ['legumes-v2', 'Peulvruchten', 'Legumes', 'f22 f41 f59'],
   ['vegetables-soup', 'Groente & soep', 'Vegetables & soup', 'f19 f20 f21 f45 f36'],
-  ['fish-meat-egg', 'Vis, vlees & ei', 'Fish, meat & egg', 'f14 f15 f38 f44'],
+  ['fish-meat-egg', 'Vis, vlees & ei', 'Fish, meat & egg', 'f14 f15 f-meat f-mackerel f38 f44'],
   ['fruit', 'Fruit', 'Fruit', 'f24 f25 f37'],
   ['dairy', 'Zuivel', 'Dairy', 'f29 f39'],
-  ['snacks-sweets', 'Snacks & zoet', 'Snacks & sweets', 'f31 f32 f26 f27 f28 f43 f47'],
-  ['oil-seasoning', 'Olie & smaakmakers', 'Oil & seasoning', 'f30 f46 f34'],
-  ['meals-rations', 'Maaltijden & noodrantsoen', 'Meals & emergency rations', 'f35 f23 f-ration'],
+  ['snacks-sweets', 'Snacks & zoet', 'Snacks & sweets', 'f31 f32 f26 f27 f28 f43 f47 f58'],
+  ['oil-seasoning', 'Olie & smaakmakers', 'Oil & seasoning', 'f30 f34 f-salt'],
+  ['meals-rations', 'Maaltijden & noodrantsoen', 'Meals & emergency rations', 'f35 f23 f-canmeal f-ration'],
   ['baby-food', 'Babyvoeding', 'Baby food', 'f-rtf f-formula']
 ];
 cats.food = new Map();
@@ -164,7 +266,7 @@ FOOD_CATS.forEach(([id, nl, en, ids]) => {
 });
 if (food.some(f => !cats.food.has(f.cat))) throw new Error('food item without new category: ' + food.filter(f => !cats.food.has(f.cat)).map(f => f.id));
 const GEAR_MOVE = [
-  ['self-reliance-knowledge', 'Zelfvoorziening & kennis', 'Self-reliance & knowledge', 'g94 v26gear3 v26gear0 v26gear1'],
+  ['self-reliance-knowledge', 'Kennis & ontspanning', 'Knowledge & leisure', 'g94 v26gear3 v26gear0 v26gear1 g-games'],
   ['documents-money', 'Documenten & geld', 'Documents & money', 'g75 g76 g77 g78 g85'],
   ['fire-protection', 'Brand & bescherming', 'Fire & protection', 'g79 g80 g81 g82 g83 g84 g86 g87 g88'],
   ['storage-and-evacuation', null, null, 'g71'],
@@ -177,9 +279,22 @@ GEAR_MOVE.forEach(([id, nl, en, ids]) => {
 gear.filter(g => g.id === 'g28' || g.id === 'g85').forEach(g => { g.group = 'gear'; });
 for (const id of [...cats.gear.keys()]) if (!gear.some(g => g.cat === id)) cats.gear.delete(id);
 fs.writeFileSync(out.replace(/default-data\.json$/, 'oldcats.json'), JSON.stringify(oldCat));
+// Fingerprints of the 3.4 default list: existing users get the new values only where they never changed them.
+const H = v => { const s = v === undefined ? '~' : JSON.stringify(v); let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0).toString(36); };
+const OLD = JSON.parse(fs.readFileSync(out.replace(/default-data\.json$/, 'default-data-3.4.json'), 'utf8'));
+const FF = { food: ['name', 'daily', 'kcal', 'pack', 'unit', 'period', 'cat', 'note'], gear: ['name', 'basis', 'norm', 'pack', 'unit', 'group', 'kind', 'cat', 'note', 'proGear', 'calc'] };
+const v34 = { food: {}, gear: {}, cats: { food: {}, gear: {} } };
+['food', 'gear'].forEach(type => {
+  OLD[type].forEach(x => { v34[type][x.id] = FF[type].map(f => H(x[f])).join(','); });
+  OLD.categories[type].forEach(c => { v34.cats[type][c.id] = H(c.label); });
+});
+const legPath = out.replace(/default-data\.json$/, 'legacy.json');
+const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF;
+leg.removedCat = {}; ['food', 'gear'].forEach(type => OLD[type].forEach(x => { if (!({ food, gear })[type].some(y => y.id === x.id)) leg.removedCat[x.id] = x.cat; }));
+fs.writeFileSync(legPath, JSON.stringify(leg));
 
 // ---------- settings ----------
-const settings = Object.assign({}, en.settings, { '121': 0, '122': 0 });
+const settings = Object.assign({}, en.settings, { '121': 0, '122': 0, '12': 7, '13': 7, '130': 0, '131': 0.5 });
 
 // ---------- emergency plan seeds ----------
 const PLAN = [
@@ -222,7 +337,7 @@ const contacts = CONTACTS.map((a, i) => ({ id: 'c' + i, name: L(a[0], a[1]), pho
 cats.food.set('other', { id: 'other', label: L('Overig', 'Other') });
 cats.gear.set('other', { id: 'other', label: L('Overig', 'Other') });
 const result = {
-  schema: 3, catVersion: 2, settings,
+  schema: 3, catVersion: 2, listVersion: 2, settings,
   categories: { food: [...cats.food.values()], gear: [...cats.gear.values()] },
   food, gear, planning, contacts, iceContact: { name: '', phone: '' },
   specialOwned: {}, trash: [], proGearEnabled: false

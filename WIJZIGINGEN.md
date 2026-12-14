@@ -1,5 +1,34 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.5 — inhoudelijke check van de standaardlijst
+Getoetst aan de Nederlandse overheid (Denk Vooruit, 72 uur), het Voedingscentrum, het advies van Clingendael/Erasmus (8 dagen), de Duitse BBK-lijst (10 dagen) en de 10 C's van survival.
+
+**Twee soorten voorraad, duidelijk gescheiden**
+- "Normaal houdbaar" heet nu **Roulerende voorraad** (1–3 jaar houdbaar: eten dat je zelf eet, gebruiken en aanvullen).
+- "Extra lang houdbaar" heet nu **Diepe voorraad** (5–30 jaar: gevacumeerd, mylar of hermetisch; wegzetten en niet aankomen).
+- Voedsel, boodschappenlijst, print en Excel tonen ze als aparte blokken met uitleg.
+- Elk product heeft een houdbaarheidslabel (bijv. ⏳ 2 jr, ⏳ 25–30 jr), ook zelf in te vullen.
+- Standaard 7 dagen roulerend + 7 dagen diep + 3 dagen noodrantsoen (was 14 + 14 + 3). Zelf verder op te bouwen.
+
+**Voedsel**
+- Erbij: vlees in blik, makreel/zalm in blik, kant-en-klaarmaaltijd in blik, koffie en thee, zout (diepe voorraad).
+- Gedroogde maïs is nu popcornmaïs (snack).
+- Iets meer fruit, noten en (gevriesdroogd) vlees; calorieën blijven precies 100% per voorraad.
+- Samengevoegd: twee regels peulvruchten in blik; rijst en pasta stonden er elk drie keer in (nu roulerend + diep); dubbele olie weg.
+
+**Gear en verbruik**
+- Erbij: pan of ketel die op het campingstel past, bord/beker/bestek per persoon, noodtoiletzakken, mylarzakken en zuurstofabsorbers (rekenen automatisch mee met de diepe voorraad), huishoudhandschoenen, keukenpapier, diarreeremmers en norit, zalf tegen insectenbeten en zonnebrandcrème, bandana/driehoeksdoek, reservebril/lenzen, pen en notitieblok, kaartspel en spelletjes.
+- Huisdieren: nieuwe instelling "Huisdieren" met voer, poepzakjes/kattenbakvulling, reismand/riem en water per huisdier.
+- Contant geld volgens overheidsadvies: €70 per persoon en €30 per baby, in kleine biljetten en munten.
+- Jerrycans tellen mee met het aantal personen. Jodiumtabletten hebben een duidelijke notitie.
+- Naar Pro Gear (standaard uit): kruisboog en pijlen, gasmasker en filters, aggregaat met benzine en jerrycans, brandhoutopslag, bijl, slijpsteen, vishengel en visgerei, tourniquet.
+- Weg: stellingkasten.
+
+**Bestaande gebruikers**
+- Wat je zelf hebt aangepast blijft staan. Nieuwe producten komen erbij; waarden die je nooit hebt veranderd volgen de nieuwe lijst.
+- Verwijderde standaardregels gaan naar de Prullenbak (terug te zetten), behalve als je ze al op voorraad had.
+- Je eigen aantal voorraaddagen blijft zoals het was.
+
 ## 3.4
 - Klik of tik op een productnaam om het bewerkvenster te openen; daar staan nu ook Verwijderen en Dupliceren.
 - Op iPad (rechtop) en telefoon is de kolom met knoppen weg, zodat de lijst zonder opzij vegen past.
