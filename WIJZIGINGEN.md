@@ -1,5 +1,13 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.8
+- Pro Gear aanzetten houdt de categoriekopjes; Pro-items staan onderaan in hun categorie. "Sorteer: Pro Gear bovenaan" toont een blok Pro Gear en een blok Gewone uitrusting, elk per categorie.
+- Knop "Pro Gear tonen" ook op de pagina Verbruiksartikelen.
+- Noodcontacten printen als compact noodkaartje (± pinpasbreedte, knipkader): ICE bovenaan, naam links en nummer rechts, kleine groepskopjes, schrijflijn bij contacten zonder nummer, datum onderaan.
+- Nieuw: paracetamol zetpillen voor baby's (1 verpakking per baby, verborgen zonder baby's).
+- Draagbaar waterfilter (Sawyer/LifeStraw) staat nu in de basislijst; nieuw bij Pro Gear: heavy-duty waterfilter voor onderweg (bijv. MSR Guardian of Katadyn Pocket).
+- Korte uitleg in het notitieveld (zichtbaar bij Bewerken) bij Meshtastic, faradayzak, nachtkijker, drukinmaakpan, geigerteller, hazmatpak, tourniquet, portofoons, thermosfles, emmers en etiketten. Eigen notities blijven staan.
+
 ## 3.7 — meer Pro Gear
 Nieuw bij Pro Gear (standaard uit; zet aan met "Toon Pro Gear" op de pagina Gear):
 - Water en overstroming: reddingsvest per persoon, waadpak of hoge laarzen, draagbaar waterfilter per persoon, watervaten van 200 L of een regenton met filter.

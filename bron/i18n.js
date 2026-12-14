@@ -1,6 +1,7 @@
 /* PrepPlanner 3 — all interface text. Every key must exist in both languages (checked at build time). */
 window.PP_I18N = {
   nl: {
+    'pro.regular': 'Gewone uitrusting', 'pro.blockPro': 'Specialistische uitrusting voor wie verder wil gaan. Optioneel; let op gebruik, training en regels.', 'pro.blockRegular': 'De basisuitrusting voor elk huishouden.', 'basis.baby': 'Per baby',
     'periodx.regular': 'Houdbaar ongeveer 1 tot 3 jaar. Eten dat je zelf ook eet: staat in de kast, je gebruikt het en vult het aan. Oudste vooraan.',
     'periodx.long': 'Houdbaar 5 tot 30 jaar: gevacumeerd, in mylar of hermetisch verpakt. Zet het weg en kom er niet aan; dit hoort niet bij je dagelijkse eten. Controleer het één keer per jaar.',
     'periodx.ration': 'Compacte noodrantsoenen voor als koken niet kan of als je weg moet.',
@@ -170,6 +171,7 @@ window.PP_I18N = {
     'print.contactsIntro': 'Bewaar deze lijst op een goed bereikbare plek. Controleer de gegevens regelmatig.'
   },
   en: {
+    'pro.regular': 'Regular equipment', 'pro.blockPro': 'Specialist equipment for those who want to go further. Optional; mind use, training and rules.', 'pro.blockRegular': 'The basic equipment for every household.', 'basis.baby': 'Per baby',
     'periodx.regular': 'Keeps about 1 to 3 years. Food you eat anyway: it sits in the cupboard, you use it and top it up. Oldest at the front.',
     'periodx.long': 'Keeps 5 to 30 years: vacuum-sealed, in mylar or airtight. Store it away and leave it; it is not part of your daily food. Check it once a year.',
     'periodx.ration': 'Compact emergency rations for when you cannot cook or have to leave.',

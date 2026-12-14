@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.7';
+  var VERSION = '3.8';
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
     WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort', SETUPKEY = 'prepplanner3_setup_done';
   var OLD_KEYS = ['prepplanner_project_en_v1_1', 'noodvoorraad_project_v2', 'prepplanner_legacy_en_1', 'noodvoorraad_v15_proto_1'];
@@ -92,7 +92,7 @@
     'adult': 'adult', 'volwassene': 'adult', 'vehicle': 'vehicle', 'auto': 'vehicle', 'per day': 'perDay', 'per dag': 'perDay',
     'per baby per day': 'babyPerDay', 'baby per dag': 'babyPerDay', 'women per 30 days': 'women30', 'vrouwen per 30 dagen': 'women30',
     'batteries': 'batteries', 'batterijen': 'batteries' };
-  var BASES = ['manual', 'household', 'person', 'adult', 'vehicle', 'perDay', 'personPerDay', 'adultPerDay', 'babyPerDay', 'women30', 'pet', 'petPerDay'];
+  var BASES = ['manual', 'household', 'person', 'adult', 'vehicle', 'perDay', 'personPerDay', 'adultPerDay', 'babyPerDay', 'women30', 'baby', 'pet', 'petPerDay'];
   var BATTERY_TYPES = ['', 'AA', 'AAA', 'C', 'D', '9V', 'CR2032', 'CR123A', '18650', 'LR44'];
 
   function defaultItem(type, id) { return find(DEFAULTS[type], function (x) { return x.id === id; }); }
@@ -346,6 +346,22 @@
       });
       d.listVersion = 4;
     }
+    if ((d.listVersion || 1) < 5) { // 3.8: new items + changed defaults (only where the old value is still there)
+      var gone5 = {}; d.trash.forEach(function (tr) { if (tr.item && tr.item.id) gone5[tr.item.id] = true; });
+      ['food', 'gear'].forEach(function (type) {
+        DEFAULTS[type].forEach(function (def) {
+          if (def.since !== 5 || gone5[def.id] || find(d[type], function (x) { return x.id === def.id; })) return;
+          d[type].push(clone(def)); addDefCat(d, type, def.cat);
+        });
+      });
+      (LEGACY.changes5 || []).forEach(function (c) {
+        var x = find(d[c[0]], function (y) { return y.id === c[1]; }), def = defaultItem(c[0], c[1]);
+        if (!x || !def) return;
+        var cur = x[c[2]] === undefined || x[c[2]] === '' ? null : x[c[2]], old = c[3] === '' ? null : c[3];
+        if (JSON.stringify(cur) === JSON.stringify(old)) x[c[2]] = clone(def[c[2]]);
+      });
+      d.listVersion = 5;
+    }
     d.proGearEnabled = !!d.proGearEnabled;
     assignColors(d);
     return d;
@@ -437,6 +453,7 @@
       case 'adultPerDay': q = n * tt.adults * tt.days; break;
       case 'babyPerDay': q = n * tt.babies * tt.days; break;
       case 'women30': q = n * tt.women * tt.days / 30; break;
+      case 'baby': q = n * tt.babies; break;
       case 'pet': q = n * S('130'); break;
       case 'petPerDay': q = n * S('130') * tt.days; break;
       default: q = n;
@@ -520,6 +537,10 @@
   function periodHeading(p, n, cols) {
     return '<tr class="grouprow periodrow period-row-' + ({ regular: 0, long: 1, ration: 2 }[p] || 0) + '"><td colspan="' + cols + '"><div class="period-title">' + esc(t('period.' + p)) +
       (n !== null ? ' <span class="grp-count">· ' + esc(t(n === 1 ? 'items.groupOne' : 'items.groupCount', { n: n })) + '</span>' : '') + '</div><div class="period-expl">' + esc(t('periodx.' + p)) + '</div></td></tr>';
+  }
+  function proHeading(pro, n, cols) {
+    return '<tr class="grouprow periodrow ' + (pro ? 'pro-row' : 'period-row-0') + '"><td colspan="' + cols + '"><div class="period-title">' + esc(pro ? '◆ Pro Gear' : t('pro.regular')) +
+      ' <span class="grp-count">· ' + esc(t(n === 1 ? 'items.groupOne' : 'items.groupCount', { n: n })) + '</span></div><div class="period-expl">' + esc(t(pro ? 'pro.blockPro' : 'pro.blockRegular')) + '</div></td></tr>';
   }
   function shelfTag(x) { var s = tx(x.shelf); return s ? ' <span class="shelf" title="' + esc(t('f.shelf')) + '">⏳ ' + esc(s) + '</span>' : ''; }
   function periodPill(p) { var i = { regular: 0, long: 1, ration: 2 }[p] || 0; return '<span class="pill period period-' + i + '">' + esc(t('period.' + p)) + '</span>'; }
@@ -715,7 +736,7 @@
   }
 
   // ---------------------------------------------------------------- item lists
-  function isBabyItem(x) { return !!x.baby || x.basis === 'babyPerDay' || x.cat === 'babies' || x.cat === 'baby-food' || x.cat === 'babies-and-children'; }
+  function isBabyItem(x) { return !!x.baby || x.basis === 'babyPerDay' || x.basis === 'baby' || x.cat === 'babies' || x.cat === 'baby-food' || x.cat === 'babies-and-children'; }
   function isPetItem(x) { return x.cat === 'pets' || x.basis === 'pet' || x.basis === 'petPerDay'; }
   function babyHidden(x) { return (S('8') <= 0 && isBabyItem(x)) || (S('130') <= 0 && isPetItem(x)); }
   function pageItemsAll() {
@@ -738,7 +759,7 @@
       if (view.sort === 'name') return cmp(tx(a.name), tx(b.name));
       if (view.sort === 'period') return order[a.period] - order[b.period] || cmp(tx(a.name), tx(b.name));
       if (view.sort === 'pro') return Number(b.proGear) - Number(a.proGear) || cmp(catLabel(type, a.cat), catLabel(type, b.cat)) || cmp(tx(a.name), tx(b.name));
-      return (type === 'food' ? order[a.period] - order[b.period] : 0) || cmp(catLabel(type, a.cat), catLabel(type, b.cat)) || cmp(tx(a.name), tx(b.name));
+      return (type === 'food' ? order[a.period] - order[b.period] : 0) || cmp(catLabel(type, a.cat), catLabel(type, b.cat)) || Number(!!a.proGear) - Number(!!b.proGear) || cmp(tx(a.name), tx(b.name));
     });
     return rows;
   }
@@ -761,13 +782,13 @@
       ['regular', 'long', 'ration'].map(function (p) { return '<option value="' + p + '"' + (view.period === p ? ' selected' : '') + '>' + esc(t('period.' + p)) + '</option>'; }).join('') + '</select>';
     var sorts = [['category', 'sort.category'], ['name', 'sort.name'], ['owned', 'sort.owned']];
     if (type === 'food') sorts.splice(2, 0, ['period', 'sort.period']);
-    if (page === 'gear' && data.proGearEnabled) sorts.push(['pro', 'sort.pro']);
+    if ((page === 'gear' || page === 'consumables') && data.proGearEnabled) sorts.push(['pro', 'sort.pro']);
     filters += '<select data-act="viewSort" aria-label="' + esc(t('filter.sort')) + '">' + sorts.map(function (s) { return '<option value="' + s[0] + '"' + (view.sort === s[0] ? ' selected' : '') + '>' + esc(t(s[1])) + '</option>'; }).join('') + '</select>';
     filters += '<label class="checkline"><input type="checkbox" data-act="viewActive"' + (view.activeOnly ? ' checked' : '') + '> ' + esc(t('filter.activeOnly')) + '</label>';
     var hiddenBaby = pageItemsAll().filter(function (x) { return S('8') <= 0 && isBabyItem(x); }).length;
     var hiddenPet = pageItemsAll().filter(function (x) { return S('130') <= 0 && isPetItem(x) && !(S('8') <= 0 && isBabyItem(x)); }).length;
     var activeFilters = (view.cat ? 1 : 0) + (view.period ? 1 : 0) + (view.activeOnly ? 1 : 0);
-    var pro = page === 'gear' ? '<label class="checkline pro-toggle"><input type="checkbox" data-act="toggleProGear"' + (data.proGearEnabled ? ' checked' : '') + '> ' + esc(t('pro.show')) + '</label>' : '';
+    var pro = page === 'gear' || page === 'consumables' ? '<label class="checkline pro-toggle"><input type="checkbox" data-act="toggleProGear"' + (data.proGearEnabled ? ' checked' : '') + '> ' + esc(t('pro.show')) + '</label>' : '';
     return '<section class="panel"><div class="toolbar"><div class="left">' + searchBox('viewSearch', view.search, t('search.items')) +
       '<details class="morefilters"><summary>' + esc(t('filter.more')) + (activeFilters ? ' (' + activeFilters + ')' : '') + ' ▾</summary><div class="filter-list">' + filters + '</div></details></div>' +
       '<div class="right">' + pro + '<span class="muted">' + esc(t('items.count', { n: all.length })) + '</span></div></div>' +
@@ -783,16 +804,20 @@
     var grouped = view.sort === 'category' || view.sort === 'pro';
     var head = '<tr><th>' + esc(t('col.inStock')) + '</th><th>' + esc(t('col.product')) + '</th>' + (grouped ? '' : '<th>' + esc(t('col.category')) + '</th>') + '<th>' + esc(food ? t('col.shelf') : t('col.basis')) + '</th><th>' +
       esc(t('col.required')) + '</th><th>' + esc(t('col.packs')) + '</th><th>' + esc(t('col.order')) + '</th><th>' + esc(t('col.actions')) + '</th></tr>';
-    var ncols = grouped ? 7 : 8, lastCat = null, lastPeriod = null;
+    var ncols = grouped ? 7 : 8, lastCat = null, lastPeriod = null, lastPro = null;
     var body = rows.map(function (x) {
       var groupRow = '';
       if (food && (view.sort === 'category' || view.sort === 'period') && x.period !== lastPeriod) {
         lastPeriod = x.period; lastCat = null;
         groupRow += periodHeading(x.period, view.sort === 'period' ? rows.filter(function (y) { return y.period === x.period; }).length : null, ncols);
       }
-      if (grouped && x.cat !== lastCat && view.sort === 'category') {
+      if (!food && view.sort === 'pro' && !!x.proGear !== lastPro) {
+        lastPro = !!x.proGear; lastCat = null;
+        groupRow += proHeading(lastPro, rows.filter(function (y) { return !!y.proGear === lastPro; }).length, ncols);
+      }
+      if (grouped && x.cat !== lastCat) {
         lastCat = x.cat;
-        var n = rows.filter(function (y) { return y.cat === x.cat && (!food || y.period === x.period); }).length;
+        var n = rows.filter(function (y) { return y.cat === x.cat && (!food || y.period === x.period) && (view.sort !== 'pro' || !!y.proGear === !!x.proGear); }).length;
         groupRow += catHeading(type, x.cat, '', n, ncols);
       }
       var c = food ? foodCalc(x) : gearCalc(x), w = warnings(x, type);
@@ -1207,11 +1232,23 @@
     printHtml('PrepPlanner · ' + t('nav.shopping'), body);
   }
   function printContacts() {
-    var ice = data.iceContact;
-    var body = '<h2>' + esc(t('ice.title')) + '</h2><p><b>' + esc(ice.name || t('ice.none')) + '</b> · ' + esc(ice.phone || t('ice.noPhone')) + '</p><p>' + esc(t('print.contactsIntro')) + '</p>' +
-      '<table><thead><tr><th>' + esc(t('c.name')) + '</th><th>' + esc(t('c.phone')) + '</th><th>' + esc(t('c.address')) + ' / ' + esc(t('c.note')) + '</th></tr></thead><tbody>' +
-      data.contacts.map(function (c) { return '<tr><td><b>' + esc(tx(c.name)) + '</b><br><small>' + esc(tx(c.cat)) + '</small></td><td>' + esc(c.phone) + '</td><td>' + esc(c.address) + ' ' + esc(tx(c.note)) + '</td></tr>'; }).join('') + '</tbody></table>';
-    printHtml(t('plan.contactsTitle'), body);
+    var ice = data.iceContact, groups = [];
+    data.contacts.forEach(function (c) { var g = tx(c.cat) || t('cat.other'); if (groups.indexOf(g) < 0) groups.push(g); });
+    var line = function (name, phone, sub) {
+      return '<div class="wc-row"><div class="wc-name">' + esc(name) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>' +
+        (String(phone || '').trim() ? '<div class="wc-num">' + esc(phone) + '</div>' : '<div class="wc-blank"></div>') + '</div>';
+    };
+    var html = '<div class="wallet"><div class="wc-head">' + esc(t('plan.contactsTitle')) + '</div>' +
+      '<div class="wc-ice"><span class="wc-icelabel">ICE</span>' + line(ice.name || t('ice.none'), ice.phone, '') + '</div>' +
+      groups.map(function (g) {
+        return '<div class="wc-group">' + esc(g) + '</div>' + data.contacts.filter(function (c) { return (tx(c.cat) || t('cat.other')) === g; }).map(function (c) {
+          var sub = [String(c.address || '').trim(), String(tx(c.note) || '').trim()].filter(Boolean).join(' · ');
+          return line(tx(c.name), c.phone, sub);
+        }).join('');
+      }).join('') + '<div class="wc-date">' + esc(new Date().toLocaleDateString(lang === 'nl' ? 'nl-NL' : 'en-GB')) + '</div></div>';
+    byId('printArea').innerHTML = html;
+    document.body.classList.add('printing');
+    setTimeout(function () { window.print(); }, 60);
   }
   function printTasks() {
     var list = data.planning.slice().sort(function (a, b) { return cmp(tx(a.cat), tx(b.cat)) || cmp(tx(a.name), tx(b.name)); });
@@ -1350,7 +1387,7 @@
     else if (act === 'viewPeriod') { view.period = el.value; render(); }
     else if (act === 'viewSort') { view.sort = el.value; refreshTable(); }
     else if (act === 'viewActive') { view.activeOnly = el.checked; render(); }
-    else if (act === 'toggleProGear') { data.proGearEnabled = el.checked; view.sort = el.checked ? 'pro' : 'category'; save(); render(); }
+    else if (act === 'toggleProGear') { data.proGearEnabled = el.checked; if (!el.checked && view.sort === 'pro') view.sort = 'category'; save(); render(); }
     else if (act === 'own') { var x = find(data[el.getAttribute('data-type')], function (y) { return y.id === el.getAttribute('data-id'); }); if (x) { x.owned = el.checked; save(); } }
     else if (act === 'ownSystem') { if (el.checked) data.specialOwned[el.getAttribute('data-id')] = true; else delete data.specialOwned[el.getAttribute('data-id')]; save(); }
     else if (act === 'shopCheck') {

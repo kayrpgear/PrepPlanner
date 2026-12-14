@@ -275,6 +275,39 @@ food.push({ id: 'f-wheat', active: false, owned: false, period: 'long', cat: 'gr
   unit: 'g', daily: 30, kcal: 340, pack: 1000, shelf: L('25–30 jr', '25–30 yr'), seal: true, since: 4, link: '',
   note: L('Pro: staat uit. Zet aan als je een handgraanmolen hebt, en verlaag dan de rijst zodat de calorieën kloppen.', 'Pro: off by default. Switch on if you have a manual grain mill, and lower the rice so the calories still add up.') });
 
+// ---------- 3.8 ----------
+// Changes to existing default items are recorded with their old value, so existing users
+// get the new value only where they still have the old one.
+const CH5 = [];
+const chg = (type, id, field, val) => { const x = (type === 'food' ? food : gear).find(y => y.id === id); if (!x) throw new Error('no ' + id);
+  CH5.push([type, id, field, x[field] === undefined ? null : JSON.parse(JSON.stringify(x[field]))]); x[field] = val; };
+chg('gear', 'p-portfilter', 'proGear', false);
+chg('gear', 'p-meshtastic', 'name', L('Meshtastic LoRa-apparaat (bijv. Wio Tracker L1)', 'Meshtastic LoRa device (e.g. Wio Tracker L1)'));
+const NOTES = {
+  'p-meshtastic': ['Koppelt via Bluetooth met je telefoon. Je stuurt tekstberichten zonder gsm-netwerk of internet, over enkele kilometers. Elk apparaat geeft berichten door, dus hoe meer buren of familie er een hebben, hoe verder je bereik. Vergunningsvrij.',
+    'Pairs with your phone via Bluetooth. You send text messages without a mobile network or internet, over several kilometres. Every device relays messages, so the more neighbours or family have one, the further your range. Licence-free.'],
+  'p-faraday': ['Beschermt reserve-elektronica (radio, telefoon, powerbank) tegen een stroompiek door een zonnestorm of EMP.', 'Protects spare electronics (radio, phone, power bank) against a power surge from a solar storm or EMP.'],
+  v26gear14: ['Zien in het donker zonder lamp, zodat je zelf niet opvalt.', 'See in the dark without a torch, so you do not stand out.'],
+  v26gear11: ['Zelf vlees, bonen en groente steriel inmaken in potten; jaren houdbaar.', 'Can your own meat, beans and vegetables in jars; keeps for years.'],
+  v26gear10: ['Meet straling, zodat je weet of je binnen moet blijven.', 'Measures radiation, so you know whether to stay indoors.'],
+  v26gear9: ['Beschermt je huid tegen chemische stoffen; alleen samen met een gasmasker.', 'Protects your skin against chemicals; only together with a gas mask.'],
+  v26gear7: ['Stopt een levensbedreigende bloeding aan arm of been. Alleen gebruiken met training.', 'Stops life-threatening bleeding from an arm or leg. Only use with training.'],
+  g34: ['Praten op korte afstand zonder netwerk; vergunningsvrij. Voorbeeld 3x AAA; vaak accu-packs. Controleer het gekozen model.', 'Talk over short distances without a network; licence-free. Example 3x AAA; often battery packs. Check the chosen model.'],
+  g10: ['Water één keer koken en de hele dag warm houden; dat bespaart gas.', 'Boil water once and keep it hot all day; this saves gas.'],
+  g71: ['Als noodtoilet, samen met de noodtoiletzakken.', 'As an emergency toilet, together with the toilet bags.'],
+  g93: ['Datum op je voorraad schrijven, zodat het oudste vooraan staat.', 'Write the date on your supplies so the oldest goes in front.']
+};
+Object.keys(NOTES).forEach(id => chg('gear', id, 'note', L(NOTES[id][0], NOTES[id][1])));
+gear.push({ id: 'p-hdfilter', active: true, owned: false, group: 'gear', cat: 'water-and-purification', since: 5,
+  name: L('Heavy-duty waterfilter voor onderweg (pompfilter, bijv. MSR Guardian of Katadyn Pocket)', 'Heavy-duty portable water filter (pump filter, e.g. MSR Guardian or Katadyn Pocket)'),
+  kind: 'once', basis: 'household', norm: 1, unit: L('stuks', 'pcs'), pack: 1, battery: '', cells: 0, link: '', proGear: true,
+  note: L('Voor grote hoeveelheden water onderweg, voor het hele gezin. De MSR Guardian houdt ook virussen tegen; handig bij water dat na een overstroming vervuild is met rioolwater. Neem een reservefilter of onderhoudsset mee.',
+    'For large amounts of water on the move, for the whole family. The MSR Guardian also stops viruses; useful when flood water is contaminated with sewage. Take a spare filter or maintenance kit.') });
+gear.push({ id: 'g-babyparacetamol', active: true, owned: false, group: 'consumables', cat: 'medical-and-first-aid', since: 5, baby: true,
+  name: L('Paracetamol zetpillen voor baby’s (juiste sterkte)', 'Paracetamol suppositories for babies (right strength)'),
+  kind: 'consumable', basis: 'baby', norm: 1, unit: L('verpakkingen', 'packs'), pack: 1, battery: '', cells: 0, link: '', proGear: false,
+  note: L('De sterkte hangt af van het gewicht van je kind. Kies de juiste sterkte en volg de bijsluiter of vraag het de apotheek. Let op de houdbaarheidsdatum en vervang op tijd.',
+    'The strength depends on your child’s weight. Choose the right strength and follow the leaflet or ask the pharmacist. Check the expiry date and replace in time.') });
 const FOOD_CATS = [
   ['breakfast-spreads', 'Ontbijt & beleg', 'Breakfast & spreads', 'f5 f6 f7 f8 f9 f10 f11 f33 f-coffee'],
   ['grains-v2', 'Rijst, pasta & granen', 'Rice, pasta & grains', 'f16 f17 f12 f18 f40 f42 f-wheat'],
@@ -318,7 +351,7 @@ const v34 = { food: {}, gear: {}, cats: { food: {}, gear: {} } };
   OLD.categories[type].forEach(c => { v34.cats[type][c.id] = H(c.label); });
 });
 const legPath = out.replace(/default-data\.json$/, 'legacy.json');
-const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF;
+const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF; leg.changes5 = CH5;
 leg.removedCat = {}; ['food', 'gear'].forEach(type => OLD[type].forEach(x => { if (!({ food, gear })[type].some(y => y.id === x.id)) leg.removedCat[x.id] = x.cat; }));
 fs.writeFileSync(legPath, JSON.stringify(leg));
 
@@ -366,7 +399,7 @@ const contacts = CONTACTS.map((a, i) => ({ id: 'c' + i, name: L(a[0], a[1]), pho
 cats.food.set('other', { id: 'other', label: L('Overig', 'Other') });
 cats.gear.set('other', { id: 'other', label: L('Overig', 'Other') });
 const result = {
-  schema: 3, catVersion: 2, listVersion: 4, settings,
+  schema: 3, catVersion: 2, listVersion: 5, settings,
   categories: { food: [...cats.food.values()], gear: [...cats.gear.values()] },
   food, gear, planning, contacts, iceContact: { name: '', phone: '' },
   specialOwned: {}, trash: [], proGearEnabled: false
