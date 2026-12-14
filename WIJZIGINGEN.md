@@ -1,5 +1,10 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.4
+- Klik of tik op een productnaam om het bewerkvenster te openen; daar staan nu ook Verwijderen en Dupliceren.
+- Op iPad (rechtop) en telefoon is de kolom met knoppen weg, zodat de lijst zonder opzij vegen past.
+- Zijbalk: taalknoppen boven de knop "Offline versie".
+
 ## 3.3 — leesbaarheid
 - Eenvoudigere voedselcategorieën op soort product (11 in plaats van 19, geen groepjes van één meer): Ontbijt & beleg; Rijst, pasta & granen; Peulvruchten; Groente & soep; Vis, vlees & ei; Fruit; Zuivel; Snacks & zoet; Olie & smaakmakers; Maaltijden & noodrantsoen; Babyvoeding.
 - Gear: "Documenten, geld & veiligheid" gesplitst in "Documenten & geld" en "Brand & bescherming"; Homestead, Kennis en Recreatie samen in "Zelfvoorziening & kennis"; emmers naar Opslag & evacuatie, etiketten naar Gereedschap; kaarsen en contant geld naar de pagina Gear.

@@ -129,6 +129,9 @@ td{padding:10px 9px;border-bottom:1px solid #ecf0f4}
 tbody tr:hover{background:#f8fbfc}
 tr.off{opacity:.45}
 tr.sysrow{background:#fbfcf7}
+.namebtn{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:650;color:inherit;text-align:left;cursor:pointer;line-height:1.35}
+.namebtn:hover{color:#267b91;text-decoration:underline;text-underline-offset:3px}
+.taphint{margin-top:10px}
 td.name{font-weight:650;white-space:normal;min-width:170px;max-width:330px}
 .pill{background:#eaf3f5;color:#306e7d;border-radius:6px;padding:3px 7px;font-size:11.5px;white-space:nowrap;display:inline-block}
 .pill.gray{background:#f0f2f4;color:#6f7c89}
@@ -233,6 +236,8 @@ body.modal-open{overflow:hidden}
   nav button .navtitle{justify-content:center;font-size:12px}
   .navsub{display:none}
   main{margin-left:0;padding:22px 20px 30px}
+  table.items tr:not(.grouprow)>:last-child{display:none}
+  .namebtn{color:#1f5f73;text-decoration:underline;text-decoration-color:#b9d3db;text-underline-offset:3px}
   .mobile-foot{display:flex;justify-content:space-between;gap:10px;padding:14px 20px 26px;font-size:11px;color:#8a99a6}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid2,.grid2.even{grid-template-columns:1fr}
@@ -302,8 +307,8 @@ body.modal-open{overflow:hidden}
   <div class="brand"><h1>◈ PrepPlanner</h1><small id="brandSub">NOODVOORRAAD PLANNER</small></div>
   <nav id="nav" aria-label="Menu"></nav>
   <div class="side-bottom">
-    <a class="offline-btn" id="offlineBtn" href="download/PrepPlanner-offline.zip" download hidden></a>
     <div class="lang" id="langSwitch" role="group" aria-label="Taal / Language"></div>
+    <a class="offline-btn" id="offlineBtn" href="download/PrepPlanner-offline.zip" download hidden></a>
     <button type="button" class="donate" id="donateBtn" data-act="donate"></button>
     <div class="foot" id="footInfo"></div>
   </div>
@@ -326,6 +331,7 @@ body.modal-open{overflow:hidden}
 /* PrepPlanner 3 — all interface text. Every key must exist in both languages (checked at build time). */
 window.PP_I18N = {
   nl: {
+    'items.tapHint': 'Klik of tik op een productnaam om het te bewerken, te dupliceren of te verwijderen.',
     'items.groupCount': '{n} producten', 'items.groupOne': '1 product',
     'offline.btn': 'Offline versie', 'offline.sub': 'Download voor je computer (.zip)',
     'offline.tip': 'Download PrepPlanner als los bestand dat zonder internet werkt: uitpakken en PrepPlanner.html openen. Let op: de offline versie heeft zijn eigen opslag; zet je gegevens over met Project opslaan en Project openen.',
@@ -485,6 +491,7 @@ window.PP_I18N = {
     'print.contactsIntro': 'Bewaar deze lijst op een goed bereikbare plek. Controleer de gegevens regelmatig.'
   },
   en: {
+    'items.tapHint': 'Click or tap a product name to edit, duplicate or delete it.',
     'items.groupCount': '{n} products', 'items.groupOne': '1 product',
     'offline.btn': 'Offline version', 'offline.sub': 'Download for your computer (.zip)',
     'offline.tip': 'Download PrepPlanner as a single file that works without internet: unzip and open PrepPlanner.html. Note: the offline version has its own storage; move your data with Save project and Open project.',
@@ -653,7 +660,7 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
 (function () {
   'use strict';
 
-  var VERSION = '3.3';
+  var VERSION = '3.4';
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
     WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort', SETUPKEY = 'prepplanner3_setup_done';
   var OLD_KEYS = ['prepplanner_project_en_v1_1', 'noodvoorraad_project_v2', 'prepplanner_legacy_en_1', 'noodvoorraad_v15_proto_1'];
@@ -1337,7 +1344,7 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
     return '<section class="panel"><div class="toolbar"><div class="left">' + searchBox('viewSearch', view.search, t('search.items')) +
       '<details class="morefilters"><summary>' + esc(t('filter.more')) + (activeFilters ? ' (' + activeFilters + ')' : '') + ' ▾</summary><div class="filter-list">' + filters + '</div></details></div>' +
       '<div class="right">' + pro + '<span class="muted">' + esc(t('items.count', { n: all.length })) + '</span></div></div>' +
-      '<div id="itemTable">' + itemTable() + '</div>' + (hiddenBaby ? '<p class="muted small" style="margin-top:12px">ⓘ ' + esc(t('items.babyHidden', { n: hiddenBaby })) + '</p>' : '') + '</section>';
+      '<div id="itemTable">' + itemTable() + '</div><p class="muted small taphint">ⓘ ' + esc(t('items.tapHint')) + '</p>' + (hiddenBaby ? '<p class="muted small" style="margin-top:12px">ⓘ ' + esc(t('items.babyHidden', { n: hiddenBaby })) + '</p>' : '') + '</section>';
   }
   function searchBox(act, value, placeholder) {
     return '<span class="searchwrap"><input type="search" class="search" data-act="' + act + '" value="' + esc(value) + '" placeholder="' + esc(placeholder) + '" aria-label="' + esc(placeholder) + '">' +
@@ -1360,7 +1367,7 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
       var basisCell = food ? periodPill(x.period) : '<span class="pill gray">' + esc(x.calc ? t('basis.auto') : t('basis.' + x.basis)) + '</span>';
       var link = /^https?:\/\/\S+$/i.test(String(x.link || '').trim()) ? '<a class="order-link" href="' + esc(String(x.link).trim()) + '" target="_blank" rel="noopener noreferrer">' + esc(t('btn.buy')) + ' ↗</a>' : '';
       return groupRow + '<tr class="' + (x.active ? '' : 'off') + (x.owned ? ' owned' : '') + '"><td><input type="checkbox" data-act="own" data-type="' + type + '" data-id="' + esc(x.id) + '"' + (x.owned ? ' checked' : '') + ' aria-label="' + esc(t('col.inStock') + ': ' + tx(x.name)) + '"></td>' +
-        '<td class="name">' + esc(tx(x.name)) + (w.length ? ' <span class="warn" title="' + esc(w.join('; ')) + '">⚠</span>' : '') + (x.proGear ? ' <span class="pro-tag">◆ Pro Gear</span>' : '') +
+        '<td class="name"><button type="button" class="namebtn" data-act="edit" data-type="' + type + '" data-id="' + esc(x.id) + '" title="' + esc(t('btn.edit')) + '">' + esc(tx(x.name)) + '</button>' + (w.length ? ' <span class="warn" title="' + esc(w.join('; ')) + '">⚠</span>' : '') + (x.proGear ? ' <span class="pro-tag">◆ Pro Gear</span>' : '') +
         (!x.active ? ' <span class="pill gray">' + esc(t('items.inactive')) + '</span>' : '') + '</td>' +
         (grouped ? '' : '<td>' + catPill(type, x.cat) + '</td>') + '<td>' + basisCell + '</td>' +
         '<td><b>' + (x.active ? qtyFmt(c.qty, x.unit) : '—') + '</b> ' + esc(x.active ? unitTx(x.unit) : '') + '</td><td class="buy">' + (x.active && c.pack > 0 ? esc(buyFmt(c.pack, food ? num(x.pack) : c.packSize, x.unit)) : '—') + '</td><td>' + link + '</td>' +
@@ -1448,7 +1455,7 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
     var html = '<h3>' + esc(isNew ? t('edit.new') : t('edit.title')) + '</h3><form id="itemForm" data-type="' + type + '" data-id="' + esc(id || '') + '"><div class="fields">' + f + '</div>' +
       '<label class="checkline block"><input type="checkbox" name="active"' + (item.active ? ' checked' : '') + '> ' + esc(t('f.active')) + '</label><small class="muted">' + esc(t('f.activeHelp')) + '</small>' +
       (type === 'gear' ? '<label class="pro-box"><input type="checkbox" name="proGear"' + (item.proGear ? ' checked' : '') + '> <span><strong>Pro Gear</strong> · ' + esc(t('pro.help')) + '</span></label>' : '') +
-      '<div class="modalfooter">' + (isNew ? '' : '<button type="button" class="btn light" data-act="duplicate" data-type="' + type + '" data-id="' + esc(id) + '">⧉ ' + esc(t('btn.duplicate')) + '</button><span class="spacer"></span>') +
+      '<div class="modalfooter">' + (isNew ? '' : '<button type="button" class="btn danger" data-act="deleteFromModal" data-type="' + type + '" data-id="' + esc(id) + '">' + esc(t('btn.delete')) + '</button><button type="button" class="btn light" data-act="duplicate" data-type="' + type + '" data-id="' + esc(id) + '">⧉ ' + esc(t('btn.duplicate')) + '</button><span class="spacer"></span>') +
       '<button type="button" class="btn light" data-act="closeModal">' + esc(t('btn.cancel')) + '</button><button type="submit" class="btn">' + esc(t('btn.save')) + '</button></div></form>';
     openModal(html);
   }
@@ -1811,6 +1818,7 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
     newItem: function () { editItem(page === 'food' ? 'food' : 'gear', null, page === 'consumables' ? 'consumables' : 'gear'); },
     edit: function (el) { editItem(el.getAttribute('data-type'), el.getAttribute('data-id')); },
     'delete': function (el) { deleteItem(el.getAttribute('data-type'), el.getAttribute('data-id')); },
+    deleteFromModal: function (el) { var ty = el.getAttribute('data-type'), id = el.getAttribute('data-id'); closeModal(); deleteItem(ty, id); },
     duplicate: function (el) { duplicateItem(el.getAttribute('data-type'), el.getAttribute('data-id')); },
     closeModal: closeModal,
     clearSearch: function (el) {

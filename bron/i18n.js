@@ -1,6 +1,7 @@
 /* PrepPlanner 3 — all interface text. Every key must exist in both languages (checked at build time). */
 window.PP_I18N = {
   nl: {
+    'items.tapHint': 'Klik of tik op een productnaam om het te bewerken, te dupliceren of te verwijderen.',
     'items.groupCount': '{n} producten', 'items.groupOne': '1 product',
     'offline.btn': 'Offline versie', 'offline.sub': 'Download voor je computer (.zip)',
     'offline.tip': 'Download PrepPlanner als los bestand dat zonder internet werkt: uitpakken en PrepPlanner.html openen. Let op: de offline versie heeft zijn eigen opslag; zet je gegevens over met Project opslaan en Project openen.',
@@ -160,6 +161,7 @@ window.PP_I18N = {
     'print.contactsIntro': 'Bewaar deze lijst op een goed bereikbare plek. Controleer de gegevens regelmatig.'
   },
   en: {
+    'items.tapHint': 'Click or tap a product name to edit, duplicate or delete it.',
     'items.groupCount': '{n} products', 'items.groupOne': '1 product',
     'offline.btn': 'Offline version', 'offline.sub': 'Download for your computer (.zip)',
     'offline.tip': 'Download PrepPlanner as a single file that works without internet: unzip and open PrepPlanner.html. Note: the offline version has its own storage; move your data with Save project and Open project.',

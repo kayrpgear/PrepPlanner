@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.3';
+  var VERSION = '3.4';
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
     WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort', SETUPKEY = 'prepplanner3_setup_done';
   var OLD_KEYS = ['prepplanner_project_en_v1_1', 'noodvoorraad_project_v2', 'prepplanner_legacy_en_1', 'noodvoorraad_v15_proto_1'];
@@ -687,7 +687,7 @@
     return '<section class="panel"><div class="toolbar"><div class="left">' + searchBox('viewSearch', view.search, t('search.items')) +
       '<details class="morefilters"><summary>' + esc(t('filter.more')) + (activeFilters ? ' (' + activeFilters + ')' : '') + ' ▾</summary><div class="filter-list">' + filters + '</div></details></div>' +
       '<div class="right">' + pro + '<span class="muted">' + esc(t('items.count', { n: all.length })) + '</span></div></div>' +
-      '<div id="itemTable">' + itemTable() + '</div>' + (hiddenBaby ? '<p class="muted small" style="margin-top:12px">ⓘ ' + esc(t('items.babyHidden', { n: hiddenBaby })) + '</p>' : '') + '</section>';
+      '<div id="itemTable">' + itemTable() + '</div><p class="muted small taphint">ⓘ ' + esc(t('items.tapHint')) + '</p>' + (hiddenBaby ? '<p class="muted small" style="margin-top:12px">ⓘ ' + esc(t('items.babyHidden', { n: hiddenBaby })) + '</p>' : '') + '</section>';
   }
   function searchBox(act, value, placeholder) {
     return '<span class="searchwrap"><input type="search" class="search" data-act="' + act + '" value="' + esc(value) + '" placeholder="' + esc(placeholder) + '" aria-label="' + esc(placeholder) + '">' +
@@ -710,7 +710,7 @@
       var basisCell = food ? periodPill(x.period) : '<span class="pill gray">' + esc(x.calc ? t('basis.auto') : t('basis.' + x.basis)) + '</span>';
       var link = /^https?:\/\/\S+$/i.test(String(x.link || '').trim()) ? '<a class="order-link" href="' + esc(String(x.link).trim()) + '" target="_blank" rel="noopener noreferrer">' + esc(t('btn.buy')) + ' ↗</a>' : '';
       return groupRow + '<tr class="' + (x.active ? '' : 'off') + (x.owned ? ' owned' : '') + '"><td><input type="checkbox" data-act="own" data-type="' + type + '" data-id="' + esc(x.id) + '"' + (x.owned ? ' checked' : '') + ' aria-label="' + esc(t('col.inStock') + ': ' + tx(x.name)) + '"></td>' +
-        '<td class="name">' + esc(tx(x.name)) + (w.length ? ' <span class="warn" title="' + esc(w.join('; ')) + '">⚠</span>' : '') + (x.proGear ? ' <span class="pro-tag">◆ Pro Gear</span>' : '') +
+        '<td class="name"><button type="button" class="namebtn" data-act="edit" data-type="' + type + '" data-id="' + esc(x.id) + '" title="' + esc(t('btn.edit')) + '">' + esc(tx(x.name)) + '</button>' + (w.length ? ' <span class="warn" title="' + esc(w.join('; ')) + '">⚠</span>' : '') + (x.proGear ? ' <span class="pro-tag">◆ Pro Gear</span>' : '') +
         (!x.active ? ' <span class="pill gray">' + esc(t('items.inactive')) + '</span>' : '') + '</td>' +
         (grouped ? '' : '<td>' + catPill(type, x.cat) + '</td>') + '<td>' + basisCell + '</td>' +
         '<td><b>' + (x.active ? qtyFmt(c.qty, x.unit) : '—') + '</b> ' + esc(x.active ? unitTx(x.unit) : '') + '</td><td class="buy">' + (x.active && c.pack > 0 ? esc(buyFmt(c.pack, food ? num(x.pack) : c.packSize, x.unit)) : '—') + '</td><td>' + link + '</td>' +
@@ -798,7 +798,7 @@
     var html = '<h3>' + esc(isNew ? t('edit.new') : t('edit.title')) + '</h3><form id="itemForm" data-type="' + type + '" data-id="' + esc(id || '') + '"><div class="fields">' + f + '</div>' +
       '<label class="checkline block"><input type="checkbox" name="active"' + (item.active ? ' checked' : '') + '> ' + esc(t('f.active')) + '</label><small class="muted">' + esc(t('f.activeHelp')) + '</small>' +
       (type === 'gear' ? '<label class="pro-box"><input type="checkbox" name="proGear"' + (item.proGear ? ' checked' : '') + '> <span><strong>Pro Gear</strong> · ' + esc(t('pro.help')) + '</span></label>' : '') +
-      '<div class="modalfooter">' + (isNew ? '' : '<button type="button" class="btn light" data-act="duplicate" data-type="' + type + '" data-id="' + esc(id) + '">⧉ ' + esc(t('btn.duplicate')) + '</button><span class="spacer"></span>') +
+      '<div class="modalfooter">' + (isNew ? '' : '<button type="button" class="btn danger" data-act="deleteFromModal" data-type="' + type + '" data-id="' + esc(id) + '">' + esc(t('btn.delete')) + '</button><button type="button" class="btn light" data-act="duplicate" data-type="' + type + '" data-id="' + esc(id) + '">⧉ ' + esc(t('btn.duplicate')) + '</button><span class="spacer"></span>') +
       '<button type="button" class="btn light" data-act="closeModal">' + esc(t('btn.cancel')) + '</button><button type="submit" class="btn">' + esc(t('btn.save')) + '</button></div></form>';
     openModal(html);
   }
@@ -1161,6 +1161,7 @@
     newItem: function () { editItem(page === 'food' ? 'food' : 'gear', null, page === 'consumables' ? 'consumables' : 'gear'); },
     edit: function (el) { editItem(el.getAttribute('data-type'), el.getAttribute('data-id')); },
     'delete': function (el) { deleteItem(el.getAttribute('data-type'), el.getAttribute('data-id')); },
+    deleteFromModal: function (el) { var ty = el.getAttribute('data-type'), id = el.getAttribute('data-id'); closeModal(); deleteItem(ty, id); },
     duplicate: function (el) { duplicateItem(el.getAttribute('data-type'), el.getAttribute('data-id')); },
     closeModal: closeModal,
     clearSearch: function (el) {
