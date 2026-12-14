@@ -3,13 +3,13 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.2';
+  var VERSION = '3.3';
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
     WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort', SETUPKEY = 'prepplanner3_setup_done';
   var OLD_KEYS = ['prepplanner_project_en_v1_1', 'noodvoorraad_project_v2', 'prepplanner_legacy_en_1', 'noodvoorraad_v15_proto_1'];
   var BTC_ADDR = 'bc1qs8d6mhplwzv8szsrhllatgjqgh8yg34qfqh7q9';
-  var PALETTE = [['#FAEEDA', '#633806'], ['#E1F5EE', '#085041'], ['#FBEAF0', '#72243E'], ['#E6F1FB', '#0C447C'], ['#FAECE7', '#712B13'],
-    ['#EEEDFE', '#3C3489'], ['#EAF3DE', '#27500A'], ['#FCEBEB', '#791F1F'], ['#EFEFEF', '#444444']];
+  var PALETTE = [['#FAEEDA', '#633806', '#BA7517'], ['#E1F5EE', '#085041', '#1D9E75'], ['#FBEAF0', '#72243E', '#D4537E'], ['#E6F1FB', '#0C447C', '#378ADD'],
+    ['#FAECE7', '#712B13', '#D85A30'], ['#EEEDFE', '#3C3489', '#7F77DD'], ['#EAF3DE', '#27500A', '#639922'], ['#FCEBEB', '#791F1F', '#E24B4A'], ['#EFEFEF', '#444444', '#878787']];
 
   // Snapshot of this page before anything is rendered (used to publish a new default list).
   var PAGE_SOURCE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
@@ -137,12 +137,17 @@
     Object.keys(old.settings || {}).forEach(function (k) { if (old.settings[k] !== null && old.settings[k] !== '') data.settings[k] = num(old.settings[k]); });
     data.proGearEnabled = !!old.proGearEnabled;
 
+    function catFor(type, id, label, oldLang2) {
+      var o = (LEGACY.cat || {})[id], def = defaultItem(type, id);
+      if (def && (oldDefaultCatLabel(label) || (o && (sameLoose(o[1], label) || sameLoose(o[2], label))))) return def.cat;
+      return ensureCategory(type, label, oldLang2);
+    }
     function convFood(f) {
       var def = defaultItem('food', f.id);
       var x = {
         id: String(f.id || uid('f')), active: f.active !== false, owned: !!f.owned,
         period: PERIOD_IN[String(f.period || '').toLowerCase()] || 'regular',
-        cat: ensureCategory('food', f.category, oldLang), unit: unitIn(f.unit, oldLang),
+        cat: catFor('food', f.id, f.category, oldLang), unit: unitIn(f.unit, oldLang),
         daily: num(f.daily), kcal: (f.kcal === null || f.kcal === '' || f.kcal === undefined) ? null : num(f.kcal),
         pack: num(f.pack) || 1, link: f.link || '', note: '', name: ''
       };
@@ -159,7 +164,7 @@
       var group = g.mainGroup === 'consumables' || g.mainGroup === 'gear' ? g.mainGroup : (KIND_IN[String(g.kind || '').toLowerCase()] === 'consumable' ? 'consumables' : 'gear');
       var x = {
         id: String(g.id || uid('g')), active: g.active !== false, owned: !!g.owned, group: group,
-        cat: ensureCategory('gear', g.category, oldLang), kind: KIND_IN[String(g.kind || '').toLowerCase()] || 'once',
+        cat: catFor('gear', g.id, g.category, oldLang), kind: KIND_IN[String(g.kind || '').toLowerCase()] || 'once',
         basis: BASIS_IN[String(g.basis || '').toLowerCase()] || 'manual', norm: num(g.norm),
         unit: unitIn(g.unit, oldLang), pack: num(g.pack) || 1, battery: String(g.battery || '').toUpperCase(),
         cells: num(g.cells), link: g.link || '', proGear: pro, note: '', name: ''
@@ -173,14 +178,15 @@
         if (def.calc) { x.calc = def.calc; x.battery = def.battery || x.battery; }
         if (def.calcRole) x.calcRole = def.calcRole;
         if (def.proGear) x.proGear = true;
+        if (g.id === 'g28' || g.id === 'g85') x.group = def.group;
         x.unit = def.unit;
       } else { x.name = String(g.name || ''); x.note = g.note || ''; }
       return x;
     }
     (old.food || []).forEach(function (f) { data.food.push(convFood(f)); });
     (old.gear || []).forEach(function (g) { data.gear.push(convGear(g)); });
-    (old.categories && old.categories.food || []).forEach(function (c) { ensureCategory('food', c, oldLang); });
-    (old.categories && old.categories.gear || []).forEach(function (c) { ensureCategory('gear', c, oldLang); });
+    (old.categories && old.categories.food || []).forEach(function (c) { if (!oldDefaultCatLabel(c)) ensureCategory('food', c, oldLang); });
+    (old.categories && old.categories.gear || []).forEach(function (c) { if (!oldDefaultCatLabel(c)) ensureCategory('gear', c, oldLang); });
 
     var seedsP = DEFAULTS.planning, seedsC = DEFAULTS.contacts;
     if (Array.isArray(old.planning)) {
@@ -223,8 +229,38 @@
     return data;
   }
 
+  function sameLoose(a, b) { return String(a || '').replace(/\s+/g, '').toLowerCase() === String(b || '').replace(/\s+/g, '').toLowerCase(); }
+  function oldDefaultCatLabel(str) {
+    var oc = LEGACY.cat || {};
+    return Object.keys(oc).some(function (id) { return sameLoose(oc[id][1], str) || sameLoose(oc[id][2], str); }) || str === 'Pro Gear' ||
+      /^nood\s*rantsoe|^emergency ration|^long-life energy bars|^lang houdbare energierepen/i.test(String(str || '').trim());
+  }
+  // 3.3: simpler categories. Items still in their old default category move to the new one.
+  function migrateCats(d) {
+    var oc = LEGACY.cat || {}, oldIds = {};
+    Object.keys(oc).forEach(function (id) { oldIds[oc[id][0]] = true; });
+    var move = function (type, x) {
+      var o = oc[x.id], def = defaultItem(type, x.id);
+      if (!o || !def || x.cat !== o[0]) return;
+      if (!find(d.categories[type], function (c) { return c.id === def.cat; })) d.categories[type].push(clone(find(DEFAULTS.categories[type], function (c) { return c.id === def.cat; })));
+      x.cat = def.cat;
+    };
+    ['food', 'gear'].forEach(function (type) { (d[type] || []).forEach(function (x) { move(type, x); }); });
+    (d.trash || []).forEach(function (tr) { if (tr.type === 'food' || tr.type === 'gear') move(tr.type, tr.item); });
+    (d.gear || []).forEach(function (g) { if ((g.id === 'g28' || g.id === 'g85') && g.group === 'consumables') g.group = 'gear'; });
+    ['food', 'gear'].forEach(function (type) {
+      d.categories[type] = d.categories[type].filter(function (c) {
+        if (!oldIds[c.id] || find(DEFAULTS.categories[type], function (x) { return x.id === c.id; })) return true;
+        return (d[type] || []).some(function (x) { return x.cat === c.id; }) || (d.trash || []).some(function (tr) { return tr.item && tr.item.cat === c.id; });
+      });
+    });
+    d.catVersion = 2;
+  }
   function normalize(d) {
     d.schema = 3;
+    d.categories = d.categories || { food: [], gear: [] };
+    d.categories.food = d.categories.food || []; d.categories.gear = d.categories.gear || [];
+    if ((d.catVersion || 1) < 2) migrateCats(d);
     d.settings = d.settings || {};
     Object.keys(DEFAULTS.settings).forEach(function (k) { if (d.settings[k] === undefined || d.settings[k] === null) d.settings[k] = DEFAULTS.settings[k]; });
     d.categories = d.categories || { food: [], gear: [] };
@@ -398,6 +434,11 @@
   function catPill(type, id, labelOverride) {
     var col = labelOverride ? PALETTE[hashIndex(labelOverride)] : catColor(type, id);
     return '<span class="pill" style="background:' + col[0] + ';color:' + col[1] + '">' + esc(labelOverride || catLabel(type, id)) + '</span>';
+  }
+  function catHeading(type, id, label, n, cols) {
+    var col = label === t('items.autoGroup') ? PALETTE[PALETTE.length - 1] : label ? PALETTE[hashIndex(label)] : catColor(type, id);
+    return '<tr class="grouprow"><td colspan="' + cols + '" style="border-bottom-color:' + col[2] + '"><span class="grp-bar" style="background:' + col[2] + '"></span>' +
+      '<span class="grp-title">' + esc(label || catLabel(type, id)) + '</span>' + (n !== null ? ' <span class="grp-count">· ' + esc(t(n === 1 ? 'items.groupOne' : 'items.groupCount', { n: n })) + '</span>' : '') + '</td></tr>';
   }
   function periodPill(p) { var i = { regular: 0, long: 1, ration: 2 }[p] || 0; return '<span class="pill period period-' + i + '">' + esc(t('period.' + p)) + '</span>'; }
   function assignColors(d) {
@@ -592,7 +633,7 @@
   }
 
   // ---------------------------------------------------------------- item lists
-  function isBabyItem(x) { return !!x.baby || x.basis === 'babyPerDay' || x.cat === 'babies' || x.cat === 'babies-and-children'; }
+  function isBabyItem(x) { return !!x.baby || x.basis === 'babyPerDay' || x.cat === 'babies' || x.cat === 'baby-food' || x.cat === 'babies-and-children'; }
   function babyHidden(x) { return S('8') <= 0 && isBabyItem(x); }
   function pageItemsAll() {
     if (typeOf(page) === 'food') return data.food;
@@ -656,34 +697,33 @@
     var type = typeOf(page), food = type === 'food', rows = filteredItems();
     var grouped = view.sort === 'category' || view.sort === 'pro';
     var head = '<tr><th>' + esc(t('col.inStock')) + '</th><th>' + esc(t('col.product')) + '</th>' + (grouped ? '' : '<th>' + esc(t('col.category')) + '</th>') + '<th>' + esc(food ? t('col.shelf') : t('col.basis')) + '</th><th>' +
-      esc(t('col.rate')) + '</th><th>' + esc(t('col.required')) + '</th><th>' + esc(t('col.packs')) + '</th><th>' + esc(t('col.order')) + '</th><th>' + esc(t('col.actions')) + '</th></tr>';
-    var ncols = grouped ? 8 : 9, lastCat = null;
+      esc(t('col.required')) + '</th><th>' + esc(t('col.packs')) + '</th><th>' + esc(t('col.order')) + '</th><th>' + esc(t('col.actions')) + '</th></tr>';
+    var ncols = grouped ? 7 : 8, lastCat = null;
     var body = rows.map(function (x) {
       var groupRow = '';
       if (grouped && x.cat !== lastCat && view.sort === 'category') {
         lastCat = x.cat;
         var n = rows.filter(function (y) { return y.cat === x.cat; }).length;
-        groupRow = '<tr class="grouprow"><td colspan="' + ncols + '">' + catPill(type, x.cat) + ' <span class="muted small">' + n + '</span></td></tr>';
+        groupRow = catHeading(type, x.cat, '', n, ncols);
       }
       var c = food ? foodCalc(x) : gearCalc(x), w = warnings(x, type);
-      var rate = x.calc ? '<span class="muted">' + esc(t('rate.auto')) + '</span>' : nfmt(food ? x.daily : x.norm, 3) + ' ' + esc(unitTx(x.unit));
       var basisCell = food ? periodPill(x.period) : '<span class="pill gray">' + esc(x.calc ? t('basis.auto') : t('basis.' + x.basis)) + '</span>';
       var link = /^https?:\/\/\S+$/i.test(String(x.link || '').trim()) ? '<a class="order-link" href="' + esc(String(x.link).trim()) + '" target="_blank" rel="noopener noreferrer">' + esc(t('btn.buy')) + ' ↗</a>' : '';
       return groupRow + '<tr class="' + (x.active ? '' : 'off') + (x.owned ? ' owned' : '') + '"><td><input type="checkbox" data-act="own" data-type="' + type + '" data-id="' + esc(x.id) + '"' + (x.owned ? ' checked' : '') + ' aria-label="' + esc(t('col.inStock') + ': ' + tx(x.name)) + '"></td>' +
         '<td class="name">' + esc(tx(x.name)) + (w.length ? ' <span class="warn" title="' + esc(w.join('; ')) + '">⚠</span>' : '') + (x.proGear ? ' <span class="pro-tag">◆ Pro Gear</span>' : '') +
         (!x.active ? ' <span class="pill gray">' + esc(t('items.inactive')) + '</span>' : '') + '</td>' +
-        (grouped ? '' : '<td>' + catPill(type, x.cat) + '</td>') + '<td>' + basisCell + '</td><td>' + rate + '</td>' +
-        '<td><b>' + (x.active ? qtyFmt(c.qty, x.unit) : '—') + '</b> ' + esc(x.active ? unitTx(x.unit) : '') + '</td><td>' + (x.active && c.pack > 0 ? esc(buyFmt(c.pack, food ? num(x.pack) : c.packSize, x.unit)) : '—') + '</td><td>' + link + '</td>' +
+        (grouped ? '' : '<td>' + catPill(type, x.cat) + '</td>') + '<td>' + basisCell + '</td>' +
+        '<td><b>' + (x.active ? qtyFmt(c.qty, x.unit) : '—') + '</b> ' + esc(x.active ? unitTx(x.unit) : '') + '</td><td class="buy">' + (x.active && c.pack > 0 ? esc(buyFmt(c.pack, food ? num(x.pack) : c.packSize, x.unit)) : '—') + '</td><td>' + link + '</td>' +
         '<td><div class="table-actions"><button type="button" class="btn light tiny" data-act="edit" data-type="' + type + '" data-id="' + esc(x.id) + '">' + esc(t('btn.edit')) + '</button>' +
         '<button type="button" class="btn danger tiny" data-act="delete" data-type="' + type + '" data-id="' + esc(x.id) + '">' + esc(t('btn.delete')) + '</button></div></td></tr>';
     }).join('');
     if (page === 'consumables' && !view.search && !view.cat && !view.activeOnly) {
       var sys = systemLines().map(function (l) {
         return '<tr class="sysrow"><td><input type="checkbox" data-act="ownSystem" data-id="' + esc(l.id) + '"' + (l.owned ? ' checked' : '') + ' aria-label="' + esc(t('col.inStock') + ': ' + l.name) + '"></td>' +
-          '<td class="name">' + esc(l.name) + ' <span class="pill gray">' + esc(t('items.auto')) + '</span></td>' + (grouped ? '' : '<td>' + catPill('gear', l.catLabel, l.catLabel) + '</td>') + '<td><span class="pill gray">' + esc(t('basis.auto')) + '</span></td><td><span class="muted">' + esc(t('rate.auto')) + '</span></td>' +
-          '<td><b>' + nfmt(l.qty, 1) + '</b> ' + esc(l.unit) + '</td><td>' + esc(buyFmt(l.pack, l.packSize, l.unit)) + '</td><td></td><td><span class="muted small">' + esc(t('items.autoNote')) + '</span></td></tr>';
+          '<td class="name">' + esc(l.name) + '</td>' + (grouped ? '' : '<td>' + catPill('gear', l.catLabel, l.catLabel) + '</td>') + '<td><span class="pill gray">' + esc(t('basis.auto')) + '</span></td>' +
+          '<td><b>' + nfmt(l.qty, 1) + '</b> ' + esc(l.unit) + '</td><td class="buy">' + esc(buyFmt(l.pack, l.packSize, l.unit)) + '</td><td></td><td><span class="muted small">' + esc(t('items.autoNote')) + '</span></td></tr>';
       }).join('');
-      if (sys) body = (grouped ? '<tr class="grouprow"><td colspan="' + ncols + '">' + catPill('gear', '', t('items.autoGroup')) + '</td></tr>' : '') + sys + body;
+      if (sys) body = (grouped ? catHeading('gear', '', t('items.autoGroup'), null, ncols) : '') + sys + body;
     }
     if (!body) body = '<tr><td colspan="' + ncols + '" class="empty">' + esc(t('items.none')) + '</td></tr>';
     return '<div class="tablewrap"><table class="items' + (grouped ? ' grouped' : '') + '"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
@@ -893,7 +933,7 @@
     var groups = shopSort === 'category' ? uniq(list.map(function (r) { return r.catLabel; })).map(function (c) { return [c, list.filter(function (r) { return r.catLabel === c; })]; }) : [['', list]];
     return groups.map(function (gr) {
       var first = gr[1][0];
-      return (gr[0] ? '<div class="shopcat">' + (first.catType ? catPill(first.catType, first.catId) : catPill('gear', '', gr[0])) + ' <span class="muted">' + gr[1].length + '</span></div>' : '') +
+      return (gr[0] ? '<table class="shophdr"><tbody>' + (first.catType ? catHeading(first.catType, first.catId, '', gr[1].length, 1) : catHeading('gear', '', gr[0], gr[1].length, 1)) + '</tbody></table>' : '') +
         '<div class="tablewrap"><table class="shop"><thead><tr><th>' + esc(t('col.inStock')) + '</th><th>' + esc(t('col.product')) + '</th><th>' + esc(t('col.required')) + '</th><th>' + esc(t('col.toBuy')) + '</th><th>' + esc(t('col.link')) + '</th></tr></thead><tbody>' +
         gr[1].map(function (r) {
           return '<tr><td><input type="checkbox" data-act="shopCheck" data-type="' + r.type + '" data-id="' + esc(r.id) + '" aria-label="' + esc(t('col.inStock') + ': ' + r.name) + '"></td><td class="name">' + esc(r.name) +

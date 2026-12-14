@@ -140,6 +140,44 @@ const heater = gear.find(g => g.id === 'v26gear8'); heater.calcRole = 'heater';
 const cash = gear.find(g => g.id === 'g85'); cash.unit = 'euro';
 cash.note = L('€100 per gezinslid (ook baby’s), alleen in briefjes van €20. "Te kopen" = aantal briefjes.', '€100 per household member (including babies), in €20 notes only. "To buy" = number of notes.');
 
+// ---------- simpler categories (v2): group by product type, no single-item groups ----------
+const oldCat = {};
+food.forEach(f => { const c = cats.food.get(f.cat); oldCat[f.id] = [f.cat, c.label.en, c.label.nl]; });
+gear.forEach(g => { const c = cats.gear.get(g.cat); oldCat[g.id] = [g.cat, c.label.en, c.label.nl]; });
+const FOOD_CATS = [
+  ['breakfast-spreads', 'Ontbijt & beleg', 'Breakfast & spreads', 'f5 f6 f7 f8 f9 f10 f11 f33'],
+  ['grains-v2', 'Rijst, pasta & granen', 'Rice, pasta & grains', 'f16 f17 f12 f18 f40 f42 f58 f60 f61'],
+  ['legumes-v2', 'Peulvruchten', 'Legumes', 'f13 f22 f41 f59'],
+  ['vegetables-soup', 'Groente & soep', 'Vegetables & soup', 'f19 f20 f21 f45 f36'],
+  ['fish-meat-egg', 'Vis, vlees & ei', 'Fish, meat & egg', 'f14 f15 f38 f44'],
+  ['fruit', 'Fruit', 'Fruit', 'f24 f25 f37'],
+  ['dairy', 'Zuivel', 'Dairy', 'f29 f39'],
+  ['snacks-sweets', 'Snacks & zoet', 'Snacks & sweets', 'f31 f32 f26 f27 f28 f43 f47'],
+  ['oil-seasoning', 'Olie & smaakmakers', 'Oil & seasoning', 'f30 f46 f34'],
+  ['meals-rations', 'Maaltijden & noodrantsoen', 'Meals & emergency rations', 'f35 f23 f-ration'],
+  ['baby-food', 'Babyvoeding', 'Baby food', 'f-rtf f-formula']
+];
+cats.food = new Map();
+FOOD_CATS.forEach(([id, nl, en, ids]) => {
+  cats.food.set(id, { id, label: L(nl, en) });
+  ids.split(' ').forEach(fid => { const f = food.find(x => x.id === fid); if (!f) throw new Error('missing ' + fid); f.cat = id; });
+});
+if (food.some(f => !cats.food.has(f.cat))) throw new Error('food item without new category: ' + food.filter(f => !cats.food.has(f.cat)).map(f => f.id));
+const GEAR_MOVE = [
+  ['self-reliance-knowledge', 'Zelfvoorziening & kennis', 'Self-reliance & knowledge', 'g94 v26gear3 v26gear0 v26gear1'],
+  ['documents-money', 'Documenten & geld', 'Documents & money', 'g75 g76 g77 g78 g85'],
+  ['fire-protection', 'Brand & bescherming', 'Fire & protection', 'g79 g80 g81 g82 g83 g84 g86 g87 g88'],
+  ['storage-and-evacuation', null, null, 'g71'],
+  ['tools-and-repairs', null, null, 'g93']
+];
+GEAR_MOVE.forEach(([id, nl, en, ids]) => {
+  if (nl) cats.gear.set(id, { id, label: L(nl, en) });
+  ids.split(' ').forEach(gid => { const g = gear.find(x => x.id === gid); if (!g) throw new Error('missing ' + gid); g.cat = id; });
+});
+gear.filter(g => g.id === 'g28' || g.id === 'g85').forEach(g => { g.group = 'gear'; });
+for (const id of [...cats.gear.keys()]) if (!gear.some(g => g.cat === id)) cats.gear.delete(id);
+fs.writeFileSync(out.replace(/default-data\.json$/, 'oldcats.json'), JSON.stringify(oldCat));
+
 // ---------- settings ----------
 const settings = Object.assign({}, en.settings, { '121': 0, '122': 0 });
 
@@ -181,8 +219,10 @@ const CONTACTS = [
 ];
 const contacts = CONTACTS.map((a, i) => ({ id: 'c' + i, name: L(a[0], a[1]), phone: a[2], cat: L(a[3], a[4]), address: '', note: a[5] ? L(a[5], a[6]) : '' }));
 
+cats.food.set('other', { id: 'other', label: L('Overig', 'Other') });
+cats.gear.set('other', { id: 'other', label: L('Overig', 'Other') });
 const result = {
-  schema: 3, settings,
+  schema: 3, catVersion: 2, settings,
   categories: { food: [...cats.food.values()], gear: [...cats.gear.values()] },
   food, gear, planning, contacts, iceContact: { name: '', phone: '' },
   specialOwned: {}, trash: [], proGearEnabled: false

@@ -109,25 +109,31 @@ label.inline{display:inline-flex;align-items:center;gap:7px}
 
 /* ---------- tables ---------- */
 .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;font-size:12px;text-align:left;white-space:nowrap}
-th{background:#f8fafc;color:#6e7f90;font-weight:650;padding:10px 8px}
-td{padding:8px;border-bottom:1px solid #ecf0f4}
+table{width:100%;border-collapse:collapse;font-size:13.5px;text-align:left;white-space:nowrap}
+th{background:#f8fafc;color:#5f7182;font-weight:650;padding:10px 9px;font-size:12.5px}
+td{padding:10px 9px;border-bottom:1px solid #ecf0f4}
 tbody tr:hover{background:#f8fbfc}
 tr.off{opacity:.45}
 tr.sysrow{background:#fbfcf7}
 td.name{font-weight:650;white-space:normal;min-width:170px;max-width:330px}
-.pill{background:#eaf3f5;color:#306e7d;border-radius:6px;padding:3px 6px;font-size:10.5px;white-space:nowrap;display:inline-block}
+.pill{background:#eaf3f5;color:#306e7d;border-radius:6px;padding:3px 7px;font-size:11.5px;white-space:nowrap;display:inline-block}
 .pill.gray{background:#f0f2f4;color:#6f7c89}
 .pill.period{border:1px solid;font-weight:600}
 .period-0{background:#EAF3DE;color:#27500A;border-color:#97C459}.period-1{background:#E6F1FB;color:#0C447C;border-color:#85B7EB}.period-2{background:#FAEEDA;color:#633806;border-color:#EF9F27}
-tr.grouprow td{background:#f8fafc;padding:12px 8px 8px;border-bottom:1px solid #e3e9ef}
-tr.grouprow .pill{font-size:12px;padding:4px 9px;font-weight:600}
+tr.grouprow td{background:transparent;padding:22px 2px 8px;border-bottom:2px solid #c9d4dd}
+tr.grouprow:first-child td{padding-top:12px}
+tbody tr.grouprow:hover{background:transparent}
+.grp-bar{display:inline-block;width:5px;height:17px;border-radius:2px;vertical-align:-3px;margin-right:9px}
+.grp-title{font-size:15.5px;font-weight:700;color:#1c2937}
+.grp-count{font-size:12.5px;color:#7a8996;font-weight:500}
+table.shophdr{margin-top:6px}
+table.shophdr td{padding-top:16px}
 tr.owned td.name{color:#6f8a7f}
 .metric-of{font-size:16px;color:#8a99a6;font-weight:600;letter-spacing:0}
 .card .progress{margin-top:8px}
 .shophead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .shophead h3{margin-bottom:8px}
-td.buy{white-space:nowrap}
+td.buy{white-space:nowrap;font-weight:700;color:#1c2937}
 .swatch{width:22px;height:22px;border-radius:50%;border:2px solid;padding:0;flex:none}
 .stepper{display:flex;gap:6px;align-items:center}
 .stepper input{text-align:center;width:100%;min-width:0}
@@ -244,8 +250,9 @@ body.modal-open{overflow:hidden}
   .phone-only{display:block;font-weight:400;color:#7a8996;font-size:11.5px;margin-top:2px;white-space:nowrap}
   table.shop th:nth-child(3),table.shop td:nth-child(3),table.shop th:nth-child(5),table.shop td:nth-child(5){display:none}
   table.shop td.name{min-width:0}
-  table.items:not(.grouped) th:nth-child(3),table.items:not(.grouped) td:nth-child(3),table.items:not(.grouped) th:nth-child(4),table.items:not(.grouped) td:nth-child(4),table.items:not(.grouped) th:nth-child(5),table.items:not(.grouped) td:nth-child(5),table.items:not(.grouped) th:nth-child(8),table.items:not(.grouped) td:nth-child(8){display:none}
-  table.items.grouped tr:not(.grouprow) th:nth-child(3),table.items.grouped tr:not(.grouprow) td:nth-child(3),table.items.grouped tr:not(.grouprow) th:nth-child(4),table.items.grouped tr:not(.grouprow) td:nth-child(4),table.items.grouped tr:not(.grouprow) th:nth-child(7),table.items.grouped tr:not(.grouprow) td:nth-child(7){display:none}
+  table.items:not(.grouped) th:nth-child(3),table.items:not(.grouped) td:nth-child(3),table.items:not(.grouped) th:nth-child(4),table.items:not(.grouped) td:nth-child(4),table.items:not(.grouped) th:nth-child(7),table.items:not(.grouped) td:nth-child(7){display:none}
+  table.items.grouped tr:not(.grouprow) th:nth-child(3),table.items.grouped tr:not(.grouprow) td:nth-child(3),table.items.grouped tr:not(.grouprow) th:nth-child(6),table.items.grouped tr:not(.grouprow) td:nth-child(6){display:none}
+  table{font-size:14px}
   #itemTable td.name{min-width:130px}
   #itemTable .table-actions{flex-direction:column}
 }

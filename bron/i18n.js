@@ -1,6 +1,7 @@
 /* PrepPlanner 3 — all interface text. Every key must exist in both languages (checked at build time). */
 window.PP_I18N = {
   nl: {
+    'items.groupCount': '{n} producten', 'items.groupOne': '1 product',
     'offline.btn': 'Offline versie', 'offline.sub': 'Download voor je computer (.zip)',
     'offline.tip': 'Download PrepPlanner als los bestand dat zonder internet werkt: uitpakken en PrepPlanner.html openen. Let op: de offline versie heeft zijn eigen opslag; zet je gegevens over met Project opslaan en Project openen.',
     'dash.progress': 'Voortgang per groep', 'prog.have': '{have} van {total} in huis', 'prog.left': 'nog {n} te kopen', 'prog.done': 'Alles in huis',
@@ -67,7 +68,7 @@ window.PP_I18N = {
     'items.autoNote': 'Berekend uit instellingen', 'rate.auto': 'automatisch',
     'pro.show': 'Pro Gear tonen', 'pro.help': 'alleen tonen en meetellen als Pro Gear is ingeschakeld',
     'col.inStock': 'Op voorraad', 'col.product': 'Product', 'col.category': 'Categorie', 'col.shelf': 'Houdbaarheid', 'col.basis': 'Rekenbasis', 'col.rate': 'Norm',
-    'col.required': 'Benodigd', 'col.packs': 'Verpakkingen', 'col.order': 'Bestellen', 'col.actions': 'Acties', 'col.pack': 'Verpakking', 'col.toBuy': 'Te kopen', 'col.link': 'Link', 'col.group': 'Hoofdgroep',
+    'col.required': 'Totaal nodig', 'col.packs': 'Kopen', 'col.order': 'Bestellen', 'col.actions': 'Acties', 'col.pack': 'Verpakking', 'col.toBuy': 'Te kopen', 'col.link': 'Link', 'col.group': 'Hoofdgroep',
     'warn.name': 'Naam ontbreekt', 'warn.unit': 'Eenheid ontbreekt', 'warn.pack': 'Verpakkingsinhoud ontbreekt', 'warn.kcal': 'Caloriewaarde ontbreekt', 'warn.cells': 'Aantal batterijen ontbreekt', 'warn.norm': 'Norm ontbreekt',
     'edit.new': 'Nieuw item toevoegen', 'edit.title': 'Item bewerken', 'f.mainGroup': 'Hoofdgroep', 'f.mainGroupHelp': 'Bij verplaatsen blijven voorraadstatus en link behouden.',
     'f.calcLocked': 'Dit item wordt automatisch berekend en blijft in deze groep.',
@@ -159,6 +160,7 @@ window.PP_I18N = {
     'print.contactsIntro': 'Bewaar deze lijst op een goed bereikbare plek. Controleer de gegevens regelmatig.'
   },
   en: {
+    'items.groupCount': '{n} products', 'items.groupOne': '1 product',
     'offline.btn': 'Offline version', 'offline.sub': 'Download for your computer (.zip)',
     'offline.tip': 'Download PrepPlanner as a single file that works without internet: unzip and open PrepPlanner.html. Note: the offline version has its own storage; move your data with Save project and Open project.',
     'dash.progress': 'Progress by group', 'prog.have': '{have} of {total} in stock', 'prog.left': '{n} still to buy', 'prog.done': 'Everything in stock',
@@ -225,7 +227,7 @@ window.PP_I18N = {
     'items.autoNote': 'Calculated from settings', 'rate.auto': 'automatic',
     'pro.show': 'Show Pro Gear', 'pro.help': 'show and include this item only when Pro Gear is enabled',
     'col.inStock': 'In stock', 'col.product': 'Product', 'col.category': 'Category', 'col.shelf': 'Shelf life', 'col.basis': 'Calculation basis', 'col.rate': 'Rate',
-    'col.required': 'Required', 'col.packs': 'Packs', 'col.order': 'Order', 'col.actions': 'Actions', 'col.pack': 'Pack', 'col.toBuy': 'To buy', 'col.link': 'Link', 'col.group': 'Main group',
+    'col.required': 'Total needed', 'col.packs': 'Buy', 'col.order': 'Order', 'col.actions': 'Actions', 'col.pack': 'Pack', 'col.toBuy': 'To buy', 'col.link': 'Link', 'col.group': 'Main group',
     'warn.name': 'Name missing', 'warn.unit': 'Unit missing', 'warn.pack': 'Pack size missing', 'warn.kcal': 'Calorie value missing', 'warn.cells': 'Number of batteries missing', 'warn.norm': 'Rate missing',
     'edit.new': 'Add new item', 'edit.title': 'Edit item', 'f.mainGroup': 'Main group', 'f.mainGroupHelp': 'Moving to another main group keeps the stock status and link.',
     'f.calcLocked': 'This item is calculated automatically and stays in this group.',

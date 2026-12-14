@@ -1,5 +1,13 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.3 — leesbaarheid
+- Eenvoudigere voedselcategorieën op soort product (11 in plaats van 19, geen groepjes van één meer): Ontbijt & beleg; Rijst, pasta & granen; Peulvruchten; Groente & soep; Vis, vlees & ei; Fruit; Zuivel; Snacks & zoet; Olie & smaakmakers; Maaltijden & noodrantsoen; Babyvoeding.
+- Gear: "Documenten, geld & veiligheid" gesplitst in "Documenten & geld" en "Brand & bescherming"; Homestead, Kennis en Recreatie samen in "Zelfvoorziening & kennis"; emmers naar Opslag & evacuatie, etiketten naar Gereedschap; kaarsen en contant geld naar de pagina Gear.
+- Echte categoriekopjes: grote naam, gekleurde streep en "9 producten".
+- Kolom "Norm" weg uit de lijsten (nog steeds te zien en te wijzigen via Bewerken). "Benodigd" heet "Totaal nodig", "Verpakkingen" heet "Kopen" (vetgedrukt).
+- Grotere tekst in de tabellen.
+- Bestaande gegevens gaan automatisch over: standaardproducten in hun oude standaardcategorie krijgen de nieuwe categorie; eigen categorieën, zelf verplaatste producten, vinkjes en aantallen blijven zoals ze zijn.
+
 ## 3.2
 - Knop "Offline versie" in de zijbalk (alleen op de website, niet op iPad/iPhone): downloadt een zip met één map, met daarin alleen PrepPlanner.html en een submap "Uitleg - Info" met de uitleg.
 
