@@ -308,6 +308,30 @@ gear.push({ id: 'g-babyparacetamol', active: true, owned: false, group: 'consuma
   kind: 'consumable', basis: 'baby', norm: 1, unit: L('verpakkingen', 'packs'), pack: 1, battery: '', cells: 0, link: '', proGear: false,
   note: L('De sterkte hangt af van het gewicht van je kind. Kies de juiste sterkte en volg de bijsluiter of vraag het de apotheek. Let op de houdbaarheidsdatum en vervang op tijd.',
     'The strength depends on your child’s weight. Choose the right strength and follow the leaflet or ask the pharmacist. Check the expiry date and replace in time.') });
+// ---------- 3.9: calculation review ----------
+const CH6 = [];
+const chg6 = (id, field, val) => { const x = gear.find(y => y.id === id); if (!x) throw new Error('no ' + id);
+  CH6.push(['gear', id, field, x[field] === undefined ? null : JSON.parse(JSON.stringify(x[field]))]); x[field] = val; };
+const set6 = (id, o) => Object.keys(o).forEach(f => chg6(id, f, o[f]));
+set6('g74', { basis: 'manual', norm: 0, calc: 'diaperBags', note: L('Automatisch: 1 zakje per luier.', 'Automatic: one bag per nappy.') });
+set6('g72', { note: L('Startwaarde 8 per dag; pasgeborenen gebruiken er meer, oudere baby’s minder. Pas aan.', 'Starting value 8 a day; newborns use more, older babies fewer. Adjust.') });
+set6('g27', { cat: 'fire-protection' });
+set6('g17', { proGear: true, note: L('Grote accu voor apparaten en verlichting. Laad hem vooraf op; samen met het zonnepaneel kun je tijdens een lange uitval bijladen. Controleer aansluitingen en laadvermogen.', 'Large battery for devices and lights. Charge it beforehand; with the solar panel you can recharge during a long outage. Check connections and charging power.') });
+set6('g18', { proGear: true });
+set6('g15', { basis: 'adult', norm: 1, note: L('Minimaal 10.000 mAh (genoeg voor 2–3 keer een telefoon opladen). Houd ze vol en laad ze elke 3 maanden bij.', 'At least 10,000 mAh (enough to charge a phone 2–3 times). Keep them full and top up every 3 months.') });
+set6('g24', { norm: 1 });
+set6('g25', { norm: 1 });
+set6('p-hdfilter', { name: L('Pompwaterfilter (bijv. MSR Guardian)', 'Pump water filter (e.g. MSR Guardian)'),
+  note: L('Filtert snel grote hoeveelheden water, genoeg voor het hele gezin. De MSR Guardian houdt ook virussen tegen; handig na een overstroming. Neem een reservefilter mee.', 'Filters large amounts of water quickly, enough for the whole family. The MSR Guardian also stops viruses; useful after a flood. Take a spare filter.') });
+set6('g54', { basis: 'person', norm: 10 });
+set6('g55', { basis: 'person', norm: 10 });
+set6('g57', { basis: 'household', norm: 100 });
+set6('g58', { basis: 'adult', norm: 10 });
+set6('g59', { basis: 'person', norm: 4 });
+set6('g86', { basis: 'adult', norm: 5 });
+['g21', 'g22', 'g30', 'g10', 'g-bandana', 'v26gear5', 'v26gear6', 'v26gear13', 'g5'].forEach(id => chg6(id, 'basis', 'adult'));
+set6('g84', { basis: 'person', note: L('Een gewoon volgelaatsmasker past niet op een baby of peuter: koop daarvoor een speciale beschermkap of babybeschermtas met filter. Let op pasvorm, filteraansluiting en certificering.', 'A regular full-face mask does not fit a baby or toddler: buy a special protective hood or baby bag with filter for them. Check fit, filter thread and certification.') });
+set6('g46', { norm: 1 });
 const FOOD_CATS = [
   ['breakfast-spreads', 'Ontbijt & beleg', 'Breakfast & spreads', 'f5 f6 f7 f8 f9 f10 f11 f33 f-coffee'],
   ['grains-v2', 'Rijst, pasta & granen', 'Rice, pasta & grains', 'f16 f17 f12 f18 f40 f42 f-wheat'],
@@ -351,7 +375,7 @@ const v34 = { food: {}, gear: {}, cats: { food: {}, gear: {} } };
   OLD.categories[type].forEach(c => { v34.cats[type][c.id] = H(c.label); });
 });
 const legPath = out.replace(/default-data\.json$/, 'legacy.json');
-const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF; leg.changes5 = CH5;
+const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF; leg.changes5 = CH5; leg.changes6 = CH6;
 leg.removedCat = {}; ['food', 'gear'].forEach(type => OLD[type].forEach(x => { if (!({ food, gear })[type].some(y => y.id === x.id)) leg.removedCat[x.id] = x.cat; }));
 fs.writeFileSync(legPath, JSON.stringify(leg));
 
@@ -399,7 +423,7 @@ const contacts = CONTACTS.map((a, i) => ({ id: 'c' + i, name: L(a[0], a[1]), pho
 cats.food.set('other', { id: 'other', label: L('Overig', 'Other') });
 cats.gear.set('other', { id: 'other', label: L('Overig', 'Other') });
 const result = {
-  schema: 3, catVersion: 2, listVersion: 5, settings,
+  schema: 3, catVersion: 2, listVersion: 6, settings,
   categories: { food: [...cats.food.values()], gear: [...cats.gear.values()] },
   food, gear, planning, contacts, iceContact: { name: '', phone: '' },
   specialOwned: {}, trash: [], proGearEnabled: false

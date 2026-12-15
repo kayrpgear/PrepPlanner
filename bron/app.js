@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.8.1';
+  var VERSION = '3.9';
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
@@ -364,6 +364,16 @@
       });
       d.listVersion = 5;
     }
+    if ((d.listVersion || 1) < 6) { // 3.9: calculation review (only where the old value is still there)
+      (LEGACY.changes6 || []).forEach(function (c) {
+        var x = find(d[c[0]], function (y) { return y.id === c[1]; }), def = defaultItem(c[0], c[1]);
+        if (!x || !def) return;
+        var cur = x[c[2]] === undefined || x[c[2]] === '' ? null : x[c[2]], old = c[3] === '' ? null : c[3];
+        if (JSON.stringify(cur) === JSON.stringify(old)) { if (def[c[2]] === undefined) delete x[c[2]]; else x[c[2]] = clone(def[c[2]]); }
+        addDefCat(d, c[0], x.cat);
+      });
+      d.listVersion = 6;
+    }
     d.proGearEnabled = !!d.proGearEnabled;
     assignColors(d);
     return d;
@@ -411,7 +421,7 @@
     var men = S('6'), women = S('7'), babies = S('8'), adults = men + women, people = adults + babies;
     var dReg = S('12'), dLong = S('13'), dRation = S('14');
     return { men: men, women: women, babies: babies, adults: adults, people: people, dReg: dReg, dLong: dLong, dRation: dRation,
-      days: dReg + dLong + dRation, reserve: 1 + S('15') / 100, ae: (men * S('85') + women * S('86')) / Math.max(1, S('17')),
+      days: dReg + dLong + dRation, reserve: 1 + S('15') / 100, ae: (men * S('85') + women * S('86')) / REF_KCAL,
       kcalDay: men * S('85') + women * S('86') };
   }
   function periodDays(p, tt) { return p === 'long' ? tt.dLong : p === 'ration' ? tt.dRation : tt.dReg; }
@@ -444,6 +454,7 @@
       case 'batteries': return batteryCells(g.battery);
       case 'cash': return tt.adults * 70 + tt.babies * 30;
       case 'mylarBags': return mylarBags();
+      case 'diaperBags': return diaperCount();
     }
     switch (g.basis) {
       case 'household': q = n * S('36'); break;
@@ -463,11 +474,17 @@
     return Math.max(0, q);
   }
   // About 1 mylar bag per 3 kg of sealable dry goods in deep storage.
+  function diaperCount() {
+    var n = find(data.gear, function (x) { return x.id === 'g72'; });
+    var tt = T(); return n && n.active ? gearCalc(n).qty : tt.babies * 8 * tt.days;
+  }
   function mylarBags() {
     var grams = 0;
     data.food.forEach(function (f) { if (f.active && f.seal && f.period === 'long' && String(tx(f.unit)).toLowerCase() === 'g') grams += foodCalc(f).qty; });
     return ceil(grams / 3000);
   }
+  // Food rates are defined per 'reference person' of 2250 kcal; fixed since 3.9.
+  var REF_KCAL = 2250;
   function batteryCells(type) {
     type = String(type || '').toUpperCase(); if (!type) return 0;
     var sum = 0;
@@ -1069,13 +1086,13 @@
   }
 
   // ---------------------------------------------------------------- settings
-  var SETTING_GROUPS = [['set.household', ['6', '7', '8', '130', '36', '40']], ['set.periods', ['12', '13', '14', '15']], ['set.nutrition', ['17', '20', '85', '86']],
+  var SETTING_GROUPS = [['set.household', ['6', '7', '8', '130', '36', '40']], ['set.periods', ['12', '13', '14', '15']], ['set.nutrition', ['20', '85', '86']],
     ['set.baby', ['21', '22', '23']], ['set.water', ['52', '53', '131']], ['set.gear', ['38', '42', '54', '55', '56', '57', '58', '59', '60', '61']], ['set.heating', ['121', '122']]];
   function settingsHtml() {
     var tt = T();
     var html = '<div class="notice">' + t('set.notice') + '</div>';
     html += '<div class="actions" style="margin-bottom:18px"><button type="button" class="btn light" data-act="rerunSetup">⚙ ' + esc(t('set.rerunSetup')) + '</button></div>';
-    html += '<section class="panel"><h3>' + esc(t('set.calTitle')) + '</h3><p>' + esc(t('set.calText', { ref: nfmt(S('17')) })) + '</p><p><b>' + esc(t('set.calTotal', { kcal: nfmt(tt.kcalDay), ae: nfmt(tt.ae, 2) })) + '</b></p></section>';
+    html += '<section class="panel"><h3>' + esc(t('set.calTitle')) + '</h3><p>' + esc(t('set.calText')) + '</p><p><b>' + esc(t('set.calTotal', { kcal: nfmt(tt.kcalDay) })) + '</b></p></section>';
     SETTING_GROUPS.forEach(function (gr) {
       html += '<section class="panel"><h3>' + esc(t(gr[0])) + '</h3>' + (gr[0] === 'set.heating' ? '<p class="muted">' + esc(t('set.heatingHelp')) + '</p>' : '') + '<div class="fields">' + gr[1].map(function (k) {
         var guide = I18N[lang]['guide.' + k], def = DEFAULTS.settings[k];

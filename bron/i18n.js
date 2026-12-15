@@ -1,6 +1,7 @@
 /* PrepPlanner 3 — all interface text. Every key must exist in both languages (checked at build time). */
 window.PP_I18N = {
   nl: {
+    'f.calcGear.diaperBags': 'Automatisch: 1 zakje per luier.',
     'pro.regular': 'Gewone uitrusting', 'pro.blockPro': 'Specialistische uitrusting voor wie verder wil gaan. Optioneel; let op gebruik, training en regels.', 'pro.blockRegular': 'De basisuitrusting voor elk huishouden.', 'basis.baby': 'Per baby',
     'periodx.regular': 'Houdbaar ongeveer 1 tot 3 jaar. Eten dat je zelf ook eet: staat in de kast, je gebruikt het en vult het aan. Oudste vooraan.',
     'periodx.long': 'Houdbaar 5 tot 30 jaar: gevacumeerd, in mylar of hermetisch verpakt. Zet het weg en kom er niet aan; dit hoort niet bij je dagelijkse eten. Controleer het één keer per jaar.',
@@ -119,8 +120,8 @@ window.PP_I18N = {
     'shop.pdf': 'Afdrukken / PDF', 'shop.xlsx': 'Excel (.xlsx)', 'shop.still': 'nog {n} te kopen', 'shop.noResults': 'Geen zoekresultaten in deze groep.',
     'shop.readyTitle': 'Je bent voorbereid!', 'shop.readyText': 'Alles in deze groep is op voorraad.',
     'set.notice': 'Wijzigingen worden automatisch in deze browser bewaard. Kies <b>Project opslaan</b> om verder te gaan in een andere browser of op een ander apparaat.',
-    'set.calTitle': 'Zo werken de calorie-instellingen', 'set.calText': 'De behoefte van mannen/jongens en vrouwen/meisjes bepaalt de dagelijkse kcal-behoefte. De referentiewaarde van {ref} kcal is alleen de rekeneenheid voor de voedselnormen.',
-    'set.calTotal': 'Totale gezinsbehoefte: {kcal} kcal/dag · {ae} referentiepersonen',
+    'set.calTitle': 'Zo werken de calorie-instellingen', 'set.calText': 'De hoeveelheden voedsel worden berekend uit de kcal-behoefte van mannen/jongens en vrouwen/meisjes hieronder.',
+    'set.calTotal': 'Je huishouden heeft {kcal} kcal per dag nodig.',
     'set.household': 'Gezinssamenstelling', 'set.periods': 'Voorraadperiodes & reserve', 'set.nutrition': 'Voeding, calorieën & drinkwater', 'set.baby': 'Babyvoeding',
     'set.water': 'Huishoudwater', 'set.gear': 'Batterijen, gas, benzine en gear', 'set.heating': 'Gasverwarming',
     'set.heatingHelp': 'Verwarmingsgas telt automatisch mee als Gasverwarming bij Gear actief is. Gebruik het verbruik uit de handleiding van je toestel, in liter vloeibaar gas.',
@@ -171,6 +172,7 @@ window.PP_I18N = {
     'print.contactsIntro': 'Bewaar deze lijst op een goed bereikbare plek. Controleer de gegevens regelmatig.'
   },
   en: {
+    'f.calcGear.diaperBags': 'Automatic: one bag per nappy.',
     'pro.regular': 'Regular equipment', 'pro.blockPro': 'Specialist equipment for those who want to go further. Optional; mind use, training and rules.', 'pro.blockRegular': 'The basic equipment for every household.', 'basis.baby': 'Per baby',
     'periodx.regular': 'Keeps about 1 to 3 years. Food you eat anyway: it sits in the cupboard, you use it and top it up. Oldest at the front.',
     'periodx.long': 'Keeps 5 to 30 years: vacuum-sealed, in mylar or airtight. Store it away and leave it; it is not part of your daily food. Check it once a year.',
@@ -289,8 +291,8 @@ window.PP_I18N = {
     'shop.pdf': 'Print / PDF', 'shop.xlsx': 'Excel (.xlsx)', 'shop.still': '{n} still to buy', 'shop.noResults': 'No search results in this group.',
     'shop.readyTitle': 'You are prepared!', 'shop.readyText': 'Everything in this group is in stock.',
     'set.notice': 'Changes are saved automatically in this browser. Select <b>Save project</b> to continue in another browser or on another device.',
-    'set.calTitle': 'How the calorie settings work', 'set.calText': 'Male/female requirements determine the daily calorie needs. The reference value of {ref} kcal is only the unit used for the food rates.',
-    'set.calTotal': 'Total household requirement: {kcal} kcal/day · {ae} reference people',
+    'set.calTitle': 'How the calorie settings work', 'set.calText': 'Food quantities are calculated from the calorie needs of men/boys and women/girls below.',
+    'set.calTotal': 'Your household needs {kcal} kcal per day.',
     'set.household': 'Household composition', 'set.periods': 'Supply periods & reserve', 'set.nutrition': 'Nutrition, calories & drinking water', 'set.baby': 'Baby formula',
     'set.water': 'Household water', 'set.gear': 'Batteries, gas, gasoline and gear', 'set.heating': 'Gas heating',
     'set.heatingHelp': 'Heating gas is included automatically when the gas heater under Gear is active. Use the consumption from your appliance manual, in litres of liquid gas.',

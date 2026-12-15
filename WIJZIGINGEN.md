@@ -1,5 +1,17 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.9 — rekenregels nagelopen
+- Calorieën: de "kcal-referentie (rekeneenheid)" is uit Instellingen gehaald (vaste interne waarde). Instellingen toont nu gewoon: "Je huishouden heeft X kcal per dag nodig."
+- Luierzakjes rekenen automatisch mee met de luiers (1 zakje per luier).
+- CO-melder staat bij Brand & bescherming.
+- Powerstation en zonnepaneel zijn Pro Gear. Powerbanks: 1 per persoon (geen baby's), met een duidelijke notitie.
+- Warme dekens en reddingsdekens: 1 per persoon.
+- Pompwaterfilter (bijv. MSR Guardian) heeft een kortere naam.
+- Medisch: vaste aantallen in plaats van per dag: gaasjes en pleisters 10 per persoon, wegwerphandschoenen 1 doos, pijnstillers 10 per volwassene, ORS 4 per persoon, FFP2-maskers 5 per volwassene.
+- Per volwassene in plaats van per persoon (baby's tellen niet mee): zaklampen, hoofdlampen, fluitjes, thermosflessen, bandana's, high-vis hesjes, regenponcho's, kogelwerend vest en jerrycans. Werkhandschoenen 1 paar per volwassene.
+- Gasmasker telt nu ook voor baby's (met notitie over een babybeschermkap); hazmatpak bleef al per persoon.
+- Bestaande gebruikers: alleen waarden die ze nooit zelf hebben aangepast worden bijgewerkt.
+
 ## 3.8.1
 - Kortere link: de website opent nu op https://kayrpgear.github.io/PrepPlanner/ zonder "/PrepPlanner.html". Oude links en beginschermicoontjes blijven werken en tonen ook het korte adres.
 
