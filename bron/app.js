@@ -3,8 +3,8 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.23';
-  var LIST_VERSION = 10; // version of the default list; see STEPS in normalize()
+  var VERSION = '3.24';
+  var LIST_VERSION = 11; // version of the default list; see STEPS in normalize()
   // Pet presets per kind and size: [food g/day, water L/day]; cat litter in kg per cat per day.
   var PET_DEF = { cat: { small: [50, 0.2], large: [80, 0.3] }, dog: { small: [180, 0.6], large: [450, 1.5] }, other: { small: [50, 0.2], large: [80, 0.3] } }, CAT_LITTER = 0.25;
   var RECH_TYPES = ['AA', 'AAA', 'C', 'D']; // battery types with a rechargeable (NiMH) choice
@@ -393,6 +393,7 @@
         delete d.settings['132'];
         applyChanges(d, 9);
       },
+      11: function () { applyChanges(d, 11); }, // 3.24: "diepe voorraad" -> "langetermijnvoorraad" in notes/names
       10: function () { // 3.19: pets per animal; the old "number of pets" becomes small dogs
         var n = Math.round(num(d.settings['130']));
         if (!d.pets.length) for (var i = 0; i < n; i++) d.pets.push(newPet());
@@ -1416,6 +1417,7 @@
   // ---------------------------------------------------------------- donation
   // Two choice tiles (iDEAL via Stripe / Bitcoin); the panel below shows only the chosen option.
   var donateTab = 'ideal';
+  var CARD_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>';
   function donate() {
     var tile = function (id, icon, title, sub) {
       return '<button type="button" class="dn-tile' + (donateTab === id ? ' on' : '') + '" data-act="donateTab" data-id="' + id + '" aria-pressed="' + (donateTab === id) + '">' +
@@ -1428,7 +1430,7 @@
       : '<div class="dn-main"><p class="muted dn-note">' + esc(t('donate.idealNote')) + '</p><a class="btn dn-btn" href="' + DONATE_URL + '" target="_blank" rel="noopener noreferrer">' + esc(t('donate.go')) + ' ↗</a></div>' +
         '<div class="dn-qr"><img class="qr" src="' + byId('pp-qr-ideal').getAttribute('data-src') + '" width="120" height="120" alt="' + esc(t('donate.qrIdealAlt')) + '"><small class="muted">' + esc(t('donate.scanPhone')) + '</small></div>';
     openModal('<h3>' + esc(t('donate.title')) + '</h3><p>' + esc(t('donate.text')) + '</p>' +
-      '<div class="dn-pick">' + tile('ideal', '€', t('donate.ideal'), t('donate.idealSub')) + tile('btc', '₿', t('donate.btc'), t('donate.btcSub')) + '</div>' +
+      '<div class="dn-pick">' + tile('ideal', CARD_ICON, t('donate.ideal'), t('donate.idealSub')) + tile('btc', '₿', t('donate.btc'), t('donate.btcSub')) + '</div>' +
       '<div class="dn-panel">' + panel + '</div>' +
       '<div class="modalfooter"><button type="button" class="btn light" data-act="closeModal">' + esc(t('btn.close')) + '</button></div>');
   }

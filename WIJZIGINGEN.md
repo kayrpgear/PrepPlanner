@@ -1,5 +1,9 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.24
+- "Diepe voorraad" heet in het Nederlands nu "Langetermijnvoorraad" (lijsten, instellingen, boodschappenlijst en uitleg bij producten). In het Engels blijft het "Deep storage".
+- Doneren: de eerste tegel heeft een kaart-icoon. In het Nederlands heet hij "iDEAL" (ook kaart en Apple Pay), in het Engels "Card" (also Apple Pay).
+
 ## 3.23 — standaard Engels
 - Nieuwe bezoekers starten in het Engels; met de vlaggetjes kies je Nederlands, en die keuze wordt onthouden.
 - Bestaande gebruikers die nooit een taal kozen houden hun oude taal (die van het apparaat), zodat hun app niet ineens verandert.

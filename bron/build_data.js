@@ -414,6 +414,13 @@ const v34 = { food: {}, gear: {}, cats: { food: {}, gear: {} } };
   OLD.categories[type].forEach(c => { v34.cats[type][c.id] = H(c.label); });
 });
 const legPath = out.replace(/default-data\.json$/, 'legacy.json');
+// ---------- 3.24: "Diepe voorraad" heet in het Nederlands "Langetermijnvoorraad" ----------
+change(11, 'food', 'f-formula', 'note', L("Voor de dagen roulerende + langetermijnvoorraad. Hoeveelheid volgt uit Instellingen → Babyvoeding. Volg altijd het etiket.", "For the rotating stock + deep storage days. Quantity follows Settings → Baby formula. Always follow the label."));
+change(11, 'gear', 'g11', 'note', L("Nodig voor de langetermijnvoorraad: rijst, bonen, pasta en linzen gaan gevacumeerd tientallen jaren mee.", "Needed for deep storage: vacuum-sealed rice, beans, pasta and lentils keep for decades."));
+change(11, 'gear', 'g-mylar', 'note', L("Automatisch: ±1 zak per 3 kg rijst, pasta, bonen, linzen en popcornmaïs in de langetermijnvoorraad.", "Automatic: about 1 bag per 3 kg of rice, pasta, beans, lentils and popcorn in deep storage."));
+change(11, 'gear', 'g-mylar', 'name', L("Mylarzakken (voor langetermijnvoorraad)", "Mylar bags (for deep storage)"));
+change(11, 'gear', 'p-mill', 'note', L("Nodig voor de tarwekorrels in de langetermijnvoorraad.", "Needed for the wheat berries in deep storage."));
+
 const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF; leg.changes = CHANGES; ['changes5', 'changes6', 'changes7', 'changes8', 'changes9'].forEach(k => delete leg[k]);
 leg.removedCat = {}; ['food', 'gear'].forEach(type => OLD[type].forEach(x => { if (!({ food, gear })[type].some(y => y.id === x.id)) leg.removedCat[x.id] = x.cat; }));
 fs.writeFileSync(legPath, JSON.stringify(leg));
@@ -462,7 +469,7 @@ const contacts = CONTACTS.map((a, i) => ({ id: 'c' + i, name: L(a[0], a[1]), pho
 cats.food.set('other', { id: 'other', label: L('Overig', 'Other') });
 cats.gear.set('other', { id: 'other', label: L('Overig', 'Other') });
 const result = {
-  schema: 3, catVersion: 2, listVersion: 10, pets: [], settings,
+  schema: 3, catVersion: 2, listVersion: 11, pets: [], settings,
   categories: { food: [...cats.food.values()], gear: [...cats.gear.values()] },
   food, gear, planning, contacts, iceContact: { name: '', phone: '' },
   specialOwned: {}, trash: [], proGearEnabled: false
