@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.15';
+  var VERSION = '3.16';
   var RECH_TYPES = ['AA', 'AAA', 'C', 'D']; // battery types with a rechargeable (NiMH) choice
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
@@ -613,6 +613,11 @@
     return '<tr class="grouprow periodrow ' + (pro ? 'pro-row' : 'period-row-0') + '"><td colspan="' + cols + '"><div class="period-title">' + esc(pro ? '◆ Pro Gear' : t('pro.regular')) +
       ' <span class="grp-count">· ' + esc(t(n === 1 ? 'items.groupOne' : 'items.groupCount', { n: n })) + '</span></div><div class="period-expl">' + esc(t(pro ? 'pro.blockPro' : 'pro.blockRegular')) + '</div></td></tr>';
   }
+  // "Nog nodig" / "✓ In huis" toggle; the checkbox inside keeps keyboard and screen-reader support.
+  function haveBtn(act, attrs, on, label) {
+    return '<label class="hbtn' + (on ? ' on' : '') + '"><input type="checkbox" data-act="' + act + '"' + attrs + (on ? ' checked' : '') + ' aria-label="' + esc(t('have.on') + ': ' + label) + '">' +
+      '<span class="h-on">✓ ' + esc(t('have.on')) + '</span><span class="h-off">' + esc(t('have.off')) + '</span></label>';
+  }
   function shelfTag(x) { var s = tx(x.shelf); return s ? ' <span class="shelf" title="' + esc(t('f.shelf')) + '">⏳ ' + esc(s) + '</span>' : ''; }
   function periodPill(p) { var i = { regular: 0, long: 1, ration: 2 }[p] || 0; return '<span class="pill period period-' + i + '">' + esc(t('period.' + p)) + '</span>'; }
   function assignColors(d) {
@@ -895,7 +900,7 @@
       var c = food ? foodCalc(x) : gearCalc(x), w = warnings(x, type);
       var basisCell = food ? periodPill(x.period) : '<span class="pill gray">' + esc(x.calc ? t('basis.auto') : t('basis.' + x.basis)) + '</span>';
       var link = /^https?:\/\/\S+$/i.test(String(x.link || '').trim()) ? '<a class="order-link" href="' + esc(String(x.link).trim()) + '" target="_blank" rel="noopener noreferrer">' + esc(t('btn.buy')) + ' ↗</a>' : '';
-      return groupRow + '<tr class="' + (x.active ? '' : 'off') + (x.owned ? ' owned' : '') + '"><td class="havecell"><label class="hbtn' + (x.owned ? ' on' : '') + '"><input type="checkbox" data-act="own" data-type="' + type + '" data-id="' + esc(x.id) + '"' + (x.owned ? ' checked' : '') + ' aria-label="' + esc(t('col.have') + ': ' + tx(x.name)) + '"><span class="h-on">✓ ' + esc(t('have.on')) + '</span><span class="h-off">+ ' + esc(t('have.off')) + '</span></label></td>' +
+      return groupRow + '<tr class="' + (x.active ? '' : 'off') + (x.owned ? ' owned' : '') + '"><td class="havecell">' + haveBtn('own', ' data-type="' + type + '" data-id="' + esc(x.id) + '"', x.owned, tx(x.name)) + '</td>' +
         '<td class="name"><button type="button" class="namebtn" data-act="edit" data-type="' + type + '" data-id="' + esc(x.id) + '" title="' + esc(t('btn.edit')) + '">' + esc(tx(x.name)) + '</button>' + (food ? shelfTag(x) : '') + (w.length ? ' <span class="warn" title="' + esc(w.join('; ')) + '">⚠</span>' : '') + (x.proGear ? ' <span class="pro-tag">◆ Pro Gear</span>' : '') +
         (!x.active ? ' <span class="pill gray">' + esc(t('items.inactive')) + '</span>' : '') + '</td>' +
         (grouped ? '' : '<td>' + catPill(type, x.cat) + '</td>') + '<td>' + basisCell + '</td>' +
@@ -905,7 +910,7 @@
     }).join('');
     if (page === 'consumables' && !view.search && !view.cat && !view.activeOnly) {
       var sys = systemLines().map(function (l) {
-        return '<tr class="sysrow"><td><input type="checkbox" data-act="ownSystem" data-id="' + esc(l.id) + '"' + (l.owned ? ' checked' : '') + ' aria-label="' + esc(t('col.inStock') + ': ' + l.name) + '"></td>' +
+        return '<tr class="sysrow' + (l.owned ? ' owned' : '') + '"><td class="havecell">' + haveBtn('ownSystem', ' data-id="' + esc(l.id) + '"', l.owned, l.name) + '</td>' +
           '<td class="name">' + esc(l.name) + '</td>' + (grouped ? '' : '<td>' + catPill('gear', l.catLabel, l.catLabel) + '</td>') + '<td><span class="pill gray">' + esc(t('basis.auto')) + '</span></td>' +
           '<td><b>' + nfmt(l.qty, 1) + '</b> ' + esc(l.unit) + '</td><td class="buy">' + esc(buyFmt(l.pack, l.packSize, l.unit)) + '</td><td></td><td><span class="muted small">' + esc(t('items.autoNote')) + '</span></td></tr>';
       }).join('');
@@ -1487,7 +1492,7 @@
     else if (act === 'hideDonateAsk') storeSet(DONATEASKKEY, el.checked ? '0' : '1');
     else if (act === 'toggleProGear') { data.proGearEnabled = el.checked; if (!el.checked && view.sort === 'pro') view.sort = 'category'; save(); render(); }
     else if (act === 'own') { var x = find(data[el.getAttribute('data-type')], function (y) { return y.id === el.getAttribute('data-id'); }); if (x) { x.owned = el.checked; save(); var tr = el.closest ? el.closest('tr') : null; if (tr) tr.classList.toggle('owned', el.checked); if (el.parentNode && el.parentNode.classList) el.parentNode.classList.toggle('on', el.checked); } }
-    else if (act === 'ownSystem') { if (el.checked) data.specialOwned[el.getAttribute('data-id')] = true; else delete data.specialOwned[el.getAttribute('data-id')]; save(); }
+    else if (act === 'ownSystem') { if (el.checked) data.specialOwned[el.getAttribute('data-id')] = true; else delete data.specialOwned[el.getAttribute('data-id')]; save(); var trs = el.closest ? el.closest('tr') : null; if (trs) trs.classList.toggle('owned', el.checked); if (el.parentNode && el.parentNode.classList) el.parentNode.classList.toggle('on', el.checked); }
     else if (act === 'shopCheck') {
       var type = el.getAttribute('data-type'), id = el.getAttribute('data-id');
       if (type === 'system') data.specialOwned[id] = true; else { var it = find(data[type], function (y) { return y.id === id; }); if (it) it.owned = true; }

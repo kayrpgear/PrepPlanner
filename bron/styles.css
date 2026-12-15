@@ -354,3 +354,12 @@ tr.owned td.name .namebtn{color:#8fa39a}
   #itemTable td,#itemTable th{padding-left:6px;padding-right:6px}
   .hbtn{min-width:0;height:30px;padding:0 8px;font-size:11.5px}
 }
+/* 3.16: "+" hint on hover for the not-yet state */
+.hbtn .h-off::before{content:"+ ";display:none}
+@media (hover:hover){.hbtn:not(.on):hover .h-off::before{display:inline}}
+tr.sysrow.owned td{color:#8fa39a}
+@media (max-width:699px){
+  .hbtn{padding:0 7px;font-size:11px;height:30px}
+  #itemTable table.items td{white-space:normal}
+  #itemTable table.items td.name{hyphens:auto;-webkit-hyphens:auto}
+}

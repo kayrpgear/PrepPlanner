@@ -1,5 +1,10 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.16
+- Duidelijkere woorden op de knop: "Nog nodig" (grijs) en "✓ In huis" (groen); Engels "To buy" / "✓ In stock". Kolomkop "Status". Op de pc verschijnt een "+" als je over "Nog nodig" beweegt.
+- Ook drinkwater en huishoudwater (bovenaan Verbruiksartikelen) hebben nu deze knop.
+- Op de iPhone passen de lijsten beter: smallere knop en hoeveelheden mogen over twee regels.
+
 ## 3.15
 - Op Voedsel, Gear en Verbruiksartikelen is het kleine vinkje vervangen door een knop: "+ Heb ik" wordt groen "✓ In huis" als je erop tikt. Kolomkop "In huis". De boodschappenlijst blijft zoals hij was.
 - Op de iPhone tonen deze lijsten alleen "Totaal nodig" (niet ook "Kopen"), zodat productnamen niet meer worden afgekapt en je niet hoeft te scrollen.
