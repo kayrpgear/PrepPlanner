@@ -363,3 +363,22 @@ tr.sysrow.owned td{color:#8fa39a}
   #itemTable table.items td{white-space:normal}
   #itemTable table.items td.name{hyphens:auto;-webkit-hyphens:auto}
 }
+/* 3.17: calmer item lists — focus on the product */
+table.items tr:not(.grouprow)>:last-child,table.items thead tr>:last-child{display:none}
+table.items.food.grouped tr:not(.grouprow)>:nth-child(3),table.items.food.grouped thead tr>:nth-child(3){display:none}
+table.items td .pill.gray{background:none;border:0;padding:0;color:#7a8794;font-weight:400}
+.shelf{background:none;padding:0;color:#8a96a1}
+table.items thead th{color:#8a96a1;font-weight:600}
+table.items thead th:first-child{font-size:0}
+tr.owned td,tr.sysrow.owned td{color:#9aa7b2}
+tr.owned td b{color:#9aa7b2}
+tr.owned td.name .namebtn{color:#9aa7b2;text-decoration-color:#e3e7eb}
+.hbtn,.hbtn.on{min-width:0;width:26px;height:26px;padding:0;border-radius:50%;border:1.5px solid #c5ccd3;background:#fff;color:#1D9E75;font-size:0}
+.hbtn .h-on,.hbtn .h-off,.hbtn.on .h-on,.hbtn.on .h-off{display:none}
+.hbtn.on{border-color:#1D9E75}
+.hbtn.on::after{content:"✓";font-size:15px;font-weight:800;line-height:1;color:#1D9E75}
+@media (hover:hover){.hbtn:not(.on):hover{border-color:#1D9E75}.hbtn:not(.on):hover::after{content:"✓";font-size:15px;font-weight:800;line-height:1;color:#b7dccd}}
+@media (max-width:699px){.hbtn,.hbtn.on{width:26px;height:26px;padding:0}}
+tr.period-gap td{height:30px;padding:0;border:0;background:none}
+.shop-period+.shop-period{margin-top:28px}
+@media print{.hbtn{border:1px solid #555!important;width:14px;height:14px}.hbtn.on::after{font-size:10px;color:#111}}

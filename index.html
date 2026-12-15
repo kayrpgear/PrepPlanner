@@ -377,6 +377,25 @@ tr.sysrow.owned td{color:#8fa39a}
   #itemTable table.items td{white-space:normal}
   #itemTable table.items td.name{hyphens:auto;-webkit-hyphens:auto}
 }
+/* 3.17: calmer item lists — focus on the product */
+table.items tr:not(.grouprow)>:last-child,table.items thead tr>:last-child{display:none}
+table.items.food.grouped tr:not(.grouprow)>:nth-child(3),table.items.food.grouped thead tr>:nth-child(3){display:none}
+table.items td .pill.gray{background:none;border:0;padding:0;color:#7a8794;font-weight:400}
+.shelf{background:none;padding:0;color:#8a96a1}
+table.items thead th{color:#8a96a1;font-weight:600}
+table.items thead th:first-child{font-size:0}
+tr.owned td,tr.sysrow.owned td{color:#9aa7b2}
+tr.owned td b{color:#9aa7b2}
+tr.owned td.name .namebtn{color:#9aa7b2;text-decoration-color:#e3e7eb}
+.hbtn,.hbtn.on{min-width:0;width:26px;height:26px;padding:0;border-radius:50%;border:1.5px solid #c5ccd3;background:#fff;color:#1D9E75;font-size:0}
+.hbtn .h-on,.hbtn .h-off,.hbtn.on .h-on,.hbtn.on .h-off{display:none}
+.hbtn.on{border-color:#1D9E75}
+.hbtn.on::after{content:"✓";font-size:15px;font-weight:800;line-height:1;color:#1D9E75}
+@media (hover:hover){.hbtn:not(.on):hover{border-color:#1D9E75}.hbtn:not(.on):hover::after{content:"✓";font-size:15px;font-weight:800;line-height:1;color:#b7dccd}}
+@media (max-width:699px){.hbtn,.hbtn.on{width:26px;height:26px;padding:0}}
+tr.period-gap td{height:30px;padding:0;border:0;background:none}
+.shop-period+.shop-period{margin-top:28px}
+@media print{.hbtn{border:1px solid #555!important;width:14px;height:14px}.hbtn.on::after{font-size:10px;color:#111}}
 
 </style>
 </head>
@@ -772,7 +791,7 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
 (function () {
   'use strict';
 
-  var VERSION = '3.16';
+  var VERSION = '3.17';
   var RECH_TYPES = ['AA', 'AAA', 'C', 'D']; // battery types with a rechargeable (NiMH) choice
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
@@ -1649,11 +1668,12 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
     var type = typeOf(page), food = type === 'food', rows = filteredItems();
     var grouped = view.sort === 'category' || view.sort === 'pro';
     var head = '<tr><th>' + esc(t('col.have')) + '</th><th>' + esc(t('col.product')) + '</th>' + (grouped ? '' : '<th>' + esc(t('col.category')) + '</th>') + '<th>' + esc(food ? t('col.shelf') : t('col.basis')) + '</th><th>' +
-      esc(t('col.required')) + '</th><th>' + esc(t('col.packs')) + '</th><th>' + esc(t('col.order')) + '</th><th>' + esc(t('col.actions')) + '</th></tr>';
+      esc(t('col.required')) + '</th><th>' + esc(t('col.packs')) + '</th><th>' + esc(t('col.order')) + '</th><th></th></tr>';
     var ncols = grouped ? 7 : 8, lastCat = null, lastPeriod = null, lastPro = null;
     var body = rows.map(function (x) {
       var groupRow = '';
       if (food && (view.sort === 'category' || view.sort === 'period') && x.period !== lastPeriod) {
+        if (lastPeriod !== null) groupRow += '<tr class="grouprow period-gap"><td colspan="' + ncols + '"></td></tr>';
         lastPeriod = x.period; lastCat = null;
         groupRow += periodHeading(x.period, view.sort === 'period' ? rows.filter(function (y) { return y.period === x.period; }).length : null, ncols);
       }
@@ -1674,8 +1694,7 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
         (!x.active ? ' <span class="pill gray">' + esc(t('items.inactive')) + '</span>' : '') + '</td>' +
         (grouped ? '' : '<td>' + catPill(type, x.cat) + '</td>') + '<td>' + basisCell + '</td>' +
         '<td><b>' + (x.active ? qtyFmt(c.qty, x.unit) : '—') + '</b> ' + esc(x.active ? unitTx(x.unit) : '') + '</td><td class="buy">' + (x.active && c.pack > 0 ? esc(buyFmt(c.pack, food ? num(x.pack) : c.packSize, x.unit)) : '—') + '</td><td>' + link + '</td>' +
-        '<td><div class="table-actions"><button type="button" class="btn light tiny" data-act="edit" data-type="' + type + '" data-id="' + esc(x.id) + '">' + esc(t('btn.edit')) + '</button>' +
-        '<button type="button" class="btn danger tiny" data-act="delete" data-type="' + type + '" data-id="' + esc(x.id) + '">' + esc(t('btn.delete')) + '</button></div></td></tr>';
+        '<td></td></tr>'; // actions column kept empty (hidden): edit/delete via the product name
     }).join('');
     if (page === 'consumables' && !view.search && !view.cat && !view.activeOnly) {
       var sys = systemLines().map(function (l) {
@@ -1686,7 +1705,7 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
       if (sys) body = (grouped ? catHeading('gear', '', t('items.autoGroup'), null, ncols) : '') + sys + body;
     }
     if (!body) body = '<tr><td colspan="' + ncols + '" class="empty">' + esc(t('items.none')) + '</td></tr>';
-    return '<div class="tablewrap"><table class="items' + (grouped ? ' grouped' : '') + '"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
+    return '<div class="tablewrap"><table class="items' + (grouped ? ' grouped' : '') + (food ? ' food' : '') + '"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
   }
   function refreshTable() { var el = byId('itemTable'); if (el) el.innerHTML = itemTable(); }
 

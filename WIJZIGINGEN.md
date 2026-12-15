@@ -1,5 +1,12 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.17 — rustigere lijsten
+- Status is een rustig rondje; aangevinkt wordt het een groen vinkje en de rij grijs.
+- Bij Voedsel is de kolom "Voorraad" weg zolang je op categorie sorteert (de blokken hebben al een kopje).
+- Rekenbasis en houdbaarheid als gewone grijze tekst, zonder vakjes.
+- De knoppen Bewerken/Verwijderen zijn uit de lijst; tik op de productnaam (daar staat ook Verwijderen).
+- Lichtere kolomkoppen; meer witruimte boven Diepe voorraad en Noodrantsoen (ook op de boodschappenlijst).
+
 ## 3.16
 - Duidelijkere woorden op de knop: "Nog nodig" (grijs) en "✓ In huis" (groen); Engels "To buy" / "✓ In stock". Kolomkop "Status". Op de pc verschijnt een "+" als je over "Nog nodig" beweegt.
 - Ook drinkwater en huishoudwater (bovenaan Verbruiksartikelen) hebben nu deze knop.

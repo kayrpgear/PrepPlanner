@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.16';
+  var VERSION = '3.17';
   var RECH_TYPES = ['AA', 'AAA', 'C', 'D']; // battery types with a rechargeable (NiMH) choice
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
@@ -880,11 +880,12 @@
     var type = typeOf(page), food = type === 'food', rows = filteredItems();
     var grouped = view.sort === 'category' || view.sort === 'pro';
     var head = '<tr><th>' + esc(t('col.have')) + '</th><th>' + esc(t('col.product')) + '</th>' + (grouped ? '' : '<th>' + esc(t('col.category')) + '</th>') + '<th>' + esc(food ? t('col.shelf') : t('col.basis')) + '</th><th>' +
-      esc(t('col.required')) + '</th><th>' + esc(t('col.packs')) + '</th><th>' + esc(t('col.order')) + '</th><th>' + esc(t('col.actions')) + '</th></tr>';
+      esc(t('col.required')) + '</th><th>' + esc(t('col.packs')) + '</th><th>' + esc(t('col.order')) + '</th><th></th></tr>';
     var ncols = grouped ? 7 : 8, lastCat = null, lastPeriod = null, lastPro = null;
     var body = rows.map(function (x) {
       var groupRow = '';
       if (food && (view.sort === 'category' || view.sort === 'period') && x.period !== lastPeriod) {
+        if (lastPeriod !== null) groupRow += '<tr class="grouprow period-gap"><td colspan="' + ncols + '"></td></tr>';
         lastPeriod = x.period; lastCat = null;
         groupRow += periodHeading(x.period, view.sort === 'period' ? rows.filter(function (y) { return y.period === x.period; }).length : null, ncols);
       }
@@ -905,8 +906,7 @@
         (!x.active ? ' <span class="pill gray">' + esc(t('items.inactive')) + '</span>' : '') + '</td>' +
         (grouped ? '' : '<td>' + catPill(type, x.cat) + '</td>') + '<td>' + basisCell + '</td>' +
         '<td><b>' + (x.active ? qtyFmt(c.qty, x.unit) : '—') + '</b> ' + esc(x.active ? unitTx(x.unit) : '') + '</td><td class="buy">' + (x.active && c.pack > 0 ? esc(buyFmt(c.pack, food ? num(x.pack) : c.packSize, x.unit)) : '—') + '</td><td>' + link + '</td>' +
-        '<td><div class="table-actions"><button type="button" class="btn light tiny" data-act="edit" data-type="' + type + '" data-id="' + esc(x.id) + '">' + esc(t('btn.edit')) + '</button>' +
-        '<button type="button" class="btn danger tiny" data-act="delete" data-type="' + type + '" data-id="' + esc(x.id) + '">' + esc(t('btn.delete')) + '</button></div></td></tr>';
+        '<td></td></tr>'; // actions column kept empty (hidden): edit/delete via the product name
     }).join('');
     if (page === 'consumables' && !view.search && !view.cat && !view.activeOnly) {
       var sys = systemLines().map(function (l) {
@@ -917,7 +917,7 @@
       if (sys) body = (grouped ? catHeading('gear', '', t('items.autoGroup'), null, ncols) : '') + sys + body;
     }
     if (!body) body = '<tr><td colspan="' + ncols + '" class="empty">' + esc(t('items.none')) + '</td></tr>';
-    return '<div class="tablewrap"><table class="items' + (grouped ? ' grouped' : '') + '"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
+    return '<div class="tablewrap"><table class="items' + (grouped ? ' grouped' : '') + (food ? ' food' : '') + '"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
   }
   function refreshTable() { var el = byId('itemTable'); if (el) el.innerHTML = itemTable(); }
 
