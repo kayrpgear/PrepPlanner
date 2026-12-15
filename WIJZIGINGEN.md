@@ -1,5 +1,8 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.27.1
+- Rijen verspringen niet meer in hoogte als je met de muis over het rondje gaat (het vinkje staat er nu altijd, onzichtbaar tot je hovert of aanvinkt).
+
 ## 3.27
 - Voorbereidingschecklist (Noodplanning) heeft dezelfde opmaak als Voedsel, Gear en Verbruiksartikelen: gekleurde categoriekopjes met aantal taken, het rondje met groen vinkje, en tik op de taak om te bewerken. Verwijderen zit nu in het bewerkvenster.
 

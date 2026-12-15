@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.27';
+  var VERSION = '3.27.1';
   var LIST_VERSION = 12; // version of the default list; see STEPS in normalize()
   // Pet presets per kind and size: [food g/day, water L/day]; cat litter in kg per cat per day.
   var PET_DEF = { cat: { small: [50, 0.2], large: [80, 0.3] }, dog: { small: [180, 0.6], large: [450, 1.5] }, other: { small: [50, 0.2], large: [80, 0.3] } }, CAT_LITTER = 0.25;

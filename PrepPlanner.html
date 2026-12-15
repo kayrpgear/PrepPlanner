@@ -150,12 +150,14 @@ tr.owned td,tr.owned td b,tr.owned td.name .namebtn{color:#9aa7b2}
 tr.owned td.name .namebtn{text-decoration-color:#e3e7eb}
 .shelf{display:inline-block;font-size:12px;color:#8a96a1;margin-left:4px;white-space:nowrap;font-weight:500}
 /* "in stock" toggle: round tick */
-.hbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1.5px solid #c5ccd3;background:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;transition:border-color .12s}
+.hbtn{position:relative;display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1.5px solid #c5ccd3;background:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;transition:border-color .12s}
 .hbtn input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
 .hbtn:focus-within{box-shadow:0 0 0 3px rgba(29,158,117,.3)}
 .hbtn.on{border-color:#1D9E75}
-.hbtn.on::after{content:"✓";font-size:15px;font-weight:800;line-height:1;color:#1D9E75}
-@media (hover:hover){.hbtn:not(.on):hover{border-color:#1D9E75}.hbtn:not(.on):hover::after{content:"✓";font-size:15px;font-weight:800;line-height:1;color:#b7dccd}}
+/* the tick is always there (invisible when off), so hovering never changes the row height */
+.hbtn::after{content:"✓";font-size:15px;font-weight:800;line-height:1;color:transparent}
+.hbtn.on::after{color:#1D9E75}
+@media (hover:hover){.hbtn:not(.on):hover{border-color:#1D9E75}.hbtn:not(.on):hover::after{color:#b7dccd}}
 tr.grouprow td{background:transparent;padding:22px 2px 8px;border-bottom:2px solid #c9d4dd}
 tr.grouprow:first-child td{padding-top:12px}
 tbody tr.grouprow:hover{background:transparent}
@@ -920,7 +922,7 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
 (function () {
   'use strict';
 
-  var VERSION = '3.27';
+  var VERSION = '3.27.1';
   var LIST_VERSION = 12; // version of the default list; see STEPS in normalize()
   // Pet presets per kind and size: [food g/day, water L/day]; cat litter in kg per cat per day.
   var PET_DEF = { cat: { small: [50, 0.2], large: [80, 0.3] }, dog: { small: [180, 0.6], large: [450, 1.5] }, other: { small: [50, 0.2], large: [80, 0.3] } }, CAT_LITTER = 0.25;
