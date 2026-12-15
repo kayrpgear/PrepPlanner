@@ -382,3 +382,4 @@ tr.owned td.name .namebtn{color:#9aa7b2;text-decoration-color:#e3e7eb}
 tr.period-gap td{height:30px;padding:0;border:0;background:none}
 .shop-period+.shop-period{margin-top:28px}
 @media print{.hbtn{border:1px solid #555!important;width:14px;height:14px}.hbtn.on::after{font-size:10px;color:#111}}
+.linkrow{display:flex;gap:8px;align-items:center}.linkrow input{flex:1;min-width:0}

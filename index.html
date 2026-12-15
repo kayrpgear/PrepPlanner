@@ -396,6 +396,7 @@ tr.owned td.name .namebtn{color:#9aa7b2;text-decoration-color:#e3e7eb}
 tr.period-gap td{height:30px;padding:0;border:0;background:none}
 .shop-period+.shop-period{margin-top:28px}
 @media print{.hbtn{border:1px solid #555!important;width:14px;height:14px}.hbtn.on::after{font-size:10px;color:#111}}
+.linkrow{display:flex;gap:8px;align-items:center}.linkrow input{flex:1;min-width:0}
 
 </style>
 </head>
@@ -428,6 +429,7 @@ tr.period-gap td{height:30px;padding:0;border:0;background:none}
 /* PrepPlanner 3 — all interface text. Every key must exist in both languages (checked at build time). */
 window.PP_I18N = {
   nl: {
+    'btn.open': 'Open',
     'col.have': 'Status', 'have.on': 'In huis', 'have.off': 'Nog nodig',
     'f.rech': 'Gebruikt oplaadbare batterijen (NiMH)', 'f.countsIn': 'Telt mee bij:', 'bat.allRech': 'Alle apparaten met {type} op oplaadbaar', 'bat.allDisp': 'Alle apparaten met {type} op wegwerp',
     'bat.switchHelp': 'Zet hier alle apparaten met dit type in één keer om, of per apparaat bij Gear: tik op het apparaat en vink “Gebruikt oplaadbare batterijen” aan.',
@@ -605,6 +607,7 @@ window.PP_I18N = {
     'print.contactsIntro': 'Bewaar deze lijst op een goed bereikbare plek. Controleer de gegevens regelmatig.'
   },
   en: {
+    'btn.open': 'Open',
     'col.have': 'Status', 'have.on': 'In stock', 'have.off': 'To buy',
     'f.rech': 'Uses rechargeable batteries (NiMH)', 'f.countsIn': 'Counted in:', 'bat.allRech': 'All devices with {type} to rechargeable', 'bat.allDisp': 'All devices with {type} to disposable',
     'bat.switchHelp': 'Switch all devices of this type at once here, or per device under Gear: tap the device and tick “Uses rechargeable batteries”.',
@@ -791,7 +794,7 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
 (function () {
   'use strict';
 
-  var VERSION = '3.17';
+  var VERSION = '3.18';
   var RECH_TYPES = ['AA', 'AAA', 'C', 'D']; // battery types with a rechargeable (NiMH) choice
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
@@ -1668,7 +1671,7 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
     var type = typeOf(page), food = type === 'food', rows = filteredItems();
     var grouped = view.sort === 'category' || view.sort === 'pro';
     var head = '<tr><th>' + esc(t('col.have')) + '</th><th>' + esc(t('col.product')) + '</th>' + (grouped ? '' : '<th>' + esc(t('col.category')) + '</th>') + '<th>' + esc(food ? t('col.shelf') : t('col.basis')) + '</th><th>' +
-      esc(t('col.required')) + '</th><th>' + esc(t('col.packs')) + '</th><th>' + esc(t('col.order')) + '</th><th></th></tr>';
+      esc(t('col.required')) + '</th><th>' + esc(t('col.packs')) + '</th><th></th></tr>';
     var ncols = grouped ? 7 : 8, lastCat = null, lastPeriod = null, lastPro = null;
     var body = rows.map(function (x) {
       var groupRow = '';
@@ -1688,19 +1691,18 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
       }
       var c = food ? foodCalc(x) : gearCalc(x), w = warnings(x, type);
       var basisCell = food ? periodPill(x.period) : '<span class="pill gray">' + esc(x.calc ? t('basis.auto') : t('basis.' + x.basis)) + '</span>';
-      var link = /^https?:\/\/\S+$/i.test(String(x.link || '').trim()) ? '<a class="order-link" href="' + esc(String(x.link).trim()) + '" target="_blank" rel="noopener noreferrer">' + esc(t('btn.buy')) + ' ↗</a>' : '';
       return groupRow + '<tr class="' + (x.active ? '' : 'off') + (x.owned ? ' owned' : '') + '"><td class="havecell">' + haveBtn('own', ' data-type="' + type + '" data-id="' + esc(x.id) + '"', x.owned, tx(x.name)) + '</td>' +
         '<td class="name"><button type="button" class="namebtn" data-act="edit" data-type="' + type + '" data-id="' + esc(x.id) + '" title="' + esc(t('btn.edit')) + '">' + esc(tx(x.name)) + '</button>' + (food ? shelfTag(x) : '') + (w.length ? ' <span class="warn" title="' + esc(w.join('; ')) + '">⚠</span>' : '') + (x.proGear ? ' <span class="pro-tag">◆ Pro Gear</span>' : '') +
         (!x.active ? ' <span class="pill gray">' + esc(t('items.inactive')) + '</span>' : '') + '</td>' +
         (grouped ? '' : '<td>' + catPill(type, x.cat) + '</td>') + '<td>' + basisCell + '</td>' +
-        '<td><b>' + (x.active ? qtyFmt(c.qty, x.unit) : '—') + '</b> ' + esc(x.active ? unitTx(x.unit) : '') + '</td><td class="buy">' + (x.active && c.pack > 0 ? esc(buyFmt(c.pack, food ? num(x.pack) : c.packSize, x.unit)) : '—') + '</td><td>' + link + '</td>' +
+        '<td><b>' + (x.active ? qtyFmt(c.qty, x.unit) : '—') + '</b> ' + esc(x.active ? unitTx(x.unit) : '') + '</td><td class="buy">' + (x.active && c.pack > 0 ? esc(buyFmt(c.pack, food ? num(x.pack) : c.packSize, x.unit)) : '—') + '</td>' +
         '<td></td></tr>'; // actions column kept empty (hidden): edit/delete via the product name
     }).join('');
     if (page === 'consumables' && !view.search && !view.cat && !view.activeOnly) {
       var sys = systemLines().map(function (l) {
         return '<tr class="sysrow' + (l.owned ? ' owned' : '') + '"><td class="havecell">' + haveBtn('ownSystem', ' data-id="' + esc(l.id) + '"', l.owned, l.name) + '</td>' +
           '<td class="name">' + esc(l.name) + '</td>' + (grouped ? '' : '<td>' + catPill('gear', l.catLabel, l.catLabel) + '</td>') + '<td><span class="pill gray">' + esc(t('basis.auto')) + '</span></td>' +
-          '<td><b>' + nfmt(l.qty, 1) + '</b> ' + esc(l.unit) + '</td><td class="buy">' + esc(buyFmt(l.pack, l.packSize, l.unit)) + '</td><td></td><td><span class="muted small">' + esc(t('items.autoNote')) + '</span></td></tr>';
+          '<td><b>' + nfmt(l.qty, 1) + '</b> ' + esc(l.unit) + '</td><td class="buy">' + esc(buyFmt(l.pack, l.packSize, l.unit)) + '</td><td><span class="muted small">' + esc(t('items.autoNote')) + '</span></td></tr>';
       }).join('');
       if (sys) body = (grouped ? catHeading('gear', '', t('items.autoGroup'), null, ncols) : '') + sys + body;
     }
@@ -1783,7 +1785,9 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
         }
       }
     }
-    f += field(t('f.link'), input('link', item.link, 'url', ' placeholder="https://…" inputmode="url"'), { all: type === 'food' });
+    var okLink = /^https?:\/\/\S+$/i.test(String(item.link || '').trim());
+    f += field(t('f.link'), '<div class="linkrow">' + input('link', item.link, 'url', ' placeholder="https://…" inputmode="url"') +
+      (okLink ? '<a class="btn light tiny" href="' + esc(String(item.link).trim()) + '" target="_blank" rel="noopener noreferrer">' + esc(t('btn.open')) + ' ↗</a>' : '') + '</div>', { all: true });
     f += field(t('f.note'), '<textarea name="note" rows="3">' + esc(tx(item.note)) + '</textarea>', { all: true });
     var html = '<h3>' + esc(isNew ? t('edit.new') : t('edit.title')) + '</h3><form id="itemForm" data-type="' + type + '" data-id="' + esc(id || '') + '"><div class="fields">' + f + '</div>' +
       '<label class="checkline block"><input type="checkbox" name="active"' + (item.active ? ' checked' : '') + '> ' + esc(t('f.active')) + '</label><small class="muted">' + esc(t('f.activeHelp')) + '</small>' +

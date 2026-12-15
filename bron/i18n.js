@@ -1,6 +1,7 @@
 /* PrepPlanner 3 — all interface text. Every key must exist in both languages (checked at build time). */
 window.PP_I18N = {
   nl: {
+    'btn.open': 'Open',
     'col.have': 'Status', 'have.on': 'In huis', 'have.off': 'Nog nodig',
     'f.rech': 'Gebruikt oplaadbare batterijen (NiMH)', 'f.countsIn': 'Telt mee bij:', 'bat.allRech': 'Alle apparaten met {type} op oplaadbaar', 'bat.allDisp': 'Alle apparaten met {type} op wegwerp',
     'bat.switchHelp': 'Zet hier alle apparaten met dit type in één keer om, of per apparaat bij Gear: tik op het apparaat en vink “Gebruikt oplaadbare batterijen” aan.',
@@ -178,6 +179,7 @@ window.PP_I18N = {
     'print.contactsIntro': 'Bewaar deze lijst op een goed bereikbare plek. Controleer de gegevens regelmatig.'
   },
   en: {
+    'btn.open': 'Open',
     'col.have': 'Status', 'have.on': 'In stock', 'have.off': 'To buy',
     'f.rech': 'Uses rechargeable batteries (NiMH)', 'f.countsIn': 'Counted in:', 'bat.allRech': 'All devices with {type} to rechargeable', 'bat.allDisp': 'All devices with {type} to disposable',
     'bat.switchHelp': 'Switch all devices of this type at once here, or per device under Gear: tap the device and tick “Uses rechargeable batteries”.',

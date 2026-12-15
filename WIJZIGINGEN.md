@@ -1,5 +1,8 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.18
+- Kolom "Bestellen" weg uit Voedsel, Gear en Verbruiksartikelen. Een productlink staat in het bewerkvenster, met een knop "Open ↗". Op de boodschappenlijst blijft "Bestellen ↗" staan.
+
 ## 3.17 — rustigere lijsten
 - Status is een rustig rondje; aangevinkt wordt het een groen vinkje en de rij grijs.
 - Bij Voedsel is de kolom "Voorraad" weg zolang je op categorie sorteert (de blokken hebben al een kopje).
