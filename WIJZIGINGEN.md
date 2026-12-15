@@ -1,5 +1,8 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.25
+- Bij Documenten & geld: "Bank- en beleggingsoverzicht (geprint)" en "Externe harde schijf of USB-stick met back-up", met uitleg. Bestaande gebruikers krijgen ze automatisch.
+
 ## 3.24
 - "Diepe voorraad" heet in het Nederlands nu "Langetermijnvoorraad" (lijsten, instellingen, boodschappenlijst en uitleg bij producten). In het Engels blijft het "Deep storage".
 - Doneren: de eerste tegel heeft een kaart-icoon. In het Nederlands heet hij "iDEAL" (ook kaart en Apple Pay), in het Engels "Card" (also Apple Pay).

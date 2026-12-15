@@ -421,6 +421,21 @@ change(11, 'gear', 'g-mylar', 'note', L("Automatisch: ±1 zak per 3 kg rijst, pa
 change(11, 'gear', 'g-mylar', 'name', L("Mylarzakken (voor langetermijnvoorraad)", "Mylar bags (for deep storage)"));
 change(11, 'gear', 'p-mill', 'note', L("Nodig voor de tarwekorrels in de langetermijnvoorraad.", "Needed for the wheat berries in deep storage."));
 
+
+// ---------- 3.25: Reddit feedback + Kay: two items in Documents & money ----------
+(() => {
+  const at = gear.findIndex(x => x.id === 'g78') + 1;
+  const mk = (id, nl, en, nnl, nen) => ({ id, active: true, owned: false, group: 'gear', cat: 'documents-money', name: L(nl, en), kind: 'once', basis: 'household', norm: 1,
+    unit: L('stuks', 'pcs'), pack: 1, battery: '', cells: 0, note: L(nnl, nen), link: '', proGear: false, since: 12 });
+  gear.splice(at, 0,
+    mk('g-bankprint', 'Bank- en beleggingsoverzicht (geprint)', 'Printed bank and investment statements',
+      'Recent overzicht van je rekeningen, saldi, rekeningnummers en het telefoonnummer van je bank. Handig als internetbankieren uitvalt, of om na brand of overstroming aan te tonen wat je bezit. Eén keer per jaar vervangen.',
+      "Recent overview of your accounts, balances, account numbers and your bank's phone number. Useful if online banking is down, or to prove what you own after a fire or flood. Replace once a year."),
+    mk('g-backup', 'Externe harde schijf of USB-stick met back-up', 'External hard drive or USB stick with backup',
+      "Zet hier je belangrijke bestanden op: scans van paspoorten en verzekeringen, foto's, contacten en je PrepPlanner-projectbestand. Versleutel hem en werk hem een paar keer per jaar bij.",
+      'Store your important files here: scans of passports and insurance, photos, contacts and your PrepPlanner project file. Encrypt it and update it a few times a year.'));
+})();
+
 const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF; leg.changes = CHANGES; ['changes5', 'changes6', 'changes7', 'changes8', 'changes9'].forEach(k => delete leg[k]);
 leg.removedCat = {}; ['food', 'gear'].forEach(type => OLD[type].forEach(x => { if (!({ food, gear })[type].some(y => y.id === x.id)) leg.removedCat[x.id] = x.cat; }));
 fs.writeFileSync(legPath, JSON.stringify(leg));
@@ -469,7 +484,7 @@ const contacts = CONTACTS.map((a, i) => ({ id: 'c' + i, name: L(a[0], a[1]), pho
 cats.food.set('other', { id: 'other', label: L('Overig', 'Other') });
 cats.gear.set('other', { id: 'other', label: L('Overig', 'Other') });
 const result = {
-  schema: 3, catVersion: 2, listVersion: 11, pets: [], settings,
+  schema: 3, catVersion: 2, listVersion: 12, pets: [], settings,
   categories: { food: [...cats.food.values()], gear: [...cats.gear.values()] },
   food, gear, planning, contacts, iceContact: { name: '', phone: '' },
   specialOwned: {}, trash: [], proGearEnabled: false
