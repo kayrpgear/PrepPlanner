@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.22.1';
+  var VERSION = '3.23';
   var LIST_VERSION = 10; // version of the default list; see STEPS in normalize()
   // Pet presets per kind and size: [food g/day, water L/day]; cat litter in kg per cat per day.
   var PET_DEF = { cat: { small: [50, 0.2], large: [80, 0.3] }, dog: { small: [180, 0.6], large: [450, 1.5] }, other: { small: [50, 0.2], large: [80, 0.3] } }, CAT_LITTER = 0.25;
@@ -46,8 +46,11 @@
   // ---------------------------------------------------------------- language
   var lang = storeGet(LANGKEY);
   if (lang !== 'nl' && lang !== 'en') {
+    // 3.23: new visitors start in English (switch with the flags). Existing users who never picked a
+    // language keep the old behaviour (device language), so their app does not suddenly change.
     var nav0 = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
-    lang = /^nl\b|^nl-/i.test(nav0) ? 'nl' : 'en';
+    if (storeGet(STORE)) lang = /^nl\b|^nl-/i.test(nav0) ? 'nl' : 'en';
+    else { lang = 'en'; storeSet(LANGKEY, 'en'); }
   }
   function t(key, p) {
     var s = I18N[lang][key];

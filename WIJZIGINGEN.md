@@ -1,5 +1,9 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.23 — standaard Engels
+- Nieuwe bezoekers starten in het Engels; met de vlaggetjes kies je Nederlands, en die keuze wordt onthouden.
+- Bestaande gebruikers die nooit een taal kozen houden hun oude taal (die van het apparaat), zodat hun app niet ineens verandert.
+
 ## 3.22.1
 - QR-codes hebben altijd een witte achtergrond, ook in dark mode (de Bitcoin-QR was doorzichtig en slecht te scannen).
 
