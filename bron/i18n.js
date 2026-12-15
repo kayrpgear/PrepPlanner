@@ -1,6 +1,8 @@
 /* PrepPlanner 3 — all interface text. Every key must exist in both languages (checked at build time). */
 window.PP_I18N = {
   nl: {
+    'saved.title': 'Je project is opgeslagen', 'saved.text': 'Goed bezig! Bewaar het bestand op een veilige plek, bijvoorbeeld in je cloud of op een USB-stick. Met Project openen zet je het later terug, ook in de offline versie.',
+    'saved.askTitle': 'Vind je PrepPlanner handig?', 'saved.ask': 'Overweeg dan een kleine donatie. Zo kan ik de tool gratis houden en blijven verbeteren. Dank je wel! 🙏', 'saved.hideAsk': 'Donatievraag niet meer tonen',
     'f.calcGear.diaperBags': 'Automatisch: 1 zakje per luier.',
     'pro.regular': 'Gewone uitrusting', 'pro.blockPro': 'Specialistische uitrusting voor wie verder wil gaan. Optioneel; let op gebruik, training en regels.', 'pro.blockRegular': 'De basisuitrusting voor elk huishouden.', 'basis.baby': 'Per baby',
     'periodx.regular': 'Houdbaar ongeveer 1 tot 3 jaar. Eten dat je zelf ook eet: staat in de kast, je gebruikt het en vult het aan. Oudste vooraan.',
@@ -172,6 +174,8 @@ window.PP_I18N = {
     'print.contactsIntro': 'Bewaar deze lijst op een goed bereikbare plek. Controleer de gegevens regelmatig.'
   },
   en: {
+    'saved.title': 'Your project has been saved', 'saved.text': 'Nice work! Keep the file somewhere safe, such as your cloud or a USB stick. Use Open project to restore it later, also in the offline version.',
+    'saved.askTitle': 'Finding PrepPlanner useful?', 'saved.ask': 'Then consider a small donation. It helps me keep the tool free and keep improving it. Thank you! 🙏', 'saved.hideAsk': 'Don’t show the donation request again',
     'f.calcGear.diaperBags': 'Automatic: one bag per nappy.',
     'pro.regular': 'Regular equipment', 'pro.blockPro': 'Specialist equipment for those who want to go further. Optional; mind use, training and rules.', 'pro.blockRegular': 'The basic equipment for every household.', 'basis.baby': 'Per baby',
     'periodx.regular': 'Keeps about 1 to 3 years. Food you eat anyway: it sits in the cupboard, you use it and top it up. Oldest at the front.',

@@ -320,3 +320,8 @@ tr.pro-row td{border-left:5px solid #9b87c9}
   .wc-date{font-size:6pt;color:#777;text-align:right;margin-top:1.2mm}
 }
 @media print{html,body.printing{background:#fff!important}}
+/* 3.11: popup after saving a project */
+.saved-pop h3{margin-top:0}
+.saved-ask{background:#fff7e8;border:1px solid #f3d9a4;border-radius:10px;padding:10px 14px;margin:14px 0}
+.saved-ask p{margin:4px 0}
+.saved-pop .checkline{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px}

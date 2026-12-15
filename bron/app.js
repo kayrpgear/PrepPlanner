@@ -3,11 +3,11 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.10';
+  var VERSION = '3.11';
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
-    WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort', SETUPKEY = 'prepplanner3_setup_done';
+    WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort', SETUPKEY = 'prepplanner3_setup_done', DONATEASKKEY = 'prepplanner3_donate_ask';
   var OLD_KEYS = ['prepplanner_project_en_v1_1', 'noodvoorraad_project_v2', 'prepplanner_legacy_en_1', 'noodvoorraad_v15_proto_1'];
   var BTC_ADDR = 'bc1qs8d6mhplwzv8szsrhllatgjqgh8yg34qfqh7q9';
   var PALETTE = [['#FAEEDA', '#633806', '#BA7517'], ['#E1F5EE', '#085041', '#1D9E75'], ['#FBEAF0', '#72243E', '#D4537E'], ['#E6F1FB', '#0C447C', '#378ADD'],
@@ -878,7 +878,7 @@
     byId('modal').hidden = false;
     document.body.classList.add('modal-open');
     modalOnClose = onClose || null;
-    var first = byId('modalContent').querySelector('input:not([type=hidden]):not([disabled]),select,textarea');
+    var first = byId('modalContent').querySelector('input:not([type=hidden]):not([type=checkbox]):not([disabled]),select,textarea');
     if (first && !('ontouchstart' in window)) { try { first.focus(); } catch (e) { /* ignore */ } }
   }
   function closeModal() {
@@ -1149,8 +1149,17 @@
   }
   function today() { return new Date().toISOString().slice(0, 10); }
   function saveProject() {
-    try { download('PrepPlanner_' + t('file.project') + '_' + today() + '.json', JSON.stringify(data, null, 2), 'application/json'); markExported(); }
+    try { download('PrepPlanner_' + t('file.project') + '_' + today() + '.json', JSON.stringify(data, null, 2), 'application/json'); markExported(); setTimeout(savedPopup, 400); }
     catch (e) { alert(t('alert.downloadFailed') + ' ' + e.message); }
+  }
+  // Shown after "Save project": confirmation + a friendly, optional donation request.
+  function savedPopup() {
+    var ask = storeGet(DONATEASKKEY) !== '0';
+    openModal('<div class="saved-pop"><h3>✅ ' + esc(t('saved.title')) + '</h3><p>' + esc(t('saved.text')) + '</p>' +
+      (ask ? '<div class="saved-ask"><p><b>' + esc(t('saved.askTitle')) + '</b></p><p>' + esc(t('saved.ask')) + '</p></div>' : '') +
+      '<div class="actions">' + (ask ? '<button type="button" class="btn" data-act="donate">₿ ' + esc(t('donate.btn')) + '</button>' : '') +
+      '<button type="button" class="btn light" data-act="closeModal">' + esc(t('btn.close')) + '</button></div>' +
+      (ask ? '<label class="checkline small muted"><input type="checkbox" data-act="hideDonateAsk"> ' + esc(t('saved.hideAsk')) + '</label>' : '') + '</div>');
   }
   function openProjectFile(file) {
     var reader = new FileReader();
@@ -1414,6 +1423,7 @@
     else if (act === 'viewPeriod') { view.period = el.value; render(); }
     else if (act === 'viewSort') { view.sort = el.value; refreshTable(); }
     else if (act === 'viewActive') { view.activeOnly = el.checked; render(); }
+    else if (act === 'hideDonateAsk') storeSet(DONATEASKKEY, el.checked ? '0' : '1');
     else if (act === 'toggleProGear') { data.proGearEnabled = el.checked; if (!el.checked && view.sort === 'pro') view.sort = 'category'; save(); render(); }
     else if (act === 'own') { var x = find(data[el.getAttribute('data-type')], function (y) { return y.id === el.getAttribute('data-id'); }); if (x) { x.owned = el.checked; save(); } }
     else if (act === 'ownSystem') { if (el.checked) data.specialOwned[el.getAttribute('data-id')] = true; else delete data.specialOwned[el.getAttribute('data-id')]; save(); }

@@ -1,7 +1,7 @@
 /* PrepPlanner 3 — offline support for the website version.
    Network first: when online you always get the newest version; offline the cached copy is used.
    Only the app files are cached, never your project data. */
-var CACHE = 'prepplanner-3.10';
+var CACHE = 'prepplanner-3.11';
 var FILES = ['./', './index.html', './PrepPlanner.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

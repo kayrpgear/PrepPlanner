@@ -334,6 +334,11 @@ tr.pro-row td{border-left:5px solid #9b87c9}
   .wc-date{font-size:6pt;color:#777;text-align:right;margin-top:1.2mm}
 }
 @media print{html,body.printing{background:#fff!important}}
+/* 3.11: popup after saving a project */
+.saved-pop h3{margin-top:0}
+.saved-ask{background:#fff7e8;border:1px solid #f3d9a4;border-radius:10px;padding:10px 14px;margin:14px 0}
+.saved-ask p{margin:4px 0}
+.saved-pop .checkline{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px}
 
 </style>
 </head>
@@ -366,6 +371,8 @@ tr.pro-row td{border-left:5px solid #9b87c9}
 /* PrepPlanner 3 — all interface text. Every key must exist in both languages (checked at build time). */
 window.PP_I18N = {
   nl: {
+    'saved.title': 'Je project is opgeslagen', 'saved.text': 'Goed bezig! Bewaar het bestand op een veilige plek, bijvoorbeeld in je cloud of op een USB-stick. Met Project openen zet je het later terug, ook in de offline versie.',
+    'saved.askTitle': 'Vind je PrepPlanner handig?', 'saved.ask': 'Overweeg dan een kleine donatie. Zo kan ik de tool gratis houden en blijven verbeteren. Dank je wel! 🙏', 'saved.hideAsk': 'Donatievraag niet meer tonen',
     'f.calcGear.diaperBags': 'Automatisch: 1 zakje per luier.',
     'pro.regular': 'Gewone uitrusting', 'pro.blockPro': 'Specialistische uitrusting voor wie verder wil gaan. Optioneel; let op gebruik, training en regels.', 'pro.blockRegular': 'De basisuitrusting voor elk huishouden.', 'basis.baby': 'Per baby',
     'periodx.regular': 'Houdbaar ongeveer 1 tot 3 jaar. Eten dat je zelf ook eet: staat in de kast, je gebruikt het en vult het aan. Oudste vooraan.',
@@ -537,6 +544,8 @@ window.PP_I18N = {
     'print.contactsIntro': 'Bewaar deze lijst op een goed bereikbare plek. Controleer de gegevens regelmatig.'
   },
   en: {
+    'saved.title': 'Your project has been saved', 'saved.text': 'Nice work! Keep the file somewhere safe, such as your cloud or a USB stick. Use Open project to restore it later, also in the offline version.',
+    'saved.askTitle': 'Finding PrepPlanner useful?', 'saved.ask': 'Then consider a small donation. It helps me keep the tool free and keep improving it. Thank you! 🙏', 'saved.hideAsk': 'Don’t show the donation request again',
     'f.calcGear.diaperBags': 'Automatic: one bag per nappy.',
     'pro.regular': 'Regular equipment', 'pro.blockPro': 'Specialist equipment for those who want to go further. Optional; mind use, training and rules.', 'pro.blockRegular': 'The basic equipment for every household.', 'basis.baby': 'Per baby',
     'periodx.regular': 'Keeps about 1 to 3 years. Food you eat anyway: it sits in the cupboard, you use it and top it up. Oldest at the front.',
@@ -717,11 +726,11 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
 (function () {
   'use strict';
 
-  var VERSION = '3.10';
+  var VERSION = '3.11';
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
-    WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort', SETUPKEY = 'prepplanner3_setup_done';
+    WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort', SETUPKEY = 'prepplanner3_setup_done', DONATEASKKEY = 'prepplanner3_donate_ask';
   var OLD_KEYS = ['prepplanner_project_en_v1_1', 'noodvoorraad_project_v2', 'prepplanner_legacy_en_1', 'noodvoorraad_v15_proto_1'];
   var BTC_ADDR = 'bc1qs8d6mhplwzv8szsrhllatgjqgh8yg34qfqh7q9';
   var PALETTE = [['#FAEEDA', '#633806', '#BA7517'], ['#E1F5EE', '#085041', '#1D9E75'], ['#FBEAF0', '#72243E', '#D4537E'], ['#E6F1FB', '#0C447C', '#378ADD'],
@@ -1592,7 +1601,7 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
     byId('modal').hidden = false;
     document.body.classList.add('modal-open');
     modalOnClose = onClose || null;
-    var first = byId('modalContent').querySelector('input:not([type=hidden]):not([disabled]),select,textarea');
+    var first = byId('modalContent').querySelector('input:not([type=hidden]):not([type=checkbox]):not([disabled]),select,textarea');
     if (first && !('ontouchstart' in window)) { try { first.focus(); } catch (e) { /* ignore */ } }
   }
   function closeModal() {
@@ -1863,8 +1872,17 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
   }
   function today() { return new Date().toISOString().slice(0, 10); }
   function saveProject() {
-    try { download('PrepPlanner_' + t('file.project') + '_' + today() + '.json', JSON.stringify(data, null, 2), 'application/json'); markExported(); }
+    try { download('PrepPlanner_' + t('file.project') + '_' + today() + '.json', JSON.stringify(data, null, 2), 'application/json'); markExported(); setTimeout(savedPopup, 400); }
     catch (e) { alert(t('alert.downloadFailed') + ' ' + e.message); }
+  }
+  // Shown after "Save project": confirmation + a friendly, optional donation request.
+  function savedPopup() {
+    var ask = storeGet(DONATEASKKEY) !== '0';
+    openModal('<div class="saved-pop"><h3>✅ ' + esc(t('saved.title')) + '</h3><p>' + esc(t('saved.text')) + '</p>' +
+      (ask ? '<div class="saved-ask"><p><b>' + esc(t('saved.askTitle')) + '</b></p><p>' + esc(t('saved.ask')) + '</p></div>' : '') +
+      '<div class="actions">' + (ask ? '<button type="button" class="btn" data-act="donate">₿ ' + esc(t('donate.btn')) + '</button>' : '') +
+      '<button type="button" class="btn light" data-act="closeModal">' + esc(t('btn.close')) + '</button></div>' +
+      (ask ? '<label class="checkline small muted"><input type="checkbox" data-act="hideDonateAsk"> ' + esc(t('saved.hideAsk')) + '</label>' : '') + '</div>');
   }
   function openProjectFile(file) {
     var reader = new FileReader();
@@ -2128,6 +2146,7 @@ window.PP_UNITS={"pcs": "stuks", "tablets": "tabletten", "litres of liquid gas":
     else if (act === 'viewPeriod') { view.period = el.value; render(); }
     else if (act === 'viewSort') { view.sort = el.value; refreshTable(); }
     else if (act === 'viewActive') { view.activeOnly = el.checked; render(); }
+    else if (act === 'hideDonateAsk') storeSet(DONATEASKKEY, el.checked ? '0' : '1');
     else if (act === 'toggleProGear') { data.proGearEnabled = el.checked; if (!el.checked && view.sort === 'pro') view.sort = 'category'; save(); render(); }
     else if (act === 'own') { var x = find(data[el.getAttribute('data-type')], function (y) { return y.id === el.getAttribute('data-id'); }); if (x) { x.owned = el.checked; save(); } }
     else if (act === 'ownSystem') { if (el.checked) data.specialOwned[el.getAttribute('data-id')] = true; else delete data.specialOwned[el.getAttribute('data-id')]; save(); }
