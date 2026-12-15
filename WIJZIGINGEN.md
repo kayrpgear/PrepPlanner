@@ -1,5 +1,8 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.22.1
+- QR-codes hebben altijd een witte achtergrond, ook in dark mode (de Bitcoin-QR was doorzichtig en slecht te scannen).
+
 ## 3.22 — doneren via iDEAL of Bitcoin
 - "Steun de maker" heeft een groen hartje en opent een venster met twee keuzes: iDEAL (ook kaart en Apple Pay, via Stripe, vanaf € 1) of Bitcoin.
 - iDEAL: één knop "Doneer" naar de betaalpagina, op pc/iPad met een QR-code om met je telefoon te betalen. Bitcoin: adres, kopiëren, open in wallet en QR-code.

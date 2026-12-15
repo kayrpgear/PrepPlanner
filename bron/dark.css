@@ -15,3 +15,6 @@ html[data-theme="dark"] .seg button.on{background:#e6edf3;color:#152438}
 /* theme button in the language row */
 .lang .themebtn{flex:0 0 40px;padding:0}
 .lang .themebtn svg{width:17px;height:17px;box-shadow:none;border-radius:0}
+
+/* QR codes stay black on white, also in dark mode (the Bitcoin SVG is transparent) */
+html[data-theme="dark"] .qr{background:#fff}
