@@ -275,14 +275,19 @@ food.push({ id: 'f-wheat', active: false, owned: false, period: 'long', cat: 'gr
   unit: 'g', daily: 30, kcal: 340, pack: 1000, shelf: L('25–30 jr', '25–30 yr'), seal: true, since: 4, link: '',
   note: L('Pro: staat uit. Zet aan als je een handgraanmolen hebt, en verlaag dan de rijst zodat de calorieën kloppen.', 'Pro: off by default. Switch on if you have a manual grain mill, and lower the rice so the calories still add up.') });
 
+// Changes to existing default items, per list version, recorded with their old value:
+// existing users get the new value only where they still have the old one (see applyChanges in app.js).
+const CHANGES = {};
+const change = (version, type, id, field, val) => {
+  const x = (type === 'food' ? food : gear).find(y => y.id === id); if (!x) throw new Error('no ' + id);
+  (CHANGES[version] = CHANGES[version] || []).push([type, id, field, x[field] === undefined ? null : JSON.parse(JSON.stringify(x[field]))]);
+  x[field] = val;
+};
+const changeMany = (version, id, fields) => Object.keys(fields).forEach(f => change(version, 'gear', id, f, fields[f]));
+
 // ---------- 3.8 ----------
-// Changes to existing default items are recorded with their old value, so existing users
-// get the new value only where they still have the old one.
-const CH5 = [];
-const chg = (type, id, field, val) => { const x = (type === 'food' ? food : gear).find(y => y.id === id); if (!x) throw new Error('no ' + id);
-  CH5.push([type, id, field, x[field] === undefined ? null : JSON.parse(JSON.stringify(x[field]))]); x[field] = val; };
-chg('gear', 'p-portfilter', 'proGear', false);
-chg('gear', 'p-meshtastic', 'name', L('Meshtastic LoRa-apparaat (bijv. Wio Tracker L1)', 'Meshtastic LoRa device (e.g. Wio Tracker L1)'));
+change(5, 'gear', 'p-portfilter', 'proGear', false);
+change(5, 'gear', 'p-meshtastic', 'name', L('Meshtastic LoRa-apparaat (bijv. Wio Tracker L1)', 'Meshtastic LoRa device (e.g. Wio Tracker L1)'));
 const NOTES = {
   'p-meshtastic': ['Koppelt via Bluetooth met je telefoon. Je stuurt tekstberichten zonder gsm-netwerk of internet, over enkele kilometers. Elk apparaat geeft berichten door, dus hoe meer buren of familie er een hebben, hoe verder je bereik. Vergunningsvrij.',
     'Pairs with your phone via Bluetooth. You send text messages without a mobile network or internet, over several kilometres. Every device relays messages, so the more neighbours or family have one, the further your range. Licence-free.'],
@@ -297,7 +302,7 @@ const NOTES = {
   g71: ['Als noodtoilet, samen met de noodtoiletzakken.', 'As an emergency toilet, together with the toilet bags.'],
   g93: ['Datum op je voorraad schrijven, zodat het oudste vooraan staat.', 'Write the date on your supplies so the oldest goes in front.']
 };
-Object.keys(NOTES).forEach(id => chg('gear', id, 'note', L(NOTES[id][0], NOTES[id][1])));
+Object.keys(NOTES).forEach(id => change(5, 'gear', id, 'note', L(NOTES[id][0], NOTES[id][1])));
 gear.push({ id: 'p-hdfilter', active: true, owned: false, group: 'gear', cat: 'water-and-purification', since: 5,
   name: L('Heavy-duty waterfilter voor onderweg (pompfilter, bijv. MSR Guardian of Katadyn Pocket)', 'Heavy-duty portable water filter (pump filter, e.g. MSR Guardian or Katadyn Pocket)'),
   kind: 'once', basis: 'household', norm: 1, unit: L('stuks', 'pcs'), pack: 1, battery: '', cells: 0, link: '', proGear: true,
@@ -309,47 +314,39 @@ gear.push({ id: 'g-babyparacetamol', active: true, owned: false, group: 'consuma
   note: L('De sterkte hangt af van het gewicht van je kind. Kies de juiste sterkte en volg de bijsluiter of vraag het de apotheek. Let op de houdbaarheidsdatum en vervang op tijd.',
     'The strength depends on your child’s weight. Choose the right strength and follow the leaflet or ask the pharmacist. Check the expiry date and replace in time.') });
 // ---------- 3.9: calculation review ----------
-const CH6 = [];
-const chg6 = (id, field, val) => { const x = gear.find(y => y.id === id); if (!x) throw new Error('no ' + id);
-  CH6.push(['gear', id, field, x[field] === undefined ? null : JSON.parse(JSON.stringify(x[field]))]); x[field] = val; };
-const set6 = (id, o) => Object.keys(o).forEach(f => chg6(id, f, o[f]));
-set6('g74', { basis: 'manual', norm: 0, calc: 'diaperBags', note: L('Automatisch: 1 zakje per luier.', 'Automatic: one bag per nappy.') });
-set6('g72', { note: L('Startwaarde 8 per dag; pasgeborenen gebruiken er meer, oudere baby’s minder. Pas aan.', 'Starting value 8 a day; newborns use more, older babies fewer. Adjust.') });
-set6('g27', { cat: 'fire-protection' });
-set6('g17', { proGear: true, note: L('Grote accu voor apparaten en verlichting. Laad hem vooraf op; samen met het zonnepaneel kun je tijdens een lange uitval bijladen. Controleer aansluitingen en laadvermogen.', 'Large battery for devices and lights. Charge it beforehand; with the solar panel you can recharge during a long outage. Check connections and charging power.') });
-set6('g18', { proGear: true });
-set6('g15', { basis: 'adult', norm: 1, note: L('Minimaal 10.000 mAh (genoeg voor 2–3 keer een telefoon opladen). Houd ze vol en laad ze elke 3 maanden bij.', 'At least 10,000 mAh (enough to charge a phone 2–3 times). Keep them full and top up every 3 months.') });
-set6('g24', { norm: 1 });
-set6('g25', { norm: 1 });
-set6('p-hdfilter', { name: L('Pompwaterfilter (bijv. MSR Guardian)', 'Pump water filter (e.g. MSR Guardian)'),
+changeMany(6, 'g74', { basis: 'manual', norm: 0, calc: 'diaperBags', note: L('Automatisch: 1 zakje per luier.', 'Automatic: one bag per nappy.') });
+changeMany(6, 'g72', { note: L('Startwaarde 8 per dag; pasgeborenen gebruiken er meer, oudere baby’s minder. Pas aan.', 'Starting value 8 a day; newborns use more, older babies fewer. Adjust.') });
+changeMany(6, 'g27', { cat: 'fire-protection' });
+changeMany(6, 'g17', { proGear: true, note: L('Grote accu voor apparaten en verlichting. Laad hem vooraf op; samen met het zonnepaneel kun je tijdens een lange uitval bijladen. Controleer aansluitingen en laadvermogen.', 'Large battery for devices and lights. Charge it beforehand; with the solar panel you can recharge during a long outage. Check connections and charging power.') });
+changeMany(6, 'g18', { proGear: true });
+changeMany(6, 'g15', { basis: 'adult', norm: 1, note: L('Minimaal 10.000 mAh (genoeg voor 2–3 keer een telefoon opladen). Houd ze vol en laad ze elke 3 maanden bij.', 'At least 10,000 mAh (enough to charge a phone 2–3 times). Keep them full and top up every 3 months.') });
+changeMany(6, 'g24', { norm: 1 });
+changeMany(6, 'g25', { norm: 1 });
+changeMany(6, 'p-hdfilter', { name: L('Pompwaterfilter (bijv. MSR Guardian)', 'Pump water filter (e.g. MSR Guardian)'),
   note: L('Filtert snel grote hoeveelheden water, genoeg voor het hele gezin. De MSR Guardian houdt ook virussen tegen; handig na een overstroming. Neem een reservefilter mee.', 'Filters large amounts of water quickly, enough for the whole family. The MSR Guardian also stops viruses; useful after a flood. Take a spare filter.') });
-set6('g54', { basis: 'person', norm: 10 });
-set6('g55', { basis: 'person', norm: 10 });
-set6('g57', { basis: 'household', norm: 100 });
-set6('g58', { basis: 'adult', norm: 10 });
-set6('g59', { basis: 'person', norm: 4 });
-set6('g86', { basis: 'adult', norm: 5 });
-['g21', 'g22', 'g30', 'g10', 'g-bandana', 'v26gear5', 'v26gear6', 'v26gear13', 'g5'].forEach(id => chg6(id, 'basis', 'adult'));
-set6('g84', { basis: 'person', note: L('Een gewoon volgelaatsmasker past niet op een baby of peuter: koop daarvoor een speciale beschermkap of babybeschermtas met filter. Let op pasvorm, filteraansluiting en certificering.', 'A regular full-face mask does not fit a baby or toddler: buy a special protective hood or baby bag with filter for them. Check fit, filter thread and certification.') });
-set6('g46', { norm: 1 });
+changeMany(6, 'g54', { basis: 'person', norm: 10 });
+changeMany(6, 'g55', { basis: 'person', norm: 10 });
+changeMany(6, 'g57', { basis: 'household', norm: 100 });
+changeMany(6, 'g58', { basis: 'adult', norm: 10 });
+changeMany(6, 'g59', { basis: 'person', norm: 4 });
+changeMany(6, 'g86', { basis: 'adult', norm: 5 });
+['g21', 'g22', 'g30', 'g10', 'g-bandana', 'v26gear5', 'v26gear6', 'v26gear13', 'g5'].forEach(id => change(6, 'gear', id, 'basis', 'adult'));
+changeMany(6, 'g84', { basis: 'person', note: L('Een gewoon volgelaatsmasker past niet op een baby of peuter: koop daarvoor een speciale beschermkap of babybeschermtas met filter. Let op pasvorm, filteraansluiting en certificering.', 'A regular full-face mask does not fit a baby or toddler: buy a special protective hood or baby bag with filter for them. Check fit, filter thread and certification.') });
+changeMany(6, 'g46', { norm: 1 });
 // ---------- 3.10: names without "drained"; quantities are always drained weight ----------
-const CH7 = [];
 [['f14', 'Tonijn in blik', 'Canned tuna'], ['f21', 'Maïs uit blik', 'Canned corn'], ['f22', 'Bonen, linzen & kikkererwten in blik', 'Canned beans, lentils & chickpeas'], ['f24', 'Fruit in blik', 'Canned fruit']].forEach(([id, nl, en]) => {
-  const f = food.find(x => x.id === id); CH7.push(['food', id, 'name', JSON.parse(JSON.stringify(f.name))]); f.name = L(nl, en);
+  change(7, 'food', id, 'name', L(nl, en));
 });
 // ---------- 3.12: batteries (disposable / rechargeable) + food dehydrator ----------
-const CH8 = [];
-const chg8 = (id, field, val) => { const x = gear.find(y => y.id === id); if (!x) throw new Error('no ' + id);
-  CH8.push(['gear', id, field, x[field] === undefined ? null : JSON.parse(JSON.stringify(x[field]))]); x[field] = val; };
 const BATNOTE = L('Totaal: 1 set in de apparaten plus de reservesets uit Instellingen (standaard 2). Wegwerp (alkaline): tot 10 jaar houdbaar en altijd klaar. Oplaadbaar (NiMH): kies “low self-discharge” (bijv. Eneloop) en laad ze elke 3–6 maanden bij.',
   'Total: 1 set in the devices plus the spare sets from Settings (default 2). Disposable (alkaline): keeps up to 10 years and is always ready. Rechargeable (NiMH): choose “low self-discharge” (e.g. Eneloop) and top them up every 3–6 months.');
-[['g95', 'AA'], ['g96', 'AAA'], ['g97', 'C'], ['g98', 'D']].forEach(([id, ty]) => { chg8(id, 'name', L('Batterijen ' + ty, 'Batteries ' + ty)); chg8(id, 'note', BATNOTE); });
-chg8('g99', 'name', L('Batterijen 9V', 'Batteries 9V'));
-chg8('g99', 'note', L('Wegwerp aangeraden: oplaadbare 9V geven vaak maar 8,4 volt en lopen snel leeg. Voor rook- en CO-melders gebruik je een gewone 9V.', 'Disposable recommended: rechargeable 9V often give only 8.4 volts and drain quickly. Use a regular 9V for smoke and CO alarms.'));
-chg8('g100', 'name', L('Batterijen CR123A', 'Batteries CR123A'));
-chg8('g100', 'note', L('Meestal wegwerp; oplaadbare versies hebben een andere spanning en passen niet in elk apparaat.', 'Usually disposable; rechargeable versions have a different voltage and do not suit every device.'));
-chg8('g101', 'name', L('Batterijen 18650 (oplaadbaar)', 'Batteries 18650 (rechargeable)'));
-chg8('g101', 'note', L('Altijd oplaadbaar. Gebruik een geschikte lader en bewaar ze half vol.', 'Always rechargeable. Use a suitable charger and store them half charged.'));
+[['g95', 'AA'], ['g96', 'AAA'], ['g97', 'C'], ['g98', 'D']].forEach(([id, ty]) => { change(8, 'gear', id, 'name', L('Batterijen ' + ty, 'Batteries ' + ty)); change(8, 'gear', id, 'note', BATNOTE); });
+change(8, 'gear', 'g99', 'name', L('Batterijen 9V', 'Batteries 9V'));
+change(8, 'gear', 'g99', 'note', L('Wegwerp aangeraden: oplaadbare 9V geven vaak maar 8,4 volt en lopen snel leeg. Voor rook- en CO-melders gebruik je een gewone 9V.', 'Disposable recommended: rechargeable 9V often give only 8.4 volts and drain quickly. Use a regular 9V for smoke and CO alarms.'));
+change(8, 'gear', 'g100', 'name', L('Batterijen CR123A', 'Batteries CR123A'));
+change(8, 'gear', 'g100', 'note', L('Meestal wegwerp; oplaadbare versies hebben een andere spanning en passen niet in elk apparaat.', 'Usually disposable; rechargeable versions have a different voltage and do not suit every device.'));
+change(8, 'gear', 'g101', 'name', L('Batterijen 18650 (oplaadbaar)', 'Batteries 18650 (rechargeable)'));
+change(8, 'gear', 'g101', 'note', L('Altijd oplaadbaar. Gebruik een geschikte lader en bewaar ze half vol.', 'Always rechargeable. Use a suitable charger and store them half charged.'));
 gear.push({ id: 'g-charger', active: true, owned: false, group: 'gear', cat: 'power-and-energy', since: 8, calc: 'charger',
   name: L('USB-batterijlader (AA/AAA)', 'USB battery charger (AA/AAA)'), kind: 'once', basis: 'manual', norm: 0, unit: L('stuks', 'pcs'), pack: 1, battery: '', cells: 0, link: '', proGear: false,
   note: L('Alleen nodig als je oplaadbare batterijen gebruikt (Instellingen → Soort batterijen). Laad hem op via een powerbank, powerstation of zonnepaneel.', 'Only needed if you use rechargeable batteries (Settings → Battery type). Charge it from a power bank, power station or solar panel.') });
@@ -357,13 +354,10 @@ gear.push({ id: 'p-dehydrator', active: true, owned: false, group: 'gear', cat: 
   name: L('Voedseldroger (dehydrator)', 'Food dehydrator'), kind: 'once', basis: 'household', norm: 1, unit: L('stuks', 'pcs'), pack: 1, battery: '', cells: 0, link: '', proGear: true,
   note: L('Zelf fruit, groente, vlees en kruiden drogen. Goed gedroogd en vacuüm verpakt (met zuurstofabsorber) blijft het jarenlang goed. Werkt op stroom, dus vóór een crisis gebruiken om voorraad op te bouwen.', 'Dry your own fruit, vegetables, meat and herbs. Properly dried and vacuum-packed (with an oxygen absorber) it keeps for years. Runs on mains power, so use it before a crisis to build up stock.') });
 // ---------- 3.14: rechargeable per device; separate rechargeable battery lines ----------
-const CH9 = [];
-const chg9 = (id, field, val) => { const x = gear.find(y => y.id === id); if (!x) throw new Error('no ' + id);
-  CH9.push(['gear', id, field, x[field] === undefined ? null : JSON.parse(JSON.stringify(x[field]))]); x[field] = val; };
 const DISPNOTE = L('Wegwerpbatterijen (alkaline), tot 10 jaar houdbaar. Totaal: 1 set in de apparaten plus de reservesets uit Instellingen (standaard 2).', 'Disposable batteries (alkaline), keep up to 10 years. Total: 1 set in the devices plus the spare sets from Settings (default 2).');
 const RECHNOTE = L('NiMH: kies “low self-discharge” (bijv. Eneloop) en laad ze elke 3–6 maanden bij. Totaal: 1 set in de apparaten plus de reservesets uit Instellingen (standaard 2).', 'NiMH: choose “low self-discharge” (e.g. Eneloop) and top them up every 3–6 months. Total: 1 set in the devices plus the spare sets from Settings (default 2).');
-['g95', 'g96', 'g97', 'g98'].forEach(id => chg9(id, 'note', DISPNOTE));
-chg9('g-charger', 'note', L('Verschijnt zodra een apparaat oplaadbare batterijen gebruikt. Laad hem op via een powerbank, powerstation of zonnepaneel.', 'Appears as soon as a device uses rechargeable batteries. Charge it from a power bank, power station or solar panel.'));
+['g95', 'g96', 'g97', 'g98'].forEach(id => change(9, 'gear', id, 'note', DISPNOTE));
+change(9, 'gear', 'g-charger', 'note', L('Verschijnt zodra een apparaat oplaadbare batterijen gebruikt. Laad hem op via een powerbank, powerstation of zonnepaneel.', 'Appears as soon as a device uses rechargeable batteries. Charge it from a power bank, power station or solar panel.'));
 [['g95r', 'AA', 4], ['g96r', 'AAA', 4], ['g97r', 'C', 2], ['g98r', 'D', 2]].forEach(([id, ty, pack]) => gear.push({ id, active: true, owned: false, group: 'consumables', cat: 'power-and-energy', since: 9,
   calc: 'batteries', rech: true, name: L('Oplaadbare batterijen ' + ty + ' (NiMH)', 'Rechargeable batteries ' + ty + ' (NiMH)'), kind: 'consumable', basis: 'manual', norm: 0,
   unit: L('stuks', 'pcs'), pack, battery: ty, cells: 0, link: '', proGear: false, note: RECHNOTE }));
@@ -420,7 +414,7 @@ const v34 = { food: {}, gear: {}, cats: { food: {}, gear: {} } };
   OLD.categories[type].forEach(c => { v34.cats[type][c.id] = H(c.label); });
 });
 const legPath = out.replace(/default-data\.json$/, 'legacy.json');
-const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF; leg.changes5 = CH5; leg.changes6 = CH6; leg.changes7 = CH7; leg.changes8 = CH8; leg.changes9 = CH9;
+const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF; leg.changes = CHANGES; ['changes5', 'changes6', 'changes7', 'changes8', 'changes9'].forEach(k => delete leg[k]);
 leg.removedCat = {}; ['food', 'gear'].forEach(type => OLD[type].forEach(x => { if (!({ food, gear })[type].some(y => y.id === x.id)) leg.removedCat[x.id] = x.cat; }));
 fs.writeFileSync(legPath, JSON.stringify(leg));
 

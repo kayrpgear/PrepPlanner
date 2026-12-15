@@ -14,7 +14,7 @@ nav button{width:100%;border:0;color:#b8cad8;background:transparent;text-align:l
 nav button:hover,nav button.on{background:#293c52;color:#fff}
 .navtitle{display:flex;gap:9px;align-items:center;font-weight:650;font-size:12.5px;line-height:1.2}
 .navicon{width:12px;display:inline-block;text-align:center;opacity:.9}
-.navsub{display:block;font-size:9.5px;font-weight:400;color:#96aabd;margin:2px 0 0 21px;line-height:1.25}
+.navgroup{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#7d93ab;margin:16px 12px 4px}
 .side-bottom{margin-top:auto;display:flex;flex-direction:column;gap:9px;padding-top:12px}
 .lang{display:flex;gap:6px}
 .lang button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #3a5068;background:#1c2f44;color:#c9d7e3;border-radius:9px;padding:7px 8px;font-size:12px;font-weight:650}
@@ -50,7 +50,7 @@ main{margin-left:235px;padding:30px 36px 40px;max-width:1900px}
 .btn.light{background:#fff;color:#34495c;border-color:#dce4ec}
 .btn.danger{background:#fff;color:#c44949;border-color:#eecbcb}
 .btn.tiny{padding:5px 8px;font-size:11.5px}
-.linkbtn{padding:0;border:0;background:transparent;color:#276f83;font-size:13px;font-weight:700}
+.linkbtn{padding:0;border:0;background:transparent;color:#1f5fa8;font:inherit;text-decoration:underline;cursor:pointer}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:18px}
 .cards.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:15px}
 .cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -123,15 +123,42 @@ td.name{font-weight:650;white-space:normal;min-width:170px;max-width:330px}
 .pill.gray{background:#f0f2f4;color:#6f7c89}
 .pill.period{border:1px solid;font-weight:600}
 .period-0{background:#EAF3DE;color:#27500A;border-color:#97C459}.period-1{background:#E6F1FB;color:#0C447C;border-color:#85B7EB}.period-2{background:#FAEEDA;color:#633806;border-color:#EF9F27}
+/* item lists (Food, Gear, Consumables): calm, focus on the product */
+table.items thead th{color:#8a96a1;font-weight:600}
+table.items thead th:first-child{font-size:0}
+table.items tr:not(.grouprow)>:last-child,table.items thead tr>:last-child{display:none}
+table.items.food.grouped tr:not(.grouprow)>:nth-child(3),table.items.food.grouped thead tr>:nth-child(3){display:none}
+table.items td .pill.gray{background:none;border:0;padding:0;color:#7a8794;font-weight:400}
+td.havecell{width:1%;white-space:nowrap}
+tr.owned td,tr.owned td b,tr.owned td.name .namebtn{color:#9aa7b2}
+tr.owned td.name .namebtn{text-decoration-color:#e3e7eb}
+.shelf{display:inline-block;font-size:12px;color:#8a96a1;margin-left:4px;white-space:nowrap;font-weight:500}
+/* "in stock" toggle: round tick */
+.hbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1.5px solid #c5ccd3;background:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;transition:border-color .12s}
+.hbtn input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.hbtn:focus-within{box-shadow:0 0 0 3px rgba(29,158,117,.3)}
+.hbtn.on{border-color:#1D9E75}
+.hbtn.on::after{content:"✓";font-size:15px;font-weight:800;line-height:1;color:#1D9E75}
+@media (hover:hover){.hbtn:not(.on):hover{border-color:#1D9E75}.hbtn:not(.on):hover::after{content:"✓";font-size:15px;font-weight:800;line-height:1;color:#b7dccd}}
 tr.grouprow td{background:transparent;padding:22px 2px 8px;border-bottom:2px solid #c9d4dd}
 tr.grouprow:first-child td{padding-top:12px}
 tbody tr.grouprow:hover{background:transparent}
+/* stock blocks (rotating / deep / ration) and Pro Gear block */
+tr.periodrow td{padding:26px 12px 12px;border-bottom:0}
+tr.periodrow:first-child td{padding-top:14px}
+.period-title{font-size:18px;font-weight:800;color:#1c2937;white-space:normal}
+.period-expl{font-size:13.5px;color:#4b5b69;line-height:1.45;margin-top:4px;max-width:760px;font-weight:400;white-space:normal}
+tr.period-row-0 td{border-left:5px solid #97C459}
+tr.period-row-1 td{border-left:5px solid #85B7EB}
+tr.period-row-2 td{border-left:5px solid #EF9F27}
+tr.pro-row td{border-left:5px solid #9b87c9}
+tr.period-gap td{height:30px;padding:0;border:0;background:none}
+.shop-period+.shop-period{margin-top:28px}
 .grp-bar{display:inline-block;width:5px;height:17px;border-radius:2px;vertical-align:-3px;margin-right:9px}
 .grp-title{font-size:15.5px;font-weight:700;color:#1c2937}
 .grp-count{font-size:12.5px;color:#7a8996;font-weight:500}
 table.shophdr{margin-top:6px}
 table.shophdr td{padding-top:16px}
-tr.owned td.name{color:#6f8a7f}
 .metric-of{font-size:16px;color:#8a99a6;font-weight:600;letter-spacing:0}
 .card .progress{margin-top:8px}
 .shophead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -147,7 +174,6 @@ td.buy{white-space:nowrap;font-weight:700;color:#1c2937}
 .table-actions{display:flex;gap:4px}
 .order-link{display:inline-block;white-space:nowrap;text-decoration:none;background:#e8f2f4;color:#276c7d;border:1px solid #d4e7eb;border-radius:7px;padding:4px 8px;font-size:11px;font-weight:600}
 .empty{padding:35px;text-align:center;color:#86929f;white-space:normal}
-.shopcat{margin:16px 0 6px;display:flex;align-items:center;gap:8px}
 .ready{text-align:center;padding:36px 12px 40px;color:#507180}
 .ready strong{display:block;font-size:19px;color:#2d5967;margin:8px 0}
 .ready p{font-size:13px;color:#82909d;margin:0}
@@ -185,6 +211,21 @@ td.buy{white-space:nowrap;font-weight:700;color:#1c2937}
 .catrow{display:flex;align-items:center;gap:8px;border-bottom:1px solid #edf1f4;padding:8px 0}
 .catrow .actions{margin-left:auto}
 form.toolbar input{flex:1;min-width:160px}
+.pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px}
+.petcard{border:1px solid #dfe4e9;border-radius:12px;padding:12px;background:#fff}
+.pettop{display:flex;gap:8px;align-items:flex-start}
+.pettop .seg{flex:1}
+.petdel{flex:0 0 auto;width:34px;height:34px;border:1px solid #eecbcb;border-radius:9px;background:#fff;color:#c44949;font-size:18px;line-height:1;padding:0}
+.seg{display:flex;border:1px solid #cfd6dc;border-radius:9px;overflow:hidden;margin-bottom:8px}
+.seg button{flex:1;border:0;border-right:1px solid #cfd6dc;background:#fff;padding:7px 4px;font:inherit;font-size:13px;color:#4b5b69;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:#1c2937;color:#fff;font-weight:600}
+.petrow{display:flex;gap:10px}
+.petrow label{flex:1;font-size:12px;color:#5d6b77}
+.petrow label span{display:flex;align-items:center;gap:5px;margin-top:3px;color:#1c2937;font-size:13px}
+.petrow input{width:100%;min-width:0}
+.petadd{border:1.5px dashed #b9c3cc;border-radius:12px;background:none;min-height:110px;font:inherit;color:#4b5b69;cursor:pointer}
+.petadd:hover{border-color:#1D9E75;color:#0F6E56}
 
 /* ---------- modal ---------- */
 .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:#0d203570;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -194,6 +235,16 @@ body.modal-open{overflow:hidden}
 .modalfooter{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}
 .modalfooter .spacer{flex:1}
 .pro-box{display:flex;align-items:center;gap:9px;padding:11px 13px;margin-top:12px;background:#f6f3fb;border:1px solid #e3dbf1;border-radius:10px;font-size:13px;color:#4c3f6d}
+.rechbox{background:#f3f8f1;border:1px solid #d5e8cc;border-radius:10px;padding:10px 12px}
+.rechbox .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.rechbox label.checkline{display:flex;gap:8px;align-items:center;justify-content:flex-start;font-weight:600;margin:0 0 4px;width:auto}
+.rechbox label.checkline input{width:18px;height:18px;min-height:0;flex:0 0 auto;margin:0;padding:0}
+.linkrow{display:flex;gap:8px;align-items:center}
+.linkrow input{flex:1;min-width:0}
+.saved-pop h3{margin-top:0}
+.saved-ask{background:#fff7e8;border:1px solid #f3d9a4;border-radius:10px;padding:10px 14px;margin:14px 0}
+.saved-ask p{margin:4px 0}
+.saved-pop .checkline{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px}
 .btc{overflow-wrap:anywhere;background:#f1f4f7;padding:12px;border-radius:8px;font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
 .qr{display:block;margin:6px 0}
 
@@ -220,9 +271,8 @@ body.modal-open{overflow:hidden}
   nav{order:3;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
   nav button{margin:0;padding:8px 6px;text-align:center;background:#1e3148;min-height:40px}
   nav button .navtitle{justify-content:center;font-size:12px}
-  .navsub{display:none}
+  .navgroup{display:none}
   main{margin-left:0;padding:22px 20px 30px}
-  table.items tr:not(.grouprow)>:last-child{display:none}
   .namebtn{color:#1f5f73;text-decoration:underline;text-decoration-color:#b9d3db;text-underline-offset:3px}
   .mobile-foot{display:flex;justify-content:space-between;gap:10px;padding:14px 20px 26px;font-size:11px;color:#8a99a6}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -255,11 +305,16 @@ body.modal-open{overflow:hidden}
   .phone-only{display:block;font-weight:400;color:#7a8996;font-size:11.5px;margin-top:2px;white-space:nowrap}
   table.shop th:nth-child(3),table.shop td:nth-child(3),table.shop th:nth-child(5),table.shop td:nth-child(5){display:none}
   table.shop td.name{min-width:0}
-  table.items:not(.grouped) th:nth-child(3),table.items:not(.grouped) td:nth-child(3),table.items:not(.grouped) th:nth-child(4),table.items:not(.grouped) td:nth-child(4),table.items:not(.grouped) th:nth-child(7),table.items:not(.grouped) td:nth-child(7){display:none}
-  table.items.grouped tr:not(.grouprow) th:nth-child(3),table.items.grouped tr:not(.grouprow) td:nth-child(3),table.items.grouped tr:not(.grouprow) th:nth-child(6),table.items.grouped tr:not(.grouprow) td:nth-child(6){display:none}
+  /* item lists: status, product and "total needed" only */
+  table.items:not(.grouped) tr:not(.grouprow)>:nth-child(3),table.items:not(.grouped) tr:not(.grouprow)>:nth-child(4),table.items:not(.grouped) tr:not(.grouprow)>:nth-child(6){display:none}
+  table.items.grouped tr:not(.grouprow)>:nth-child(3),table.items.grouped tr:not(.grouprow)>:nth-child(5){display:none}
+  table.items td{white-space:normal}
+  table.items td,table.items th{padding-left:6px;padding-right:6px}
+  table.items td.name{min-width:0;hyphens:auto;-webkit-hyphens:auto}
+  td.name .shelf{display:table;margin:3px 0 0;font-size:11px}
+  .period-expl{max-width:calc(100vw - 70px);font-size:12.5px}
+  .period-title{font-size:16.5px}
   table{font-size:14px}
-  #itemTable td.name{min-width:130px}
-  #itemTable .table-actions{flex-direction:column}
 }
 /* ---------- touch devices: bigger targets ---------- */
 @media (pointer:coarse){
@@ -267,6 +322,7 @@ body.modal-open{overflow:hidden}
   .btn.tiny{min-height:36px;padding:7px 10px}
   input:not([type=checkbox]),select,textarea{min-height:42px;font-size:16px}
   input[type=checkbox]{width:22px;height:22px}
+  .hbtn input[type=checkbox]{width:1px;height:1px}
   .morefilters>summary{min-height:42px;display:flex;align-items:center}
   .clearsearch{font-size:22px}
   tbody tr:hover{background:transparent}
@@ -282,31 +338,12 @@ body.modal-open{overflow:hidden}
   #printArea td,#printArea th{border-bottom:1px solid #dfe6eb;padding:6px;text-align:left;vertical-align:top}
   #printArea tr{break-inside:avoid}
   #printArea .box{font-size:17px;width:26px}
+  #printArea h3{font-size:13px;margin:12px 0 2px}
   .print-meta{color:#6b7b88;margin:0 0 10px}
+  .print-expl{font-size:11px;color:#444;margin:0 0 6px}
+  html,body.printing{background:#fff!important}
   @page{size:A4;margin:14mm}
-}
-/* 3.5: rotating stock vs deep storage */
-tr.periodrow td{padding:26px 12px 12px;border-bottom:0}
-tr.periodrow:first-child td{padding-top:14px}
-tr.periodrow td{background:linear-gradient(#fff0,#fff0)}
-.period-title{font-size:18px;font-weight:800;color:#1c2937}
-.period-expl{font-size:13.5px;color:#4b5b69;line-height:1.45;margin-top:4px;max-width:760px;font-weight:400}
-tr.period-row-0 td{border-left:5px solid #97C459}
-tr.period-row-1 td{border-left:5px solid #85B7EB}
-tr.period-row-2 td{border-left:5px solid #EF9F27}
-.shelf{display:inline-block;font-size:12px;color:#5d6b77;background:#f1f3f5;border-radius:10px;padding:1px 8px;margin-left:4px;white-space:nowrap;font-weight:500}
-.shop-period+.shop-period{margin-top:10px}
-.print-expl{font-size:11px;color:#444;margin:0 0 6px}
-#printArea h3{font-size:13px;margin:12px 0 2px}
-.period-expl,.period-title{white-space:normal}
-@media (max-width:699px){
-  .period-expl{max-width:calc(100vw - 70px);font-size:12.5px}
-  .period-title{font-size:16.5px}
-  td.name .shelf{display:table;margin:3px 0 0;font-size:11px}
-}
-/* 3.8: Pro Gear block + compact wallet card for emergency contacts */
-tr.pro-row td{border-left:5px solid #9b87c9}
-@media print{
+  /* compact wallet card for emergency contacts */
   #printArea .wallet{width:86mm;border:1px dashed #8a97a3;padding:2.5mm 3mm;font:8.5pt/1.25 Arial,Helvetica,sans-serif;color:#111}
   .wc-head{font-weight:700;font-size:9pt;margin-bottom:1.5mm}
   .wc-ice{border:1.5px solid #c0392b;border-radius:1.5mm;padding:1mm 1.5mm;margin-bottom:1.5mm;font-weight:700}
@@ -319,83 +356,3 @@ tr.pro-row td{border-left:5px solid #9b87c9}
   .wc-blank{flex:0 0 26mm;border-bottom:.6px solid #333;height:3.2mm}
   .wc-date{font-size:6pt;color:#777;text-align:right;margin-top:1.2mm}
 }
-@media print{html,body.printing{background:#fff!important}}
-/* 3.11: popup after saving a project */
-.saved-pop h3{margin-top:0}
-.saved-ask{background:#fff7e8;border:1px solid #f3d9a4;border-radius:10px;padding:10px 14px;margin:14px 0}
-.saved-ask p{margin:4px 0}
-.saved-pop .checkline{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px}
-/* 3.13: sidebar section headings */
-.navgroup{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#7d93ab;margin:16px 12px 4px}
-@media (max-width:1099px){.navgroup{display:none}}
-/* 3.14: rechargeable batteries */
-.rechbox{background:#f3f8f1;border:1px solid #d5e8cc;border-radius:10px;padding:10px 12px}
-.rechbox .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.linkbtn{background:none;border:0;padding:0;color:#1f5fa8;text-decoration:underline;cursor:pointer;font:inherit}
-.rechbox label.checkline{display:flex;gap:8px;align-items:center;justify-content:flex-start;font-weight:600;margin:0 0 4px;width:auto}
-.rechbox label.checkline input{width:18px;height:18px;min-height:0;flex:0 0 auto;margin:0;padding:0}
-/* 3.15: "+ Heb ik" / "✓ In huis" button instead of a bare checkbox on the item pages */
-td.havecell{width:1%;white-space:nowrap}
-.hbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:84px;height:34px;padding:0 12px;border-radius:17px;border:1.5px solid #b9c3cc;background:#fff;color:#4b5b69;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .12s,border-color .12s}
-@media (hover:hover){.hbtn:hover{border-color:#1D9E75;color:#0F6E56}}
-.hbtn input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
-.hbtn:focus-within{box-shadow:0 0 0 3px rgba(29,158,117,.3)}
-.hbtn .h-on{display:none}
-.hbtn.on{background:#1D9E75;border-color:#1D9E75;color:#fff}
-.hbtn.on .h-on{display:inline}
-.hbtn.on .h-off{display:none}
-tr.owned td.name .namebtn{color:#8fa39a}
-@media (max-width:699px){.hbtn{min-width:70px;height:32px;padding:0 9px;font-size:12px}}
-@media print{.hbtn{border:0;padding:0;min-width:0;background:none!important;color:#111!important}.hbtn .h-off{display:inline!important}.hbtn.on .h-off{display:none!important}}
-@media (max-width:699px){
-  #itemTable td.name{min-width:0}
-  #itemTable table.items tr>:nth-child(5){display:none}
-  #itemTable table.items tr.grouprow>:nth-child(5){display:table-cell}
-  #itemTable td,#itemTable th{padding-left:6px;padding-right:6px}
-  .hbtn{min-width:0;height:30px;padding:0 8px;font-size:11.5px}
-}
-/* 3.16: "+" hint on hover for the not-yet state */
-.hbtn .h-off::before{content:"+ ";display:none}
-@media (hover:hover){.hbtn:not(.on):hover .h-off::before{display:inline}}
-tr.sysrow.owned td{color:#8fa39a}
-@media (max-width:699px){
-  .hbtn{padding:0 7px;font-size:11px;height:30px}
-  #itemTable table.items td{white-space:normal}
-  #itemTable table.items td.name{hyphens:auto;-webkit-hyphens:auto}
-}
-/* 3.17: calmer item lists — focus on the product */
-table.items tr:not(.grouprow)>:last-child,table.items thead tr>:last-child{display:none}
-table.items.food.grouped tr:not(.grouprow)>:nth-child(3),table.items.food.grouped thead tr>:nth-child(3){display:none}
-table.items td .pill.gray{background:none;border:0;padding:0;color:#7a8794;font-weight:400}
-.shelf{background:none;padding:0;color:#8a96a1}
-table.items thead th{color:#8a96a1;font-weight:600}
-table.items thead th:first-child{font-size:0}
-tr.owned td,tr.sysrow.owned td{color:#9aa7b2}
-tr.owned td b{color:#9aa7b2}
-tr.owned td.name .namebtn{color:#9aa7b2;text-decoration-color:#e3e7eb}
-.hbtn,.hbtn.on{min-width:0;width:26px;height:26px;padding:0;border-radius:50%;border:1.5px solid #c5ccd3;background:#fff;color:#1D9E75;font-size:0}
-.hbtn .h-on,.hbtn .h-off,.hbtn.on .h-on,.hbtn.on .h-off{display:none}
-.hbtn.on{border-color:#1D9E75}
-.hbtn.on::after{content:"✓";font-size:15px;font-weight:800;line-height:1;color:#1D9E75}
-@media (hover:hover){.hbtn:not(.on):hover{border-color:#1D9E75}.hbtn:not(.on):hover::after{content:"✓";font-size:15px;font-weight:800;line-height:1;color:#b7dccd}}
-@media (max-width:699px){.hbtn,.hbtn.on{width:26px;height:26px;padding:0}}
-tr.period-gap td{height:30px;padding:0;border:0;background:none}
-.shop-period+.shop-period{margin-top:28px}
-@media print{.hbtn{border:1px solid #555!important;width:14px;height:14px}.hbtn.on::after{font-size:10px;color:#111}}
-.linkrow{display:flex;gap:8px;align-items:center}.linkrow input{flex:1;min-width:0}
-/* 3.19: pets per animal */
-.pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px}
-.petcard{border:1px solid #dfe4e9;border-radius:12px;padding:12px;background:#fff}
-.pettop{display:flex;gap:8px;align-items:center;margin-bottom:10px}
-.petico{width:34px;height:34px;border-radius:50%;background:#f1f5f2;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 auto}
-.petname{flex:1;min-width:0}
-.seg{display:flex;border:1px solid #cfd6dc;border-radius:9px;overflow:hidden;margin-bottom:8px}
-.seg button{flex:1;border:0;border-right:1px solid #cfd6dc;background:#fff;padding:7px 4px;font:inherit;font-size:13px;color:#4b5b69;cursor:pointer}
-.seg button:last-child{border-right:0}
-.seg button.on{background:#1c2937;color:#fff;font-weight:600}
-.petrow{display:flex;gap:10px}
-.petrow label{flex:1;font-size:12px;color:#5d6b77}
-.petrow label span{display:flex;align-items:center;gap:5px;margin-top:3px;color:#1c2937;font-size:13px}
-.petrow input{width:100%;min-width:0}
-.petadd{border:1.5px dashed #b9c3cc;border-radius:12px;background:none;min-height:150px;font:inherit;color:#4b5b69;cursor:pointer}
-.petadd:hover{border-color:#1D9E75;color:#0F6E56}

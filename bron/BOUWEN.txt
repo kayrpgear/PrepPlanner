@@ -15,11 +15,16 @@ Bouwen:  python3 build.py <uitvoermap>
   - schrijft PrepPlanner.html (alles in één bestand) + websitebestanden
 Pas bij een nieuwe versie VERSION in app.js aan; de offline-cache volgt automatisch.
 
-Standaardlijst wijzigen (sinds 3.5):
-  build_data.js maakt default-data.json én vult legacy.json aan met
-  - v34 / v34fields: vingerafdrukken van de 3.4-standaardlijst (default-data-3.4.json),
-    zodat de app bij bestaande gebruikers alleen waarden bijwerkt die ze nooit veranderd hebben;
-  - removedCat: categorie van standaardregels die in 3.5 zijn verwijderd.
-  De lijstupdate draait één keer per project (data.listVersion < 2).
-  Bij een volgende inhoudelijke update: maak een nieuwe snapshot, verhoog listVersion en voeg
-  een nieuwe updatestap toe in updateList() in app.js.
+Standaardlijst wijzigen:
+  build_data.js maakt default-data.json en vult legacy.json aan met
+  - v34 / v34fields: vingerafdrukken van de 3.4-standaardlijst (default-data-3.4.json);
+    de stap naar listVersion 2 (updateList in app.js) gebruikt die voor gebruikers van vóór 3.5;
+  - removedCat: categorie van standaardregels die in 3.5 zijn verwijderd;
+  - changes: per lijstversie de gewijzigde velden van bestaande standaardregels met hun oude waarde.
+  In build_data.js:
+  - nieuw item: voeg het toe met `since: <versie>`;
+  - bestaand item wijzigen: change(<versie>, 'gear'|'food', id, veld, nieuweWaarde) of changeMany(...).
+  In app.js:
+  - verhoog LIST_VERSION en voeg in normalize() een stap toe aan STEPS, meestal
+    `N: function () { addSince(d, N); applyChanges(d, N); }`.
+  Elke stap draait één keer per project; wat de gebruiker zelf heeft aangepast blijft staan.

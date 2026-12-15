@@ -3,9 +3,10 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.19';
+  var VERSION = '3.20';
+  var LIST_VERSION = 10; // version of the default list; see STEPS in normalize()
   // Pet presets per kind and size: [food g/day, water L/day]; cat litter in kg per cat per day.
-  var PET_DEF = { cat: { small: [50, 0.2], large: [80, 0.3] }, dog: { small: [180, 0.6], large: [450, 1.5] }, other: { small: [50, 0.2], large: [50, 0.2] } }, CAT_LITTER = 0.25;
+  var PET_DEF = { cat: { small: [50, 0.2], large: [80, 0.3] }, dog: { small: [180, 0.6], large: [450, 1.5] }, other: { small: [50, 0.2], large: [80, 0.3] } }, CAT_LITTER = 0.25;
   var RECH_TYPES = ['AA', 'AAA', 'C', 'D']; // battery types with a rechargeable (NiMH) choice
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
@@ -97,7 +98,7 @@
     'adult': 'adult', 'volwassene': 'adult', 'vehicle': 'vehicle', 'auto': 'vehicle', 'per day': 'perDay', 'per dag': 'perDay',
     'per baby per day': 'babyPerDay', 'baby per dag': 'babyPerDay', 'women per 30 days': 'women30', 'vrouwen per 30 dagen': 'women30',
     'batteries': 'batteries', 'batterijen': 'batteries' };
-  var BASES = ['manual', 'household', 'person', 'adult', 'vehicle', 'perDay', 'personPerDay', 'adultPerDay', 'babyPerDay', 'women30', 'baby', 'pet', 'petPerDay'];
+  var BASES = ['manual', 'household', 'person', 'adult', 'vehicle', 'perDay', 'personPerDay', 'adultPerDay', 'babyPerDay', 'women30', 'baby'];
   var BATTERY_TYPES = ['', 'AA', 'AAA', 'C', 'D', '9V', 'CR2032', 'CR123A', '18650', 'LR44'];
 
   function defaultItem(type, id) { return find(DEFAULTS[type], function (x) { return x.id === id; }); }
@@ -310,6 +311,27 @@
     });
     d.listVersion = 2;
   }
+  // Add default items introduced in list version v, unless the user already has or deleted them.
+  function addSince(d, v) {
+    var gone = {};
+    d.trash.forEach(function (tr) { if (tr.item && tr.item.id) gone[tr.item.id] = true; });
+    ['food', 'gear'].forEach(function (type) {
+      DEFAULTS[type].forEach(function (def) {
+        if (def.since !== v || gone[def.id] || find(d[type], function (x) { return x.id === def.id; })) return;
+        d[type].push(clone(def)); addDefCat(d, type, def.cat);
+      });
+    });
+  }
+  // Apply recorded default changes of list version v ([type, id, field, oldValue]) where the user still has the old value.
+  function applyChanges(d, v) {
+    var norm = function (x) { return x === undefined || x === '' ? null : x; };
+    ((LEGACY.changes || {})[v] || []).forEach(function (c) {
+      var x = find(d[c[0]], function (y) { return y.id === c[1]; }), def = defaultItem(c[0], c[1]);
+      if (!x || !def || JSON.stringify(norm(x[c[2]])) !== JSON.stringify(norm(c[3]))) return;
+      if (def[c[2]] === undefined) delete x[c[2]]; else x[c[2]] = clone(def[c[2]]);
+      if (c[2] === 'cat') addDefCat(d, c[0], x.cat);
+    });
+  }
   function normalize(d) {
     d.schema = 3;
     d.categories = d.categories || { food: [], gear: [] };
@@ -327,117 +349,55 @@
         if (x.active === undefined) x.active = true;
         x.owned = !!x.owned;
         if (type === 'gear' && x.group !== 'consumables') x.group = 'gear';
-        if (type === 'gear') x.proGear = !!x.proGear;
+        if (type === 'gear') { x.proGear = !!x.proGear; if (BASES.indexOf(x.basis) < 0) x.basis = 'manual'; }
       });
     });
     d.planning = Array.isArray(d.planning) ? d.planning : clone(DEFAULTS.planning);
     d.contacts = Array.isArray(d.contacts) ? d.contacts : clone(DEFAULTS.contacts);
     d.pets = Array.isArray(d.pets) ? d.pets.filter(function (p) { return p && typeof p === 'object'; }).map(function (p) {
       var kind = PET_DEF[p.kind] ? p.kind : 'other', size = p.size === 'large' ? 'large' : 'small';
-      return { id: String(p.id || uid('pet')), name: String(p.name || ''), kind: kind, size: size,
+      return { id: String(p.id || uid('pet')), kind: kind, size: size,
         food: p.food === undefined ? PET_DEF[kind][size][0] : Math.max(0, num(p.food)), water: p.water === undefined ? PET_DEF[kind][size][1] : Math.max(0, num(p.water)) };
     }) : [];
     d.iceContact = d.iceContact && typeof d.iceContact === 'object' ? d.iceContact : { name: '', phone: '' };
     d.specialOwned = d.specialOwned || {};
     d.trash = Array.isArray(d.trash) ? d.trash : [];
     if ((d.listVersion || 1) < 2) updateList(d);
-    if ((d.listVersion || 1) < 3) { // 3.6: calorie needs per Voedingscentrum (2500 men, 2000 women) if never changed
-      if (num(d.settings['85']) === 2400) d.settings['85'] = 2500;
-      if (num(d.settings['86']) === 1900) d.settings['86'] = 2000;
-      d.listVersion = 3;
-    }
-    if ((d.listVersion || 1) < 4) { // 3.7: extra Pro Gear
-      var gone = {}; d.trash.forEach(function (tr) { if (tr.item && tr.item.id) gone[tr.item.id] = true; });
-      ['food', 'gear'].forEach(function (type) {
-        DEFAULTS[type].forEach(function (def) {
-          if (def.since !== 4 || gone[def.id] || find(d[type], function (x) { return x.id === def.id; })) return;
-          d[type].push(clone(def)); addDefCat(d, type, def.cat);
+    // One-off updates of the default list for existing users, in order. Each step runs once (d.listVersion).
+    var STEPS = {
+      3: function () { // 3.6: calorie needs per Voedingscentrum (2500 men, 2000 women) if never changed
+        if (num(d.settings['85']) === 2400) d.settings['85'] = 2500;
+        if (num(d.settings['86']) === 1900) d.settings['86'] = 2000;
+      },
+      4: function () { addSince(d, 4); }, // 3.7: extra Pro Gear
+      5: function () { addSince(d, 5); applyChanges(d, 5); }, // 3.8: new items, explanations in notes
+      6: function () { applyChanges(d, 6); }, // 3.9: calculation review
+      7: function () { // 3.10: baby milk 1 litre/day (La Leche League max); names without "drained"
+        if (num(d.settings['21']) === 0.75) d.settings['21'] = 1;
+        applyChanges(d, 7);
+      },
+      8: function () { addSince(d, 8); applyChanges(d, 8); }, // 3.12: battery names/notes, charger, dehydrator
+      9: function () { // 3.14: rechargeable chosen per device instead of one setting
+        addSince(d, 9);
+        var wasRech = num(d.settings['132']) > 0;
+        d.gear.forEach(function (g) {
+          var ty = String(g.battery || '').toUpperCase();
+          if (RECH_TYPES.indexOf(ty) < 0) return;
+          if (g.calc === 'batteries' && !g.rech && JSON.stringify(g.name) === JSON.stringify({ nl: 'Oplaadbare batterijen ' + ty + ' (NiMH)', en: 'Rechargeable batteries ' + ty + ' (NiMH)' })) g.name = { nl: 'Batterijen ' + ty, en: 'Batteries ' + ty };
+          if (wasRech && g.calc !== 'batteries') g.rech = true;
         });
-      });
-      d.listVersion = 4;
-    }
-    if ((d.listVersion || 1) < 5) { // 3.8: new items + changed defaults (only where the old value is still there)
-      var gone5 = {}; d.trash.forEach(function (tr) { if (tr.item && tr.item.id) gone5[tr.item.id] = true; });
-      ['food', 'gear'].forEach(function (type) {
-        DEFAULTS[type].forEach(function (def) {
-          if (def.since !== 5 || gone5[def.id] || find(d[type], function (x) { return x.id === def.id; })) return;
-          d[type].push(clone(def)); addDefCat(d, type, def.cat);
-        });
-      });
-      (LEGACY.changes5 || []).forEach(function (c) {
-        var x = find(d[c[0]], function (y) { return y.id === c[1]; }), def = defaultItem(c[0], c[1]);
-        if (!x || !def) return;
-        var cur = x[c[2]] === undefined || x[c[2]] === '' ? null : x[c[2]], old = c[3] === '' ? null : c[3];
-        if (JSON.stringify(cur) === JSON.stringify(old)) x[c[2]] = clone(def[c[2]]);
-      });
-      d.listVersion = 5;
-    }
-    if ((d.listVersion || 1) < 6) { // 3.9: calculation review (only where the old value is still there)
-      (LEGACY.changes6 || []).forEach(function (c) {
-        var x = find(d[c[0]], function (y) { return y.id === c[1]; }), def = defaultItem(c[0], c[1]);
-        if (!x || !def) return;
-        var cur = x[c[2]] === undefined || x[c[2]] === '' ? null : x[c[2]], old = c[3] === '' ? null : c[3];
-        if (JSON.stringify(cur) === JSON.stringify(old)) { if (def[c[2]] === undefined) delete x[c[2]]; else x[c[2]] = clone(def[c[2]]); }
-        addDefCat(d, c[0], x.cat);
-      });
-      d.listVersion = 6;
-    }
-    if ((d.listVersion || 1) < 7) { // 3.10: baby milk 1 litre/day (La Leche League max); names without "drained"
-      if (num(d.settings['21']) === 0.75) d.settings['21'] = 1;
-      (LEGACY.changes7 || []).forEach(function (c) {
-        var x = find(d[c[0]], function (y) { return y.id === c[1]; }), def = defaultItem(c[0], c[1]);
-        if (x && def && JSON.stringify(x[c[2]]) === JSON.stringify(c[3])) x[c[2]] = clone(def[c[2]]);
-      });
-      d.listVersion = 7;
-    }
-    if ((d.listVersion || 1) < 8) { // 3.12: battery names/notes, battery charger, food dehydrator
-      var gone8 = {}; d.trash.forEach(function (tr) { if (tr.item && tr.item.id) gone8[tr.item.id] = true; });
-      ['food', 'gear'].forEach(function (type) {
-        DEFAULTS[type].forEach(function (def) {
-          if (def.since !== 8 || gone8[def.id] || find(d[type], function (x) { return x.id === def.id; })) return;
-          d[type].push(clone(def)); addDefCat(d, type, def.cat);
-        });
-      });
-      (LEGACY.changes8 || []).forEach(function (c) {
-        var x = find(d[c[0]], function (y) { return y.id === c[1]; }), def = defaultItem(c[0], c[1]);
-        if (!x || !def) return;
-        var cur = x[c[2]] === undefined || x[c[2]] === '' ? null : x[c[2]], old = c[3] === '' ? null : c[3];
-        if (JSON.stringify(cur) === JSON.stringify(old)) x[c[2]] = clone(def[c[2]]);
-      });
-      d.listVersion = 8;
-    }
-    if ((d.listVersion || 1) < 9) { // 3.14: rechargeable per device instead of one setting
-      var gone9 = {}; d.trash.forEach(function (tr) { if (tr.item && tr.item.id) gone9[tr.item.id] = true; });
-      DEFAULTS.gear.forEach(function (def) {
-        if (def.since !== 9 || gone9[def.id] || find(d.gear, function (x) { return x.id === def.id; })) return;
-        d.gear.push(clone(def)); addDefCat(d, 'gear', def.cat);
-      });
-      var wasRech = num(d.settings['132']) > 0;
-      d.gear.forEach(function (g) {
-        var ty = String(g.battery || '').toUpperCase();
-        if (RECH_TYPES.indexOf(ty) < 0) return;
-        if (g.calc === 'batteries' && !g.rech && JSON.stringify(g.name) === JSON.stringify({ nl: 'Oplaadbare batterijen ' + ty + ' (NiMH)', en: 'Rechargeable batteries ' + ty + ' (NiMH)' })) g.name = { nl: 'Batterijen ' + ty, en: 'Batteries ' + ty };
-        if (wasRech && g.calc !== 'batteries') g.rech = true;
-      });
-      delete d.settings['132'];
-      (LEGACY.changes9 || []).forEach(function (c) {
-        var x = find(d[c[0]], function (y) { return y.id === c[1]; }), def = defaultItem(c[0], c[1]);
-        if (x && def && JSON.stringify(x[c[2]] === undefined ? null : x[c[2]]) === JSON.stringify(c[3])) x[c[2]] = clone(def[c[2]]);
-      });
-      d.listVersion = 9;
-    }
-    if ((d.listVersion || 1) < 10) { // 3.19: pets per animal; old "number of pets" becomes small dogs
-      var nPets = Math.round(num(d.settings['130']));
-      if (!d.pets.length && nPets > 0) for (var pi = 0; pi < nPets; pi++) d.pets.push({ id: uid('pet'), name: '', kind: 'dog', size: 'small', food: PET_DEF.dog.small[0], water: PET_DEF.dog.small[1] });
-      delete d.settings['130']; delete d.settings['131'];
-      d.gear = d.gear.filter(function (g) { return ['g-petfood', 'g-petwaste', 'g-petcarrier'].indexOf(g.id) < 0 || g.owned; });
-      var gone10 = {}; d.trash.forEach(function (tr) { if (tr.item && tr.item.id) gone10[tr.item.id] = true; });
-      DEFAULTS.gear.forEach(function (def) {
-        if (def.since !== 10 || gone10[def.id] || find(d.gear, function (x) { return x.id === def.id; })) return;
-        d.gear.push(clone(def)); addDefCat(d, 'gear', def.cat);
-      });
-      d.listVersion = 10;
-    }
+        delete d.settings['132'];
+        applyChanges(d, 9);
+      },
+      10: function () { // 3.19: pets per animal; the old "number of pets" becomes small dogs
+        var n = Math.round(num(d.settings['130']));
+        if (!d.pets.length) for (var i = 0; i < n; i++) d.pets.push(newPet());
+        delete d.settings['130']; delete d.settings['131'];
+        d.gear = d.gear.filter(function (g) { return ['g-petfood', 'g-petwaste', 'g-petcarrier'].indexOf(g.id) < 0 || g.owned; });
+        addSince(d, 10);
+      }
+    };
+    for (var v = 3; v <= LIST_VERSION; v++) if ((d.listVersion || 1) < v) { STEPS[v](); d.listVersion = v; }
     d.proGearEnabled = !!d.proGearEnabled;
     assignColors(d);
     return d;
@@ -535,8 +495,6 @@
       case 'babyPerDay': q = n * tt.babies * tt.days; break;
       case 'women30': q = n * tt.women * tt.days / 30; break;
       case 'baby': q = n * tt.babies; break;
-      case 'pet': q = 0; break;
-      case 'petPerDay': q = 0; break;
       default: q = n;
     }
     return Math.max(0, q);
@@ -557,6 +515,7 @@
     p[field] = val; p.food = PET_DEF[p.kind][p.size][0]; p.water = PET_DEF[p.kind][p.size][1];
     save(); render();
   }
+  function newPet() { return { id: uid('pet'), kind: 'dog', size: 'small', food: PET_DEF.dog.small[0], water: PET_DEF.dog.small[1] }; }
   function petCount(kind) { return (data.pets || []).filter(function (p) { return p.kind === kind; }).length; }
   function petSum(kind, field) { return (data.pets || []).reduce(function (a, p) { return a + (!kind || p.kind === kind ? num(p[field]) : 0); }, 0); }
   function anyRech() { return activeGear().some(function (g) { return g.calc !== 'batteries' && usesRech(g) && num(g.cells) > 0 && gearQty(g) > 0; }); }
@@ -592,8 +551,7 @@
     var tt = T();
     return {
       drink: (tt.adults * S('20') + tt.babies * (S('21') + S('23')) + petSum('', 'water')) * tt.days * tt.reserve, // pets' water counts as drinking water
-      household: (tt.adults * S('52') + tt.babies * S('53')) * tt.days * tt.reserve,
-      pets: 0
+      household: (tt.adults * S('52') + tt.babies * S('53')) * tt.days * tt.reserve
     };
   }
   function cookingGasLitres() { var g = find(data.gear, function (x) { return x.calc === 'cookingGas'; }); return g && g.active ? gearQty(g) : 0; }
@@ -642,10 +600,9 @@
     return '<tr class="grouprow periodrow ' + (pro ? 'pro-row' : 'period-row-0') + '"><td colspan="' + cols + '"><div class="period-title">' + esc(pro ? '◆ Pro Gear' : t('pro.regular')) +
       ' <span class="grp-count">· ' + esc(t(n === 1 ? 'items.groupOne' : 'items.groupCount', { n: n })) + '</span></div><div class="period-expl">' + esc(t(pro ? 'pro.blockPro' : 'pro.blockRegular')) + '</div></td></tr>';
   }
-  // "Nog nodig" / "✓ In huis" toggle; the checkbox inside keeps keyboard and screen-reader support.
+  // "In stock" toggle: a round tick; the hidden checkbox inside keeps keyboard and screen-reader support.
   function haveBtn(act, attrs, on, label) {
-    return '<label class="hbtn' + (on ? ' on' : '') + '"><input type="checkbox" data-act="' + act + '"' + attrs + (on ? ' checked' : '') + ' aria-label="' + esc(t('have.on') + ': ' + label) + '">' +
-      '<span class="h-on">✓ ' + esc(t('have.on')) + '</span><span class="h-off">' + esc(t('have.off')) + '</span></label>';
+    return '<label class="hbtn' + (on ? ' on' : '') + '" title="' + esc(t('have.on')) + '"><input type="checkbox" data-act="' + act + '"' + attrs + (on ? ' checked' : '') + ' aria-label="' + esc(t('have.on') + ': ' + label) + '"></label>';
   }
   function shelfTag(x) { var s = tx(x.shelf); return s ? ' <span class="shelf" title="' + esc(t('f.shelf')) + '">⏳ ' + esc(s) + '</span>' : ''; }
   function periodPill(p) { var i = { regular: 0, long: 1, ration: 2 }[p] || 0; return '<span class="pill period period-' + i + '">' + esc(t('period.' + p)) + '</span>'; }
@@ -843,13 +800,21 @@
 
   // ---------------------------------------------------------------- item lists
   function isBabyItem(x) { return !!x.baby || x.basis === 'babyPerDay' || x.basis === 'baby' || x.cat === 'babies' || x.cat === 'baby-food' || x.cat === 'babies-and-children'; }
-  function isPetItem(x) { return x.cat === 'pets' || x.basis === 'pet' || x.basis === 'petPerDay' || !!x.petKind; }
-  function babyHidden(x) { return (S('8') <= 0 && isBabyItem(x)) || (isPetItem(x) && (!(data.pets || []).length || (x.calc && gearCalc(x).qty <= 0))) || (x.calc === 'charger' && !anyRech()) || (x.calc === 'batteries' && gearCalc(x).qty <= 0); }
+  function isPetItem(x) { return x.cat === 'pets' || !!x.petKind; }
+  // Items that do not apply right now: baby items without a baby, pet lines without (matching) pets,
+  // the charger without rechargeable devices, and battery lines that come out at 0.
+  function isHidden(x) {
+    if (S('8') <= 0 && isBabyItem(x)) return true;
+    if (isPetItem(x)) return !data.pets.length || (!!x.calc && gearCalc(x).qty <= 0);
+    if (x.calc === 'charger') return !anyRech();
+    if (x.calc === 'batteries') return gearCalc(x).qty <= 0;
+    return false;
+  }
   function pageItemsAll() {
     if (typeOf(page) === 'food') return data.food;
     return data.gear.filter(function (g) { return g.group === page && proVisible(g); });
   }
-  function pageItems() { return pageItemsAll().filter(function (x) { return !babyHidden(x); }); }
+  function pageItems() { return pageItemsAll().filter(function (x) { return !isHidden(x); }); }
   function filteredItems() {
     var type = typeOf(page), q = view.search.trim().toLowerCase();
     var rows = pageItems().filter(function (x) {
@@ -940,7 +905,7 @@
       var sys = systemLines().map(function (l) {
         return '<tr class="sysrow' + (l.owned ? ' owned' : '') + '"><td class="havecell">' + haveBtn('ownSystem', ' data-id="' + esc(l.id) + '"', l.owned, l.name) + '</td>' +
           '<td class="name">' + esc(l.name) + '</td>' + (grouped ? '' : '<td>' + catPill('gear', l.catLabel, l.catLabel) + '</td>') + '<td><span class="pill gray">' + esc(t('basis.auto')) + '</span></td>' +
-          '<td><b>' + nfmt(l.qty, 1) + '</b> ' + esc(l.unit) + '</td><td class="buy">' + esc(buyFmt(l.pack, l.packSize, l.unit)) + '</td><td><span class="muted small">' + esc(t('items.autoNote')) + '</span></td></tr>';
+          '<td><b>' + nfmt(l.qty, 1) + '</b> ' + esc(l.unit) + '</td><td class="buy">' + esc(buyFmt(l.pack, l.packSize, l.unit)) + '</td><td></td></tr>';
       }).join('');
       if (sys) body = (grouped ? catHeading('gear', '', t('items.autoGroup'), null, ncols) : '') + sys + body;
     }
@@ -1192,10 +1157,9 @@
       return '<div class="seg">' + opts.map(function (o) { return '<button type="button" class="' + (o === cur ? 'on' : '') + '" data-act="' + act + '" data-id="' + esc(id) + '" data-val="' + o + '">' + esc(t('pet.' + o)) + '</button>'; }).join('') + '</div>';
     };
     var cards = data.pets.map(function (p) {
-      var ico = p.kind === 'cat' ? '🐈' : p.kind === 'dog' ? '🐕' : '🐾';
-      return '<div class="petcard"><div class="pettop"><span class="petico">' + ico + '</span><input class="petname" data-act="petField" data-field="name" data-id="' + esc(p.id) + '" value="' + esc(p.name) + '" placeholder="' + esc(t('pet.namePh')) + '">' +
-        '<button type="button" class="btn danger tiny" data-act="petDel" data-id="' + esc(p.id) + '">' + esc(t('btn.delete')) + '</button></div>' +
-        seg('petKind', p.id, ['cat', 'dog', 'other'], p.kind) + seg('petSize', p.id, ['small', 'large'], p.size) +
+      return '<div class="petcard"><div class="pettop">' + seg('petKind', p.id, ['cat', 'dog', 'other'], p.kind) +
+        '<button type="button" class="petdel" data-act="petDel" data-id="' + esc(p.id) + '" title="' + esc(t('btn.delete')) + '" aria-label="' + esc(t('btn.delete')) + '">×</button></div>' +
+        seg('petSize', p.id, ['small', 'large'], p.size) +
         '<div class="petrow"><label>' + esc(t('pet.food')) + '<span><input type="number" step="any" min="0" inputmode="decimal" data-act="petField" data-field="food" data-id="' + esc(p.id) + '" value="' + esc(p.food) + '"> g</span></label>' +
         '<label>' + esc(t('pet.water')) + '<span><input type="number" step="any" min="0" inputmode="decimal" data-act="petField" data-field="water" data-id="' + esc(p.id) + '" value="' + esc(p.water) + '"> L</span></label></div></div>';
     }).join('');
@@ -1451,7 +1415,7 @@
     deleteFromModal: function (el) { var ty = el.getAttribute('data-type'), id = el.getAttribute('data-id'); closeModal(); deleteItem(ty, id); },
     duplicate: function (el) { duplicateItem(el.getAttribute('data-type'), el.getAttribute('data-id')); },
     closeModal: closeModal,
-    petAdd: function () { data.pets.push({ id: uid('pet'), name: '', kind: 'dog', size: 'small', food: PET_DEF.dog.small[0], water: PET_DEF.dog.small[1] }); save(); render(); },
+    petAdd: function () { data.pets.push(newPet()); save(); render(); },
     petDel: function (el) { data.pets = data.pets.filter(function (p) { return p.id !== el.getAttribute('data-id'); }); save(); render(); },
     petKind: function (el) { petSet(el.getAttribute('data-id'), 'kind', el.getAttribute('data-val')); },
     petSize: function (el) { petSet(el.getAttribute('data-id'), 'size', el.getAttribute('data-val')); },
@@ -1541,7 +1505,7 @@
     else if (act === 'viewActive') { view.activeOnly = el.checked; render(); }
     else if (act === 'petField') {
       var pp = find(data.pets, function (x) { return x.id === el.getAttribute('data-id'); }), pf = el.getAttribute('data-field');
-      if (pp) { pp[pf] = pf === 'name' ? String(el.value).trim() : Math.max(0, num(el.value)); save(); if (pf !== 'name') render(); }
+      if (pp) { pp[pf] = Math.max(0, num(el.value)); save(); render(); }
     }
     else if (act === 'hideDonateAsk') storeSet(DONATEASKKEY, el.checked ? '0' : '1');
     else if (act === 'toggleProGear') { data.proGearEnabled = el.checked; if (!el.checked && view.sort === 'pro') view.sort = 'category'; save(); render(); }

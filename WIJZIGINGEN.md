@@ -1,5 +1,12 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.20 — code opgeschoond
+- Huisdieren: kaart zonder icoon en naam (compacter); "Anders / Groot" gebruikt de waarden van een grote kat (80 g, 0,3 L).
+- Stylesheet herschreven zonder stapels overschrijvingen; dode stijlen weg. Het uiterlijk is ongewijzigd (pagina voor pagina vergeleken op pc, iPad en iPhone).
+- Updates van de standaardlijst voor bestaande gebruikers lopen nu via één mechanisme (STEPS, addSince, applyChanges) in plaats van negen losse blokken; in build_data.js één change()-functie.
+- Ongebruikte vertalingen (40+), oude instellingen (kcal-rekeneenheid, aantal huisdieren) en oude rekenbases opgeruimd.
+- Kleine fix: op de iPhone toont een lijst die niet op categorie is gesorteerd nu ook "Totaal nodig" (was "Kopen").
+
 ## 3.19 — huisdieren per dier
 - Instellingen → Huisdieren: voeg elk dier apart toe (met naam), kies Kat / Hond / Anders en Klein / Groot. Voer en water per dag vullen zich in en zijn aan te passen.
 - Richtwaarden: kat klein 50 g / 0,2 L, kat groot 80 g / 0,3 L, hond klein 180 g / 0,6 L, hond groot 450 g / 1,5 L, anders 50 g / 0,2 L.
