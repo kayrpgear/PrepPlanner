@@ -1,6 +1,8 @@
 /* PrepPlanner 3 — all interface text. Every key must exist in both languages (checked at build time). */
 window.PP_I18N = {
   nl: {
+    'pet.title': 'Huisdieren', 'pet.help': 'Voeg je huisdieren toe. Voer, poepzakjes of kattenbakvulling rekenen automatisch mee bij Verbruiksartikelen; het water telt mee bij het drinkwater. Pas voer en water aan als jouw dier meer of minder nodig heeft.',
+    'pet.add': 'Huisdier toevoegen', 'pet.namePh': 'Naam (optioneel)', 'pet.cat': 'Kat', 'pet.dog': 'Hond', 'pet.other': 'Anders', 'pet.small': 'Klein', 'pet.large': 'Groot', 'pet.food': 'Voer per dag', 'pet.water': 'Water per dag',
     'btn.open': 'Open',
     'col.have': 'Status', 'have.on': 'In huis', 'have.off': 'Nog nodig',
     'f.rech': 'Gebruikt oplaadbare batterijen (NiMH)', 'f.countsIn': 'Telt mee bij:', 'bat.allRech': 'Alle apparaten met {type} op oplaadbaar', 'bat.allDisp': 'Alle apparaten met {type} op wegwerp',
@@ -18,7 +20,7 @@ window.PP_I18N = {
     'f.shelf': 'Houdbaarheid (indicatie)', 'f.shelfPh': 'bijv. 2 jr of 25+ jr',
     's.130': 'Huisdieren', 'u.130': 'dieren', 's.131': 'Water per huisdier per dag', 'u.131': 'liter / dier / dag',
     'basis.pet': 'Per huisdier', 'basis.petPerDay': 'Per huisdier per dag', 'sys.petWater': 'Water voor huisdieren',
-    'items.petHidden': '{n} huisdierproducten verborgen, omdat er geen huisdieren zijn ingesteld. Ze verschijnen zodra je bij Instellingen een huisdier invult.',
+    'items.petHidden': '{n} huisdierproducten verborgen, omdat er geen huisdieren zijn ingesteld. Ze verschijnen zodra je bij Instellingen een huisdier toevoegt.',
     'f.calcGear.cash': 'Automatisch: €70 per persoon en €30 per baby (advies overheid).',
     'f.calcGear.mylarBags': 'Automatisch: ongeveer 1 per 3 kg rijst, pasta, bonen, linzen en popcornmaïs in de diepe voorraad.',
     'items.tapHint': 'Klik of tik op een productnaam om het te bewerken, te dupliceren of te verwijderen.',
@@ -64,7 +66,7 @@ window.PP_I18N = {
     'dash.overview': 'Voortgang en overzicht', 'dash.people': 'Personen', 'dash.peopleSub': 'Inclusief baby’s', 'dash.days': 'Voorraaddagen', 'dash.daysSub': 'Alle periodes samen',
     'dash.reserve': 'Reserve', 'dash.reserveSub': 'Extra op voedsel en water', 'dash.todo': 'Te doen', 'dash.todoSub': 'Open taken in noodplanning',
     'dash.toBuy': 'Nog te kopen', 'dash.itemsSub': 'Verschillende producten', 'dash.consSub': 'Inclusief water en batterijen', 'dash.total': 'Totaal', 'dash.totalSub': 'Regels op je boodschappenlijst',
-    'dash.required': 'Benodigde voorraad', 'dash.drinkSub': 'Drinkwater en water voor babyvoeding', 'dash.householdSub': 'Wassen en hygiëne (niet drinkbaar)',
+    'dash.required': 'Benodigde voorraad', 'dash.drinkSub': 'Drinkwater, incl. babyvoeding en huisdieren', 'dash.householdSub': 'Wassen en hygiëne (niet drinkbaar)',
     'dash.gas': 'Gas', 'dash.gasSub': 'Koken + verwarmen (vloeibaar gas)', 'dash.fuel': 'Benzine', 'dash.fuelSub': 'Alleen als het aggregaat actief is', 'dash.nutrition': 'Voedingscontrole',
     'days.n': '{n} dagen', 'days.recommended': 'Aanbevolen: {n} dagen', 'days.above': '{n} dagen boven advies', 'days.aboveOne': '{n} dag boven advies',
     'days.below': '{n} dagen onder advies', 'days.belowOne': '{n} dag onder advies', 'days.exact': 'Precies volgens advies',
@@ -179,6 +181,8 @@ window.PP_I18N = {
     'print.contactsIntro': 'Bewaar deze lijst op een goed bereikbare plek. Controleer de gegevens regelmatig.'
   },
   en: {
+    'pet.title': 'Pets', 'pet.help': 'Add your pets. Food, poop bags or cat litter are added automatically under Consumables; their water counts towards drinking water. Adjust food and water if your animal needs more or less.',
+    'pet.add': 'Add pet', 'pet.namePh': 'Name (optional)', 'pet.cat': 'Cat', 'pet.dog': 'Dog', 'pet.other': 'Other', 'pet.small': 'Small', 'pet.large': 'Large', 'pet.food': 'Food per day', 'pet.water': 'Water per day',
     'btn.open': 'Open',
     'col.have': 'Status', 'have.on': 'In stock', 'have.off': 'To buy',
     'f.rech': 'Uses rechargeable batteries (NiMH)', 'f.countsIn': 'Counted in:', 'bat.allRech': 'All devices with {type} to rechargeable', 'bat.allDisp': 'All devices with {type} to disposable',
@@ -242,7 +246,7 @@ window.PP_I18N = {
     'dash.overview': 'Progress and overview', 'dash.people': 'People', 'dash.peopleSub': 'Including babies', 'dash.days': 'Supply days', 'dash.daysSub': 'All periods combined',
     'dash.reserve': 'Reserve', 'dash.reserveSub': 'Extra on food and water', 'dash.todo': 'To do', 'dash.todoSub': 'Open tasks in the emergency plan',
     'dash.toBuy': 'Still to buy', 'dash.itemsSub': 'Different products', 'dash.consSub': 'Including water and batteries', 'dash.total': 'Total', 'dash.totalSub': 'Lines on your shopping list',
-    'dash.required': 'Required supplies', 'dash.drinkSub': 'Drinking water and baby formula water', 'dash.householdSub': 'Washing and hygiene (not drinkable)',
+    'dash.required': 'Required supplies', 'dash.drinkSub': 'Drinking water, incl. baby formula and pets', 'dash.householdSub': 'Washing and hygiene (not drinkable)',
     'dash.gas': 'Gas', 'dash.gasSub': 'Cooking + heating (liquid gas)', 'dash.fuel': 'Gasoline', 'dash.fuelSub': 'Only if the generator is active', 'dash.nutrition': 'Nutrition check',
     'days.n': '{n} days', 'days.recommended': 'Recommended: {n} days', 'days.above': '{n} days above recommendation', 'days.aboveOne': '{n} day above recommendation',
     'days.below': '{n} days below recommendation', 'days.belowOne': '{n} day below recommendation', 'days.exact': 'Exactly as recommended',

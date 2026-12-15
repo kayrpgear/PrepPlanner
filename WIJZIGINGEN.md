@@ -1,5 +1,12 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.19 — huisdieren per dier
+- Instellingen → Huisdieren: voeg elk dier apart toe (met naam), kies Kat / Hond / Anders en Klein / Groot. Voer en water per dag vullen zich in en zijn aan te passen.
+- Richtwaarden: kat klein 50 g / 0,2 L, kat groot 80 g / 0,3 L, hond klein 180 g / 0,6 L, hond groot 450 g / 1,5 L, anders 50 g / 0,2 L.
+- Verbruiksartikelen → Huisdieren: hondenvoer, kattenvoer, voer overige huisdieren, poepzakjes (per hond) en kattenbakvulling (0,25 kg per kat per dag), met reserve. Alleen regels die je nodig hebt worden getoond.
+- Het water van huisdieren telt mee bij het drinkwater. De reismand/riem is uit de lijst gehaald.
+- Wie eerder "aantal huisdieren" had ingevuld, krijgt evenveel kleine honden; pas ze daarna aan.
+
 ## 3.18
 - Kolom "Bestellen" weg uit Voedsel, Gear en Verbruiksartikelen. Een productlink staat in het bewerkvenster, met een knop "Open ↗". Op de boodschappenlijst blijft "Bestellen ↗" staan.
 

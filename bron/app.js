@@ -3,7 +3,9 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.18';
+  var VERSION = '3.19';
+  // Pet presets per kind and size: [food g/day, water L/day]; cat litter in kg per cat per day.
+  var PET_DEF = { cat: { small: [50, 0.2], large: [80, 0.3] }, dog: { small: [180, 0.6], large: [450, 1.5] }, other: { small: [50, 0.2], large: [50, 0.2] } }, CAT_LITTER = 0.25;
   var RECH_TYPES = ['AA', 'AAA', 'C', 'D']; // battery types with a rechargeable (NiMH) choice
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
@@ -330,6 +332,11 @@
     });
     d.planning = Array.isArray(d.planning) ? d.planning : clone(DEFAULTS.planning);
     d.contacts = Array.isArray(d.contacts) ? d.contacts : clone(DEFAULTS.contacts);
+    d.pets = Array.isArray(d.pets) ? d.pets.filter(function (p) { return p && typeof p === 'object'; }).map(function (p) {
+      var kind = PET_DEF[p.kind] ? p.kind : 'other', size = p.size === 'large' ? 'large' : 'small';
+      return { id: String(p.id || uid('pet')), name: String(p.name || ''), kind: kind, size: size,
+        food: p.food === undefined ? PET_DEF[kind][size][0] : Math.max(0, num(p.food)), water: p.water === undefined ? PET_DEF[kind][size][1] : Math.max(0, num(p.water)) };
+    }) : [];
     d.iceContact = d.iceContact && typeof d.iceContact === 'object' ? d.iceContact : { name: '', phone: '' };
     d.specialOwned = d.specialOwned || {};
     d.trash = Array.isArray(d.trash) ? d.trash : [];
@@ -419,6 +426,18 @@
       });
       d.listVersion = 9;
     }
+    if ((d.listVersion || 1) < 10) { // 3.19: pets per animal; old "number of pets" becomes small dogs
+      var nPets = Math.round(num(d.settings['130']));
+      if (!d.pets.length && nPets > 0) for (var pi = 0; pi < nPets; pi++) d.pets.push({ id: uid('pet'), name: '', kind: 'dog', size: 'small', food: PET_DEF.dog.small[0], water: PET_DEF.dog.small[1] });
+      delete d.settings['130']; delete d.settings['131'];
+      d.gear = d.gear.filter(function (g) { return ['g-petfood', 'g-petwaste', 'g-petcarrier'].indexOf(g.id) < 0 || g.owned; });
+      var gone10 = {}; d.trash.forEach(function (tr) { if (tr.item && tr.item.id) gone10[tr.item.id] = true; });
+      DEFAULTS.gear.forEach(function (def) {
+        if (def.since !== 10 || gone10[def.id] || find(d.gear, function (x) { return x.id === def.id; })) return;
+        d.gear.push(clone(def)); addDefCat(d, 'gear', def.cat);
+      });
+      d.listVersion = 10;
+    }
     d.proGearEnabled = !!d.proGearEnabled;
     assignColors(d);
     return d;
@@ -501,6 +520,9 @@
       case 'mylarBags': return mylarBags();
       case 'diaperBags': return diaperCount();
       case 'charger': return anyRech() ? 1 : 0;
+      case 'petFood': return petSum(g.petKind, 'food') * T().days * T().reserve;
+      case 'poopBags': return petCount('dog') * T().days * T().reserve;
+      case 'catLitter': return petCount('cat') * CAT_LITTER * T().days * T().reserve;
     }
     switch (g.basis) {
       case 'household': q = n * S('36'); break;
@@ -513,8 +535,8 @@
       case 'babyPerDay': q = n * tt.babies * tt.days; break;
       case 'women30': q = n * tt.women * tt.days / 30; break;
       case 'baby': q = n * tt.babies; break;
-      case 'pet': q = n * S('130'); break;
-      case 'petPerDay': q = n * S('130') * tt.days; break;
+      case 'pet': q = 0; break;
+      case 'petPerDay': q = 0; break;
       default: q = n;
     }
     return Math.max(0, q);
@@ -529,6 +551,14 @@
   function batteryLineFor(type, rech) {
     return find(data.gear, function (x) { return x.calc === 'batteries' && String(x.battery || '').toUpperCase() === type && !!x.rech === !!rech; });
   }
+  // Changing kind or size resets food and water to the preset for that combination.
+  function petSet(id, field, val) {
+    var p = find(data.pets, function (x) { return x.id === id; }); if (!p) return;
+    p[field] = val; p.food = PET_DEF[p.kind][p.size][0]; p.water = PET_DEF[p.kind][p.size][1];
+    save(); render();
+  }
+  function petCount(kind) { return (data.pets || []).filter(function (p) { return p.kind === kind; }).length; }
+  function petSum(kind, field) { return (data.pets || []).reduce(function (a, p) { return a + (!kind || p.kind === kind ? num(p[field]) : 0); }, 0); }
   function anyRech() { return activeGear().some(function (g) { return g.calc !== 'batteries' && usesRech(g) && num(g.cells) > 0 && gearQty(g) > 0; }); }
   function mylarBags() {
     var grams = 0;
@@ -561,9 +591,9 @@
   function water() {
     var tt = T();
     return {
-      drink: (tt.adults * S('20') + tt.babies * (S('21') + S('23'))) * tt.days * tt.reserve,
+      drink: (tt.adults * S('20') + tt.babies * (S('21') + S('23')) + petSum('', 'water')) * tt.days * tt.reserve, // pets' water counts as drinking water
       household: (tt.adults * S('52') + tt.babies * S('53')) * tt.days * tt.reserve,
-      pets: S('130') * S('131') * tt.days * tt.reserve
+      pets: 0
     };
   }
   function cookingGasLitres() { var g = find(data.gear, function (x) { return x.calc === 'cookingGas'; }); return g && g.active ? gearQty(g) : 0; }
@@ -574,7 +604,6 @@
     var w = water(), h = heating(), lines = [];
     lines.push({ id: 'water-drink', name: t('sys.drinkWater'), qty: ceil(w.drink), unit: t('unit.litres'), packSize: 1, pack: ceil(w.drink) });
     lines.push({ id: 'water-household', name: t('sys.householdWater'), qty: ceil(w.household), unit: t('unit.litres'), packSize: 1, pack: ceil(w.household) });
-    if (w.pets > 0) lines.push({ id: 'water-pets', name: t('sys.petWater'), qty: ceil(w.pets), unit: t('unit.litres'), packSize: 1, pack: ceil(w.pets) });
     if (h.on && h.litres > 0) lines.push({ id: 'gas-heating', name: t('sys.heatingGas'), qty: h.litres, unit: t('unit.litresGas'), packSize: 1, pack: ceil(h.litres) });
     var covered = {};
     activeGear().forEach(function (g) { if (g.calc === 'batteries') covered[String(g.battery).toUpperCase()] = true; });
@@ -814,8 +843,8 @@
 
   // ---------------------------------------------------------------- item lists
   function isBabyItem(x) { return !!x.baby || x.basis === 'babyPerDay' || x.basis === 'baby' || x.cat === 'babies' || x.cat === 'baby-food' || x.cat === 'babies-and-children'; }
-  function isPetItem(x) { return x.cat === 'pets' || x.basis === 'pet' || x.basis === 'petPerDay'; }
-  function babyHidden(x) { return (S('8') <= 0 && isBabyItem(x)) || (S('130') <= 0 && isPetItem(x)) || (x.calc === 'charger' && !anyRech()) || (x.calc === 'batteries' && gearCalc(x).qty <= 0); }
+  function isPetItem(x) { return x.cat === 'pets' || x.basis === 'pet' || x.basis === 'petPerDay' || !!x.petKind; }
+  function babyHidden(x) { return (S('8') <= 0 && isBabyItem(x)) || (isPetItem(x) && (!(data.pets || []).length || (x.calc && gearCalc(x).qty <= 0))) || (x.calc === 'charger' && !anyRech()) || (x.calc === 'batteries' && gearCalc(x).qty <= 0); }
   function pageItemsAll() {
     if (typeOf(page) === 'food') return data.food;
     return data.gear.filter(function (g) { return g.group === page && proVisible(g); });
@@ -863,7 +892,7 @@
     filters += '<select data-act="viewSort" aria-label="' + esc(t('filter.sort')) + '">' + sorts.map(function (s) { return '<option value="' + s[0] + '"' + (view.sort === s[0] ? ' selected' : '') + '>' + esc(t(s[1])) + '</option>'; }).join('') + '</select>';
     filters += '<label class="checkline"><input type="checkbox" data-act="viewActive"' + (view.activeOnly ? ' checked' : '') + '> ' + esc(t('filter.activeOnly')) + '</label>';
     var hiddenBaby = pageItemsAll().filter(function (x) { return S('8') <= 0 && isBabyItem(x); }).length;
-    var hiddenPet = pageItemsAll().filter(function (x) { return S('130') <= 0 && isPetItem(x) && !(S('8') <= 0 && isBabyItem(x)); }).length;
+    var hiddenPet = pageItemsAll().filter(function (x) { return !(data.pets || []).length && isPetItem(x) && !(S('8') <= 0 && isBabyItem(x)); }).length;
     var activeFilters = (view.cat ? 1 : 0) + (view.period ? 1 : 0) + (view.activeOnly ? 1 : 0);
     var pro = page === 'gear' || page === 'consumables' ? '<label class="checkline pro-toggle"><input type="checkbox" data-act="toggleProGear"' + (data.proGearEnabled ? ' checked' : '') + '> ' + esc(t('pro.show')) + '</label>' : '';
     return '<section class="panel"><div class="toolbar"><div class="left">' + searchBox('viewSearch', view.search, t('search.items')) +
@@ -1156,14 +1185,30 @@
   }
 
   // ---------------------------------------------------------------- settings
-  var SETTING_GROUPS = [['set.household', ['6', '7', '8', '130', '36', '40']], ['set.periods', ['12', '13', '14', '15']], ['set.nutrition', ['20', '85', '86']],
-    ['set.baby', ['21', '22', '23']], ['set.water', ['52', '53', '131']], ['set.gear', ['38', '42', '54', '55', '56', '57', '58', '59', '60', '61']], ['set.heating', ['121', '122']]];
+  var SETTING_GROUPS = [['set.household', ['6', '7', '8', '36', '40']], ['set.periods', ['12', '13', '14', '15']], ['set.nutrition', ['20', '85', '86']],
+    ['set.baby', ['21', '22', '23']], ['set.water', ['52', '53']], ['set.gear', ['38', '42', '54', '55', '56', '57', '58', '59', '60', '61']], ['set.heating', ['121', '122']]];
+  function petsPanel() {
+    var seg = function (act, id, opts, cur) {
+      return '<div class="seg">' + opts.map(function (o) { return '<button type="button" class="' + (o === cur ? 'on' : '') + '" data-act="' + act + '" data-id="' + esc(id) + '" data-val="' + o + '">' + esc(t('pet.' + o)) + '</button>'; }).join('') + '</div>';
+    };
+    var cards = data.pets.map(function (p) {
+      var ico = p.kind === 'cat' ? '🐈' : p.kind === 'dog' ? '🐕' : '🐾';
+      return '<div class="petcard"><div class="pettop"><span class="petico">' + ico + '</span><input class="petname" data-act="petField" data-field="name" data-id="' + esc(p.id) + '" value="' + esc(p.name) + '" placeholder="' + esc(t('pet.namePh')) + '">' +
+        '<button type="button" class="btn danger tiny" data-act="petDel" data-id="' + esc(p.id) + '">' + esc(t('btn.delete')) + '</button></div>' +
+        seg('petKind', p.id, ['cat', 'dog', 'other'], p.kind) + seg('petSize', p.id, ['small', 'large'], p.size) +
+        '<div class="petrow"><label>' + esc(t('pet.food')) + '<span><input type="number" step="any" min="0" inputmode="decimal" data-act="petField" data-field="food" data-id="' + esc(p.id) + '" value="' + esc(p.food) + '"> g</span></label>' +
+        '<label>' + esc(t('pet.water')) + '<span><input type="number" step="any" min="0" inputmode="decimal" data-act="petField" data-field="water" data-id="' + esc(p.id) + '" value="' + esc(p.water) + '"> L</span></label></div></div>';
+    }).join('');
+    return '<section class="panel" id="petsPanel"><h3>' + esc(t('pet.title')) + '</h3><p class="muted">' + esc(t('pet.help')) + '</p><div class="pets">' + cards +
+      '<button type="button" class="petadd" data-act="petAdd">+ ' + esc(t('pet.add')) + '</button></div></section>';
+  }
   function settingsHtml() {
     var tt = T();
     var html = '<div class="notice">' + t('set.notice') + '</div>';
     html += '<div class="actions" style="margin-bottom:18px"><button type="button" class="btn light" data-act="rerunSetup">⚙ ' + esc(t('set.rerunSetup')) + '</button></div>';
     html += '<section class="panel"><h3>' + esc(t('set.calTitle')) + '</h3><p>' + esc(t('set.calText')) + '</p><p><b>' + esc(t('set.calTotal', { kcal: nfmt(tt.kcalDay) })) + '</b></p></section>';
-    SETTING_GROUPS.forEach(function (gr) {
+    SETTING_GROUPS.forEach(function (gr, gi) {
+      if (gi === 1) html += petsPanel();
       html += '<section class="panel"><h3>' + esc(t(gr[0])) + '</h3>' + (gr[0] === 'set.heating' ? '<p class="muted">' + esc(t('set.heatingHelp')) + '</p>' : '') + '<div class="fields">' + gr[1].map(function (k) {
         var guide = I18N[lang]['guide.' + k], def = DEFAULTS.settings[k];
         return '<div class="field"><label>' + esc(t('s.' + k)) + ' <span class="muted">(' + esc(t('u.' + k)) + ')</span>' + (guide ? ' <span class="info" title="' + esc(t('guideSrc.' + k)) + '">ⓘ</span>' : '') + '</label>' +
@@ -1355,7 +1400,7 @@
   }
 
   // ---------------------------------------------------------------- start screen (first visit)
-  var SETUP_KEYS = ['6', '7', '8', '130', '12', '13', '14'];
+  var SETUP_KEYS = ['6', '7', '8', '12', '13', '14'];
   function setupValues() {
     var f = byId('setupForm'), v = {};
     SETUP_KEYS.forEach(function (k) { v[k] = f ? num(f.elements['s' + k].value) : S(k); });
@@ -1369,7 +1414,7 @@
     };
     openModal('<h3>' + esc(t('setup.title')) + '</h3><p class="muted" style="font-size:14px;line-height:1.5">' + esc(t('setup.text')) + '</p>' +
       '<div class="setup-lang">' + ['nl', 'en'].map(function (l) { return '<button type="button" class="btn ' + (lang === l ? '' : 'light') + '" data-act="setupLang" data-id="' + l + '">' + (l === 'nl' ? FLAG_NL + ' Nederlands' : FLAG_EN + ' English') + '</button>'; }).join('') + '</div>' +
-      '<form id="setupForm"><h4>' + esc(t('setup.household')) + '</h4><div class="fields">' + stepper('6') + stepper('7') + stepper('8') + stepper('130') + '</div>' +
+      '<form id="setupForm"><h4>' + esc(t('setup.household')) + '</h4><div class="fields">' + stepper('6') + stepper('7') + stepper('8') + '</div>' +
       '<h4>' + esc(t('setup.days')) + '</h4><div class="fields">' + stepper('12') + stepper('13') + stepper('14') + '</div><small class="muted">' + esc(t('setup.daysHelp')) + '</small>' +
       '<div class="modalfooter"><button type="button" class="btn light" data-act="skipSetup">' + esc(t('setup.skip')) + '</button><button type="submit" class="btn">' + esc(t('setup.start')) + ' →</button></div></form>');
   }
@@ -1406,6 +1451,10 @@
     deleteFromModal: function (el) { var ty = el.getAttribute('data-type'), id = el.getAttribute('data-id'); closeModal(); deleteItem(ty, id); },
     duplicate: function (el) { duplicateItem(el.getAttribute('data-type'), el.getAttribute('data-id')); },
     closeModal: closeModal,
+    petAdd: function () { data.pets.push({ id: uid('pet'), name: '', kind: 'dog', size: 'small', food: PET_DEF.dog.small[0], water: PET_DEF.dog.small[1] }); save(); render(); },
+    petDel: function (el) { data.pets = data.pets.filter(function (p) { return p.id !== el.getAttribute('data-id'); }); save(); render(); },
+    petKind: function (el) { petSet(el.getAttribute('data-id'), 'kind', el.getAttribute('data-val')); },
+    petSize: function (el) { petSet(el.getAttribute('data-id'), 'size', el.getAttribute('data-val')); },
     setRech: function (el) {
       var ty = el.getAttribute('data-bat'), on = el.getAttribute('data-val') === '1';
       data.gear.forEach(function (g) { if (g.calc !== 'batteries' && String(g.battery || '').toUpperCase() === ty) g.rech = on; });
@@ -1490,6 +1539,10 @@
     else if (act === 'viewPeriod') { view.period = el.value; render(); }
     else if (act === 'viewSort') { view.sort = el.value; refreshTable(); }
     else if (act === 'viewActive') { view.activeOnly = el.checked; render(); }
+    else if (act === 'petField') {
+      var pp = find(data.pets, function (x) { return x.id === el.getAttribute('data-id'); }), pf = el.getAttribute('data-field');
+      if (pp) { pp[pf] = pf === 'name' ? String(el.value).trim() : Math.max(0, num(el.value)); save(); if (pf !== 'name') render(); }
+    }
     else if (act === 'hideDonateAsk') storeSet(DONATEASKKEY, el.checked ? '0' : '1');
     else if (act === 'toggleProGear') { data.proGearEnabled = el.checked; if (!el.checked && view.sort === 'pro') view.sort = 'category'; save(); render(); }
     else if (act === 'own') { var x = find(data[el.getAttribute('data-type')], function (y) { return y.id === el.getAttribute('data-id'); }); if (x) { x.owned = el.checked; save(); var tr = el.closest ? el.closest('tr') : null; if (tr) tr.classList.toggle('owned', el.checked); if (el.parentNode && el.parentNode.classList) el.parentNode.classList.toggle('on', el.checked); } }

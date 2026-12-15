@@ -383,3 +383,19 @@ tr.period-gap td{height:30px;padding:0;border:0;background:none}
 .shop-period+.shop-period{margin-top:28px}
 @media print{.hbtn{border:1px solid #555!important;width:14px;height:14px}.hbtn.on::after{font-size:10px;color:#111}}
 .linkrow{display:flex;gap:8px;align-items:center}.linkrow input{flex:1;min-width:0}
+/* 3.19: pets per animal */
+.pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px}
+.petcard{border:1px solid #dfe4e9;border-radius:12px;padding:12px;background:#fff}
+.pettop{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.petico{width:34px;height:34px;border-radius:50%;background:#f1f5f2;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 auto}
+.petname{flex:1;min-width:0}
+.seg{display:flex;border:1px solid #cfd6dc;border-radius:9px;overflow:hidden;margin-bottom:8px}
+.seg button{flex:1;border:0;border-right:1px solid #cfd6dc;background:#fff;padding:7px 4px;font:inherit;font-size:13px;color:#4b5b69;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:#1c2937;color:#fff;font-weight:600}
+.petrow{display:flex;gap:10px}
+.petrow label{flex:1;font-size:12px;color:#5d6b77}
+.petrow label span{display:flex;align-items:center;gap:5px;margin-top:3px;color:#1c2937;font-size:13px}
+.petrow input{width:100%;min-width:0}
+.petadd{border:1.5px dashed #b9c3cc;border-radius:12px;background:none;min-height:150px;font:inherit;color:#4b5b69;cursor:pointer}
+.petadd:hover{border-color:#1D9E75;color:#0F6E56}

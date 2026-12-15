@@ -367,6 +367,16 @@ chg9('g-charger', 'note', L('Verschijnt zodra een apparaat oplaadbare batterijen
 [['g95r', 'AA', 4], ['g96r', 'AAA', 4], ['g97r', 'C', 2], ['g98r', 'D', 2]].forEach(([id, ty, pack]) => gear.push({ id, active: true, owned: false, group: 'consumables', cat: 'power-and-energy', since: 9,
   calc: 'batteries', rech: true, name: L('Oplaadbare batterijen ' + ty + ' (NiMH)', 'Rechargeable batteries ' + ty + ' (NiMH)'), kind: 'consumable', basis: 'manual', norm: 0,
   unit: L('stuks', 'pcs'), pack, battery: ty, cells: 0, link: '', proGear: false, note: RECHNOTE }));
+// ---------- 3.19: pets per animal (cat / dog / other, small / large) ----------
+gear = gear.filter(g => !['g-petfood', 'g-petwaste', 'g-petcarrier'].includes(g.id));
+const PETNOTE = L('Automatisch uit Instellingen → Huisdieren (per dier, met de reserve).', 'Automatic from Settings → Pets (per animal, including the reserve).');
+[['g-dogfood', 'Hondenvoer (droog)', 'Dog food (dry)', 'dog', 'g', 3000],
+ ['g-catfood', 'Kattenvoer (droog)', 'Cat food (dry)', 'cat', 'g', 2000],
+ ['g-otherfood', 'Voer overige huisdieren', 'Food for other pets', 'other', 'g', 1000],
+ ['g-poopbags', 'Poepzakjes', 'Poop bags', 'dog', ['zakjes', 'bags'], 50],
+ ['g-catlitter', 'Kattenbakvulling', 'Cat litter', 'cat', 'kg', 10]].forEach(([id, nl, en, kind, unit, pack]) => gear.push({ id, active: true, owned: false, group: 'consumables', cat: 'pets', since: 10,
+  calc: id === 'g-poopbags' ? 'poopBags' : id === 'g-catlitter' ? 'catLitter' : 'petFood', petKind: kind, name: L(nl, en), kind: 'consumable', basis: 'manual', norm: 0,
+  unit: Array.isArray(unit) ? L(unit[0], unit[1]) : unit, pack, battery: '', cells: 0, link: '', proGear: false, note: PETNOTE }));
 const FOOD_CATS = [
   ['breakfast-spreads', 'Ontbijt & beleg', 'Breakfast & spreads', 'f5 f6 f7 f8 f9 f10 f11 f33 f-coffee'],
   ['grains-v2', 'Rijst, pasta & granen', 'Rice, pasta & grains', 'f16 f17 f12 f18 f40 f42 f-wheat'],
@@ -415,7 +425,7 @@ leg.removedCat = {}; ['food', 'gear'].forEach(type => OLD[type].forEach(x => { i
 fs.writeFileSync(legPath, JSON.stringify(leg));
 
 // ---------- settings ----------
-const settings = Object.assign({}, en.settings, { '121': 0, '122': 0, '12': 7, '13': 7, '130': 0, '131': 0.5, '85': 2500, '86': 2000, '21': 1 });
+const settings = Object.assign({}, en.settings, { '121': 0, '122': 0, '12': 7, '13': 7, '85': 2500, '86': 2000, '21': 1 });
 
 // ---------- emergency plan seeds ----------
 const PLAN = [
@@ -458,7 +468,7 @@ const contacts = CONTACTS.map((a, i) => ({ id: 'c' + i, name: L(a[0], a[1]), pho
 cats.food.set('other', { id: 'other', label: L('Overig', 'Other') });
 cats.gear.set('other', { id: 'other', label: L('Overig', 'Other') });
 const result = {
-  schema: 3, catVersion: 2, listVersion: 9, settings,
+  schema: 3, catVersion: 2, listVersion: 10, pets: [], settings,
   categories: { food: [...cats.food.values()], gear: [...cats.gear.values()] },
   food, gear, planning, contacts, iceContact: { name: '', phone: '' },
   specialOwned: {}, trash: [], proGearEnabled: false
