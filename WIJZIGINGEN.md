@@ -1,7 +1,7 @@
 # PrepPlanner — wat is er veranderd
 
 ## 3.8.1
-- Kortere link: de website opent nu op https://kayrpgear.github.io/prepplanner/ zonder "/PrepPlanner.html". Oude links en beginschermicoontjes blijven werken en tonen ook het korte adres.
+- Kortere link: de website opent nu op https://kayrpgear.github.io/PrepPlanner/ zonder "/PrepPlanner.html". Oude links en beginschermicoontjes blijven werken en tonen ook het korte adres.
 
 ## 3.8
 - Pro Gear aanzetten houdt de categoriekopjes; Pro-items staan onderaan in hun categorie. "Sorteer: Pro Gear bovenaan" toont een blok Pro Gear en een blok Gewone uitrusting, elk per categorie.
