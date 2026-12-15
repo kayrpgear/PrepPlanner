@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.21';
+  var VERSION = '3.22';
   var LIST_VERSION = 10; // version of the default list; see STEPS in normalize()
   // Pet presets per kind and size: [food g/day, water L/day]; cat litter in kg per cat per day.
   var PET_DEF = { cat: { small: [50, 0.2], large: [80, 0.3] }, dog: { small: [180, 0.6], large: [450, 1.5] }, other: { small: [50, 0.2], large: [80, 0.3] } }, CAT_LITTER = 0.25;
@@ -14,6 +14,7 @@
     WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort', SETUPKEY = 'prepplanner3_setup_done', DONATEASKKEY = 'prepplanner3_donate_ask', THEMEKEY = 'prepplanner3_theme';
   var OLD_KEYS = ['prepplanner_project_en_v1_1', 'noodvoorraad_project_v2', 'prepplanner_legacy_en_1', 'noodvoorraad_v15_proto_1'];
   var BTC_ADDR = 'bc1qs8d6mhplwzv8szsrhllatgjqgh8yg34qfqh7q9';
+  var DONATE_URL = 'https://donate.stripe.com/cNi4gz4O6dqu4uqeYdcZa01'; // Stripe Payment Link (iDEAL | Wero, card, Apple Pay)
   var PALETTE = [['#FAEEDA', '#633806', '#BA7517'], ['#E1F5EE', '#085041', '#1D9E75'], ['#FBEAF0', '#72243E', '#D4537E'], ['#E6F1FB', '#0C447C', '#378ADD'],
     ['#FAECE7', '#712B13', '#D85A30'], ['#EEEDFE', '#3C3489', '#7F77DD'], ['#EAF3DE', '#27500A', '#639922'], ['#FCEBEB', '#791F1F', '#E24B4A'], ['#EFEFEF', '#444444', '#878787']];
 
@@ -654,7 +655,7 @@
     ob.hidden = !showOffline;
     ob.innerHTML = '<span class="offline-icon" aria-hidden="true">⇩</span><span class="offline-text"><strong>' + esc(t('offline.btn')) + '</strong><small>' + esc(t('offline.sub')) + '</small></span>';
     ob.title = t('offline.tip'); ob.setAttribute('aria-label', t('offline.btn') + ' – ' + t('offline.sub'));
-    byId('donateBtn').innerHTML = '<span class="btc-icon" aria-hidden="true">₿</span><span class="donate-text"><strong>' + esc(t('donate.btn')) + '</strong><small>' + esc(t('donate.btnSub')) + '</small></span>';
+    byId('donateBtn').innerHTML = '<span class="dn-heart" aria-hidden="true">♥</span><span class="donate-text"><strong>' + esc(t('donate.btn')) + '</strong><small>' + esc(t('donate.btnSub')) + '</small></span>';
     byId('donateBtn').setAttribute('aria-label', t('donate.btn'));
     byId('footInfo').innerHTML = '<div class="credit"><span>' + esc(t('foot.version', { v: VERSION })) + '</span><span>' + esc(t('foot.by')) + '</span></div>';
     byId('mobileFoot').innerHTML = '<span>' + esc(t('foot.version', { v: VERSION })) + '</span><span>' + esc(t('foot.by')) + '</span>';
@@ -1248,7 +1249,7 @@
     var ask = storeGet(DONATEASKKEY) !== '0';
     openModal('<div class="saved-pop"><h3>✅ ' + esc(t('saved.title')) + '</h3><p>' + esc(t('saved.text')) + '</p>' +
       (ask ? '<div class="saved-ask"><p><b>' + esc(t('saved.askTitle')) + '</b></p><p>' + esc(t('saved.ask')) + '</p></div>' : '') +
-      '<div class="actions">' + (ask ? '<button type="button" class="btn" data-act="donate">₿ ' + esc(t('donate.btn')) + '</button>' : '') +
+      '<div class="actions">' + (ask ? '<button type="button" class="btn" data-act="donate">♥ ' + esc(t('donate.btn')) + '</button>' : '') +
       '<button type="button" class="btn light" data-act="closeModal">' + esc(t('btn.close')) + '</button></div>' +
       (ask ? '<label class="checkline small muted"><input type="checkbox" data-act="hideDonateAsk"> ' + esc(t('saved.hideAsk')) + '</label>' : '') + '</div>');
   }
@@ -1410,10 +1411,22 @@
   }
 
   // ---------------------------------------------------------------- donation
+  // Two choice tiles (iDEAL via Stripe / Bitcoin); the panel below shows only the chosen option.
+  var donateTab = 'ideal';
   function donate() {
-    openModal('<h3>' + esc(t('donate.title')) + '</h3><p>' + esc(t('donate.text')) + '</p><p><b>BTC (Bitcoin mainnet)</b></p><p class="btc">' + BTC_ADDR + '</p>' +
-      '<div class="actions"><button type="button" class="btn" data-act="copyBtc">' + esc(t('donate.copy')) + '</button><a class="btn light" href="bitcoin:' + BTC_ADDR + '" target="_blank" rel="noopener noreferrer">' + esc(t('donate.wallet')) + ' ↗</a></div>' +
-      '<p class="muted">' + esc(t('donate.scan')) + '</p><img class="qr" src="' + byId('pp-qr').getAttribute('data-src') + '" width="190" height="190" alt="' + esc(t('donate.qrAlt')) + '">' +
+    var tile = function (id, icon, title, sub) {
+      return '<button type="button" class="dn-tile' + (donateTab === id ? ' on' : '') + '" data-act="donateTab" data-id="' + id + '" aria-pressed="' + (donateTab === id) + '">' +
+        '<span class="dn-ico dn-' + id + '" aria-hidden="true">' + icon + '</span><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></button>';
+    };
+    var panel = donateTab === 'btc'
+      ? '<div class="dn-main"><p class="btc">' + BTC_ADDR + '</p><div class="dn-row"><button type="button" class="btn" data-act="copyBtc">' + esc(t('donate.copy')) + '</button>' +
+        '<a class="btn light" href="bitcoin:' + BTC_ADDR + '" target="_blank" rel="noopener noreferrer">' + esc(t('donate.wallet')) + ' ↗</a></div><p class="muted small dn-note">' + esc(t('donate.btcNote')) + '</p></div>' +
+        '<div class="dn-qr"><img class="qr" src="' + byId('pp-qr').getAttribute('data-src') + '" width="120" height="120" alt="' + esc(t('donate.qrAlt')) + '"><small class="muted">' + esc(t('donate.scanWallet')) + '</small></div>'
+      : '<div class="dn-main"><p class="muted dn-note">' + esc(t('donate.idealNote')) + '</p><a class="btn dn-btn" href="' + DONATE_URL + '" target="_blank" rel="noopener noreferrer">' + esc(t('donate.go')) + ' ↗</a></div>' +
+        '<div class="dn-qr"><img class="qr" src="' + byId('pp-qr-ideal').getAttribute('data-src') + '" width="120" height="120" alt="' + esc(t('donate.qrIdealAlt')) + '"><small class="muted">' + esc(t('donate.scanPhone')) + '</small></div>';
+    openModal('<h3>' + esc(t('donate.title')) + '</h3><p>' + esc(t('donate.text')) + '</p>' +
+      '<div class="dn-pick">' + tile('ideal', '€', t('donate.ideal'), t('donate.idealSub')) + tile('btc', '₿', t('donate.btc'), t('donate.btcSub')) + '</div>' +
+      '<div class="dn-panel">' + panel + '</div>' +
       '<div class="modalfooter"><button type="button" class="btn light" data-act="closeModal">' + esc(t('btn.close')) + '</button></div>');
   }
   function copyText(text) {
@@ -1427,7 +1440,7 @@
   var CLICK = {
     nav: function (el) { navigate(el.getAttribute('data-id')); },
     lang: function (el) { lang = el.getAttribute('data-id'); storeSet(LANGKEY, lang); render(); },
-    donate: donate,
+    donate: function () { donateTab = 'ideal'; donate(); },
     closeWelcome: function () { storeSet(WELCOMEKEY, '1'); var w = byId('welcome'); if (w) w.parentNode.removeChild(w); },
     openProject: function () { byId('projectFile').click(); },
     saveProject: saveProject,
@@ -1490,7 +1503,8 @@
     deleteForever: function (el) { if (!confirm(t('confirm.deleteForever'))) return; data.trash.splice(Number(el.getAttribute('data-i')), 1); save(); render(); },
     reset: function () { if (!confirm(t('confirm.reset'))) return; data = normalize(clone(DEFAULTS)); save(); render(); },
     publish: publishDefaults,
-    copyBtc: function () { copyText(BTC_ADDR); }
+    copyBtc: function () { copyText(BTC_ADDR); },
+    donateTab: function (el) { donateTab = el.getAttribute('data-id'); donate(); }
   };
   document.addEventListener('click', function (e) {
     if (e.target === byId('modal')) { closeModal(); return; }

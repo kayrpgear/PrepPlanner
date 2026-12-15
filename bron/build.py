@@ -13,6 +13,7 @@ dark='\n'.join(open(W+f,encoding='utf-8').read() for f in ['dark.generated.css',
 css=open(W+'styles.css',encoding='utf-8').read()+'\n/* dark theme: screen only, printing stays light */\n@media screen{\n'+dark+'}\n'
 tpl=open(W+'template.html',encoding='utf-8').read()
 qr=open(W+'qr.txt').read()
+qrideal=open(W+'qr_ideal.txt').read()
 # 1) i18n parity
 r=subprocess.run(['node','-e','global.window={};require(process.argv[1]);const d=window.PP_I18N;const a=Object.keys(d.nl),b=Object.keys(d.en);console.log(JSON.stringify({onlyNl:a.filter(k=>!(k in d.en)),onlyEn:b.filter(k=>!(k in d.nl)),n:a.length}))',W+'i18n.js'],capture_output=True,text=True)
 par=json.loads(r.stdout); print('i18n keys',par['n'])
@@ -28,7 +29,7 @@ for name,src in [('app',app),('i18n',i18n)]:
 print('ES2017 syntax ok')
 js_units='window.PP_UNITS='+json.dumps(units,ensure_ascii=False)+';\n'
 def safe(o): return json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
-html=tpl.replace('/*@@CSS@@*/',css).replace('@@QR@@',qr).replace('@@DATA@@',safe(data)).replace('@@LEGACY@@',safe(legacy))
+html=tpl.replace('/*@@CSS@@*/',css).replace('@@QRIDEAL@@',qrideal).replace('@@QR@@',qr).replace('@@DATA@@',safe(data)).replace('@@LEGACY@@',safe(legacy))
 html=html.replace('/*@@I18N@@*/',(i18n+js_units).replace('</script','<\\/script')).replace('/*@@APP@@*/',app.replace('</script','<\\/script'))
 assert '@@' not in html
 open(out+'/PrepPlanner.html','w',encoding='utf-8').write(html)

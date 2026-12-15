@@ -1,5 +1,10 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.22 — doneren via iDEAL of Bitcoin
+- "Steun de maker" heeft een groen hartje en opent een venster met twee keuzes: iDEAL (ook kaart en Apple Pay, via Stripe, vanaf € 1) of Bitcoin.
+- iDEAL: één knop "Doneer" naar de betaalpagina, op pc/iPad met een QR-code om met je telefoon te betalen. Bitcoin: adres, kopiëren, open in wallet en QR-code.
+- Beide QR-codes zitten in de app zelf (werkt ook offline). De Stripe-link staat in app.js als DONATE_URL, de QR in qr_ideal.txt.
+
 ## 3.21 — dark mode en compacte boodschappenlijst
 - Dark mode: volgt automatisch het thema van je apparaat (ook live als dat 's avonds omschakelt). Met de knop naast NL/EN kies je Automatisch → Licht → Donker; de keuze wordt onthouden. Printen blijft altijd licht.
 - Boodschappenlijst printen/PDF: twee kolommen, één regel per product met wat je koopt, kleine categoriekopjes. Met de standaardlijst 2 A4 in plaats van 6.

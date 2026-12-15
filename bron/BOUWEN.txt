@@ -33,3 +33,9 @@ Dark mode:
   styles.css is het lichte thema. tools/make_dark.py maakt daaruit dark.generated.css
   (draait automatisch bij build.py). Kleine handmatige aanpassingen staan in dark.css.
   Beide worden alleen op het scherm gebruikt (@media screen); printen blijft licht.
+
+
+Donatie (3.22)
+- DONATE_URL in app.js = Stripe Payment Link. Archiveer het tarief van die link niet in Stripe, anders wordt de link gedeactiveerd.
+- qr_ideal.txt = QR-code (SVG data-URI) van DONATE_URL; build.py zet hem in template.html (@@QRIDEAL@@). Nieuwe link? Maak de QR opnieuw (python qrcode, SvgPathFillImage, border 2).
+- qr.txt = QR-code van het Bitcoin-adres (@@QR@@).

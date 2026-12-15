@@ -27,8 +27,8 @@ nav button:hover,nav button.on{background:#293c52;color:#fff}
 .offline-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:50%;background:#2f6f80;color:#fff;font-size:17px;font-weight:700}
 .offline-text strong{display:block;font-size:12px;color:#fff}
 .offline-text small{display:block;font-size:10px;color:#b9c9d6;margin-top:2px}
-.donate:hover{background:#304a62;border-color:#f7931a}
-.btc-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;background:#f7931a;color:#fff;border-radius:50%;font-size:22px;font-weight:700;font-family:Arial,sans-serif}
+.donate:hover{background:#304a62;border-color:#2fb36f}
+.dn-heart{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;background:#1a9d5a;color:#fff;border-radius:50%;font-size:17px;line-height:1;font-family:Arial,sans-serif}
 .donate-text strong{display:block;color:#fff;font-size:12px}
 .donate-text small{display:block;font-size:10px;color:#c0cddd;margin-top:2px}
 .foot{font-size:11px;color:#a9baca;line-height:1.6;padding:0 4px}
@@ -247,6 +247,27 @@ body.modal-open{overflow:hidden}
 .saved-pop .checkline{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px}
 .btc{overflow-wrap:anywhere;background:#f1f4f7;padding:12px;border-radius:8px;font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
 .qr{display:block;margin:6px 0}
+/* donation window: two choice tiles + one panel */
+.dn-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+.dn-tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border:1.5px solid #d8e0e8;border-radius:12px;background:#fff;color:inherit;font:inherit;cursor:pointer;text-align:center}
+.dn-tile:hover{border-color:#9fb0c2}
+.dn-tile b{font-size:16px}
+.dn-tile small{color:#6b7785;font-size:12px}
+.dn-tile.on{border-color:#1f3a56;box-shadow:0 0 0 2px rgba(31,58,86,.14);background:#f6f9fc}
+.dn-ico{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:700;font-size:17px;font-family:Arial,sans-serif}
+.dn-ico.dn-ideal{background:#1a9d5a}
+.dn-ico.dn-btc{background:#f7931a}
+.dn-panel{display:flex;gap:16px;align-items:center;border:1px solid #d8e0e8;border-radius:12px;padding:14px 16px}
+.dn-main{flex:1;min-width:0}
+.dn-main .btc{margin:0 0 10px}
+.dn-note{margin:0 0 12px}
+.dn-main .dn-row+.dn-note{margin:10px 0 0}
+.dn-row{display:flex;flex-wrap:wrap;gap:8px}
+.dn-btn{display:block;text-align:center;font-size:16px;padding:11px 18px;text-decoration:none}
+.dn-qr{flex:none;text-align:center}
+.dn-qr .qr{margin:0 auto 4px;border-radius:4px}
+.dn-qr small{font-size:11px}
+@media(max-width:600px){.dn-qr{display:none}}
 
 /* ---------- preview / no-script message ---------- */
 #boot-message{max-width:640px;margin:40px auto;padding:24px;border:2px solid #e2b56b;border-radius:14px;background:#fffaf1;color:#4a3a1c;font-size:15px;line-height:1.55}
@@ -267,7 +288,7 @@ body.modal-open{overflow:hidden}
   .offline-btn{padding:4px 5px}
   .offline-btn .offline-text{display:none}
   .offline-icon{width:26px;height:26px;font-size:15px}
-  .btc-icon{width:26px;height:26px;font-size:18px}
+  .dn-heart{width:26px;height:26px;font-size:14px}
   nav{order:3;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
   nav button{margin:0;padding:8px 6px;text-align:center;background:#1e3148;min-height:40px}
   nav button .navtitle{justify-content:center;font-size:12px}

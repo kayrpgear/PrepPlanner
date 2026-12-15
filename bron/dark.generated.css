@@ -72,6 +72,11 @@ html[data-theme="dark"] .pro-box{background:#2b3643;border:1px solid #394759;col
 html[data-theme="dark"] .rechbox{background:#2b3642;border:1px solid #384856}
 html[data-theme="dark"] .saved-ask{background:#2c3641}
 html[data-theme="dark"] .btc{background:#1f2a38}
+html[data-theme="dark"] .dn-tile{border:1.5px solid #384758;background:#172331}
+html[data-theme="dark"] .dn-tile:hover{border-color:#344455}
+html[data-theme="dark"] .dn-tile small{color:#a2aab4}
+html[data-theme="dark"] .dn-tile.on{background:#2b3643}
+html[data-theme="dark"] .dn-panel{border:1px solid #384758}
 html[data-theme="dark"] #boot-message{background:#2c3642;color:#e6d7bc}
 @media (max-width:1099px){
   html[data-theme="dark"] .namebtn{color:#a5d6e5}
