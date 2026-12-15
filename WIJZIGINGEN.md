@@ -1,5 +1,9 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.10
+- Babymelk: 1 liter bereide melk per baby per dag (was 0,75). Dat is het maximum volgens La Leche League (100–150 ml per kg lichaamsgewicht per dag), zodat je nooit te weinig hebt. Bereiding: 6 schepjes op 180 ml water ≈ 200 ml (135 g poeder per liter). Poeder, drinkwater en kant-en-klare flesjes rekenen automatisch mee.
+- "Uitgelekt" is uit de productnamen gehaald. Gewichten van blikken zijn altijd uitlekgewicht (zonder vocht); dat staat in de uitleg bij de caloriecontrole.
+
 ## 3.9 — rekenregels nagelopen
 - Calorieën: de "kcal-referentie (rekeneenheid)" is uit Instellingen gehaald (vaste interne waarde). Instellingen toont nu gewoon: "Je huishouden heeft X kcal per dag nodig."
 - Luierzakjes rekenen automatisch mee met de luiers (1 zakje per luier).

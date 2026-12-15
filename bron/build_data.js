@@ -332,6 +332,11 @@ set6('g86', { basis: 'adult', norm: 5 });
 ['g21', 'g22', 'g30', 'g10', 'g-bandana', 'v26gear5', 'v26gear6', 'v26gear13', 'g5'].forEach(id => chg6(id, 'basis', 'adult'));
 set6('g84', { basis: 'person', note: L('Een gewoon volgelaatsmasker past niet op een baby of peuter: koop daarvoor een speciale beschermkap of babybeschermtas met filter. Let op pasvorm, filteraansluiting en certificering.', 'A regular full-face mask does not fit a baby or toddler: buy a special protective hood or baby bag with filter for them. Check fit, filter thread and certification.') });
 set6('g46', { norm: 1 });
+// ---------- 3.10: names without "drained"; quantities are always drained weight ----------
+const CH7 = [];
+[['f14', 'Tonijn in blik', 'Canned tuna'], ['f21', 'Maïs uit blik', 'Canned corn'], ['f22', 'Bonen, linzen & kikkererwten in blik', 'Canned beans, lentils & chickpeas'], ['f24', 'Fruit in blik', 'Canned fruit']].forEach(([id, nl, en]) => {
+  const f = food.find(x => x.id === id); CH7.push(['food', id, 'name', JSON.parse(JSON.stringify(f.name))]); f.name = L(nl, en);
+});
 const FOOD_CATS = [
   ['breakfast-spreads', 'Ontbijt & beleg', 'Breakfast & spreads', 'f5 f6 f7 f8 f9 f10 f11 f33 f-coffee'],
   ['grains-v2', 'Rijst, pasta & granen', 'Rice, pasta & grains', 'f16 f17 f12 f18 f40 f42 f-wheat'],
@@ -375,12 +380,12 @@ const v34 = { food: {}, gear: {}, cats: { food: {}, gear: {} } };
   OLD.categories[type].forEach(c => { v34.cats[type][c.id] = H(c.label); });
 });
 const legPath = out.replace(/default-data\.json$/, 'legacy.json');
-const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF; leg.changes5 = CH5; leg.changes6 = CH6;
+const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF; leg.changes5 = CH5; leg.changes6 = CH6; leg.changes7 = CH7;
 leg.removedCat = {}; ['food', 'gear'].forEach(type => OLD[type].forEach(x => { if (!({ food, gear })[type].some(y => y.id === x.id)) leg.removedCat[x.id] = x.cat; }));
 fs.writeFileSync(legPath, JSON.stringify(leg));
 
 // ---------- settings ----------
-const settings = Object.assign({}, en.settings, { '121': 0, '122': 0, '12': 7, '13': 7, '130': 0, '131': 0.5, '85': 2500, '86': 2000 });
+const settings = Object.assign({}, en.settings, { '121': 0, '122': 0, '12': 7, '13': 7, '130': 0, '131': 0.5, '85': 2500, '86': 2000, '21': 1 });
 
 // ---------- emergency plan seeds ----------
 const PLAN = [
@@ -423,7 +428,7 @@ const contacts = CONTACTS.map((a, i) => ({ id: 'c' + i, name: L(a[0], a[1]), pho
 cats.food.set('other', { id: 'other', label: L('Overig', 'Other') });
 cats.gear.set('other', { id: 'other', label: L('Overig', 'Other') });
 const result = {
-  schema: 3, catVersion: 2, listVersion: 6, settings,
+  schema: 3, catVersion: 2, listVersion: 7, settings,
   categories: { food: [...cats.food.values()], gear: [...cats.gear.values()] },
   food, gear, planning, contacts, iceContact: { name: '', phone: '' },
   specialOwned: {}, trash: [], proGearEnabled: false

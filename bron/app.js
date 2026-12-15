@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.9';
+  var VERSION = '3.10';
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
@@ -373,6 +373,14 @@
         addDefCat(d, c[0], x.cat);
       });
       d.listVersion = 6;
+    }
+    if ((d.listVersion || 1) < 7) { // 3.10: baby milk 1 litre/day (La Leche League max); names without "drained"
+      if (num(d.settings['21']) === 0.75) d.settings['21'] = 1;
+      (LEGACY.changes7 || []).forEach(function (c) {
+        var x = find(d[c[0]], function (y) { return y.id === c[1]; }), def = defaultItem(c[0], c[1]);
+        if (x && def && JSON.stringify(x[c[2]]) === JSON.stringify(c[3])) x[c[2]] = clone(def[c[2]]);
+      });
+      d.listVersion = 7;
     }
     d.proGearEnabled = !!d.proGearEnabled;
     assignColors(d);
