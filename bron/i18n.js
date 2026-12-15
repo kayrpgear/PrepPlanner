@@ -1,6 +1,9 @@
 /* PrepPlanner 3 — all interface text. Every key must exist in both languages (checked at build time). */
 window.PP_I18N = {
   nl: {
+    's.132': 'Soort batterijen', 'u.132': 'keuze', 'bat.choose': 'Zelf kiezen', 'bat.rech': 'Oplaadbaar (NiMH)',
+    'guide.132': 'Zelf kiezen: je ziet alleen hoeveel batterijen je nodig hebt. Oplaadbaar: AA, AAA, C en D heten “oplaadbaar” en er komt een USB-batterijlader bij.', 'guideSrc.132': '9V, CR123A en 18650 veranderen niet mee',
+    'f.calcGear.charger': 'Automatisch: 1 als je bij Instellingen “Oplaadbaar” kiest.',
     'saved.title': 'Je project is opgeslagen', 'saved.text': 'Goed bezig! Bewaar het bestand op een veilige plek, bijvoorbeeld in je cloud of op een USB-stick. Met Project openen zet je het later terug, ook in de offline versie.',
     'saved.askTitle': 'Vind je PrepPlanner handig?', 'saved.ask': 'Overweeg dan een kleine donatie. Zo kan ik de tool gratis houden en blijven verbeteren. Dank je wel! 🙏', 'saved.hideAsk': 'Donatievraag niet meer tonen',
     'f.calcGear.diaperBags': 'Automatisch: 1 zakje per luier.',
@@ -131,7 +134,7 @@ window.PP_I18N = {
     's.6': 'Mannen / jongens', 's.7': 'Vrouwen / meisjes', 's.8': 'Baby’s die melkvoeding krijgen', 's.12': 'Dagen roulerende voorraad', 's.13': 'Dagen diepe voorraad',
     's.14': 'Dagen noodrantsoenen', 's.15': 'Reserve op hoeveelheden', 's.17': 'Kcal-referentie (rekeneenheid)', 's.20': 'Drinkwater per persoon per dag',
     's.21': 'Bereide melkvoeding per baby per dag', 's.22': 'Poeder per liter bereide voeding', 's.23': 'Extra drinkwater per baby per dag', 's.36': 'Huishoudens',
-    's.38': 'Extra reserve-batterijsets', 's.40': 'Auto’s', 's.42': 'Extra filters per gasmasker', 's.52': 'Niet-drinkwater voor kattenwasjes', 's.53': 'Niet-drinkwater voor babyhygiëne',
+    's.38': 'Reservesets batterijen', 's.40': 'Auto’s', 's.42': 'Extra filters per gasmasker', 's.52': 'Niet-drinkwater voor kattenwasjes', 's.53': 'Niet-drinkwater voor babyhygiëne',
     's.54': 'Vloeibaar kampeergas per persoon', 's.55': 'Gaspatroon inhoud (netto)', 's.56': 'Aggregaat benzineverbruik', 's.57': 'Aggregaat draait per dag', 's.58': 'Inhoud benzinejerrycan',
     's.59': 'Filterelementen per waterfilter', 's.60': 'Vervangingsinterval filter', 's.61': 'Extra reserve-filtersets', 's.85': 'Man / jongen', 's.86': 'Vrouw / meisje',
     's.121': 'Gasverbruik per verwarmingstoestel', 's.122': 'Branduren verwarming per dag',
@@ -144,7 +147,7 @@ window.PP_I18N = {
     'guide.21': '1 liter bereide melk per baby per dag. Bereiding: 6 schepjes op 180 ml water ≈ 200 ml.', 'guideSrc.21': 'Maximum volgens La Leche League (100–150 ml per kg lichaamsgewicht per dag), zodat je nooit te weinig hebt',
     'guide.22': '135 gram poeder per liter; controleer altijd de verpakking.', 'guideSrc.22': 'Productspecifiek, geen algemene medische norm',
     'guide.23': '0,25 liter extra babywater per dag.', 'guideSrc.23': 'Praktische planningsaanname',
-    'guide.38': '2 extra batterijsets bovenop de sets in de apparaten.', 'guideSrc.38': 'Voorraadkeuze, geen officiële norm',
+    'guide.38': '2 reservesets bovenop de set die in de apparaten zit.', 'guideSrc.38': 'Voorraadkeuze, geen officiële norm',
     'guide.52': '3 liter niet-drinkwater voor kattenwasjes.', 'guideSrc.52': 'Praktische schatting, geen officiële norm',
     'guide.53': '2 liter extra per baby voor hygiëne.', 'guideSrc.53': 'Praktische schatting',
     'guide.54': '0,07 liter vloeibaar gas per persoon per dag.', 'guideSrc.54': 'Praktische verbruiksschatting, afhankelijk van kookgedrag',
@@ -174,6 +177,9 @@ window.PP_I18N = {
     'print.contactsIntro': 'Bewaar deze lijst op een goed bereikbare plek. Controleer de gegevens regelmatig.'
   },
   en: {
+    's.132': 'Battery type', 'u.132': 'choice', 'bat.choose': 'Choose yourself', 'bat.rech': 'Rechargeable (NiMH)',
+    'guide.132': 'Choose yourself: you only see how many batteries you need. Rechargeable: AA, AAA, C and D are named “rechargeable” and a USB battery charger is added.', 'guideSrc.132': '9V, CR123A and 18650 do not change',
+    'f.calcGear.charger': 'Automatic: 1 if you choose “Rechargeable” in Settings.',
     'saved.title': 'Your project has been saved', 'saved.text': 'Nice work! Keep the file somewhere safe, such as your cloud or a USB stick. Use Open project to restore it later, also in the offline version.',
     'saved.askTitle': 'Finding PrepPlanner useful?', 'saved.ask': 'Then consider a small donation. It helps me keep the tool free and keep improving it. Thank you! 🙏', 'saved.hideAsk': 'Don’t show the donation request again',
     'f.calcGear.diaperBags': 'Automatic: one bag per nappy.',

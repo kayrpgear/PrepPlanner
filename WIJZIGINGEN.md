@@ -1,5 +1,10 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.12
+- Batterijen: "Reservebatterijen" heet nu "Batterijen". Het getal is het totaal: 1 set in de apparaten plus de reservesets (standaard 2). De notitie legt wegwerp vs. oplaadbaar uit.
+- Nieuwe instelling "Soort batterijen" (Instellingen → Gear): Zelf kiezen (standaard) of Oplaadbaar (NiMH). Bij Oplaadbaar heten AA, AAA, C en D "Oplaadbare batterijen … (NiMH)" en komt er een USB-batterijlader bij. 9V (wegwerp aangeraden), CR123A (meestal wegwerp) en 18650 (altijd oplaadbaar) veranderen niet mee.
+- Nieuw bij Pro Gear: voedseldroger (dehydrator).
+
 ## 3.11
 - Na "Project opslaan" verschijnt een bevestiging met uitleg waar je het bestand bewaart, plus een vriendelijke, vrijblijvende donatievraag. Die kun je met één vinkje voorgoed uitzetten; de bevestiging blijft.
 

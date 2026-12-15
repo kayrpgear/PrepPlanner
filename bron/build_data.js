@@ -337,6 +337,25 @@ const CH7 = [];
 [['f14', 'Tonijn in blik', 'Canned tuna'], ['f21', 'Maïs uit blik', 'Canned corn'], ['f22', 'Bonen, linzen & kikkererwten in blik', 'Canned beans, lentils & chickpeas'], ['f24', 'Fruit in blik', 'Canned fruit']].forEach(([id, nl, en]) => {
   const f = food.find(x => x.id === id); CH7.push(['food', id, 'name', JSON.parse(JSON.stringify(f.name))]); f.name = L(nl, en);
 });
+// ---------- 3.12: batteries (disposable / rechargeable) + food dehydrator ----------
+const CH8 = [];
+const chg8 = (id, field, val) => { const x = gear.find(y => y.id === id); if (!x) throw new Error('no ' + id);
+  CH8.push(['gear', id, field, x[field] === undefined ? null : JSON.parse(JSON.stringify(x[field]))]); x[field] = val; };
+const BATNOTE = L('Totaal: 1 set in de apparaten plus de reservesets uit Instellingen (standaard 2). Wegwerp (alkaline): tot 10 jaar houdbaar en altijd klaar. Oplaadbaar (NiMH): kies “low self-discharge” (bijv. Eneloop) en laad ze elke 3–6 maanden bij.',
+  'Total: 1 set in the devices plus the spare sets from Settings (default 2). Disposable (alkaline): keeps up to 10 years and is always ready. Rechargeable (NiMH): choose “low self-discharge” (e.g. Eneloop) and top them up every 3–6 months.');
+[['g95', 'AA'], ['g96', 'AAA'], ['g97', 'C'], ['g98', 'D']].forEach(([id, ty]) => { chg8(id, 'name', L('Batterijen ' + ty, 'Batteries ' + ty)); chg8(id, 'note', BATNOTE); });
+chg8('g99', 'name', L('Batterijen 9V', 'Batteries 9V'));
+chg8('g99', 'note', L('Wegwerp aangeraden: oplaadbare 9V geven vaak maar 8,4 volt en lopen snel leeg. Voor rook- en CO-melders gebruik je een gewone 9V.', 'Disposable recommended: rechargeable 9V often give only 8.4 volts and drain quickly. Use a regular 9V for smoke and CO alarms.'));
+chg8('g100', 'name', L('Batterijen CR123A', 'Batteries CR123A'));
+chg8('g100', 'note', L('Meestal wegwerp; oplaadbare versies hebben een andere spanning en passen niet in elk apparaat.', 'Usually disposable; rechargeable versions have a different voltage and do not suit every device.'));
+chg8('g101', 'name', L('Batterijen 18650 (oplaadbaar)', 'Batteries 18650 (rechargeable)'));
+chg8('g101', 'note', L('Altijd oplaadbaar. Gebruik een geschikte lader en bewaar ze half vol.', 'Always rechargeable. Use a suitable charger and store them half charged.'));
+gear.push({ id: 'g-charger', active: true, owned: false, group: 'gear', cat: 'power-and-energy', since: 8, calc: 'charger',
+  name: L('USB-batterijlader (AA/AAA)', 'USB battery charger (AA/AAA)'), kind: 'once', basis: 'manual', norm: 0, unit: L('stuks', 'pcs'), pack: 1, battery: '', cells: 0, link: '', proGear: false,
+  note: L('Alleen nodig als je oplaadbare batterijen gebruikt (Instellingen → Soort batterijen). Laad hem op via een powerbank, powerstation of zonnepaneel.', 'Only needed if you use rechargeable batteries (Settings → Battery type). Charge it from a power bank, power station or solar panel.') });
+gear.push({ id: 'p-dehydrator', active: true, owned: false, group: 'gear', cat: 'cooking-and-food-preparation', since: 8,
+  name: L('Voedseldroger (dehydrator)', 'Food dehydrator'), kind: 'once', basis: 'household', norm: 1, unit: L('stuks', 'pcs'), pack: 1, battery: '', cells: 0, link: '', proGear: true,
+  note: L('Zelf fruit, groente, vlees en kruiden drogen. Goed gedroogd en vacuüm verpakt (met zuurstofabsorber) blijft het jarenlang goed. Werkt op stroom, dus vóór een crisis gebruiken om voorraad op te bouwen.', 'Dry your own fruit, vegetables, meat and herbs. Properly dried and vacuum-packed (with an oxygen absorber) it keeps for years. Runs on mains power, so use it before a crisis to build up stock.') });
 const FOOD_CATS = [
   ['breakfast-spreads', 'Ontbijt & beleg', 'Breakfast & spreads', 'f5 f6 f7 f8 f9 f10 f11 f33 f-coffee'],
   ['grains-v2', 'Rijst, pasta & granen', 'Rice, pasta & grains', 'f16 f17 f12 f18 f40 f42 f-wheat'],
@@ -380,12 +399,12 @@ const v34 = { food: {}, gear: {}, cats: { food: {}, gear: {} } };
   OLD.categories[type].forEach(c => { v34.cats[type][c.id] = H(c.label); });
 });
 const legPath = out.replace(/default-data\.json$/, 'legacy.json');
-const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF; leg.changes5 = CH5; leg.changes6 = CH6; leg.changes7 = CH7;
+const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF; leg.changes5 = CH5; leg.changes6 = CH6; leg.changes7 = CH7; leg.changes8 = CH8;
 leg.removedCat = {}; ['food', 'gear'].forEach(type => OLD[type].forEach(x => { if (!({ food, gear })[type].some(y => y.id === x.id)) leg.removedCat[x.id] = x.cat; }));
 fs.writeFileSync(legPath, JSON.stringify(leg));
 
 // ---------- settings ----------
-const settings = Object.assign({}, en.settings, { '121': 0, '122': 0, '12': 7, '13': 7, '130': 0, '131': 0.5, '85': 2500, '86': 2000, '21': 1 });
+const settings = Object.assign({}, en.settings, { '121': 0, '122': 0, '12': 7, '13': 7, '130': 0, '131': 0.5, '85': 2500, '86': 2000, '21': 1, '132': 0 });
 
 // ---------- emergency plan seeds ----------
 const PLAN = [
@@ -428,7 +447,7 @@ const contacts = CONTACTS.map((a, i) => ({ id: 'c' + i, name: L(a[0], a[1]), pho
 cats.food.set('other', { id: 'other', label: L('Overig', 'Other') });
 cats.gear.set('other', { id: 'other', label: L('Overig', 'Other') });
 const result = {
-  schema: 3, catVersion: 2, listVersion: 7, settings,
+  schema: 3, catVersion: 2, listVersion: 8, settings,
   categories: { food: [...cats.food.values()], gear: [...cats.gear.values()] },
   food, gear, planning, contacts, iceContact: { name: '', phone: '' },
   specialOwned: {}, trash: [], proGearEnabled: false

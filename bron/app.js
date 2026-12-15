@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.11';
+  var VERSION = '3.12';
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
@@ -382,6 +382,22 @@
       });
       d.listVersion = 7;
     }
+    if ((d.listVersion || 1) < 8) { // 3.12: battery names/notes, battery charger, food dehydrator
+      var gone8 = {}; d.trash.forEach(function (tr) { if (tr.item && tr.item.id) gone8[tr.item.id] = true; });
+      ['food', 'gear'].forEach(function (type) {
+        DEFAULTS[type].forEach(function (def) {
+          if (def.since !== 8 || gone8[def.id] || find(d[type], function (x) { return x.id === def.id; })) return;
+          d[type].push(clone(def)); addDefCat(d, type, def.cat);
+        });
+      });
+      (LEGACY.changes8 || []).forEach(function (c) {
+        var x = find(d[c[0]], function (y) { return y.id === c[1]; }), def = defaultItem(c[0], c[1]);
+        if (!x || !def) return;
+        var cur = x[c[2]] === undefined || x[c[2]] === '' ? null : x[c[2]], old = c[3] === '' ? null : c[3];
+        if (JSON.stringify(cur) === JSON.stringify(old)) x[c[2]] = clone(def[c[2]]);
+      });
+      d.listVersion = 8;
+    }
     d.proGearEnabled = !!d.proGearEnabled;
     assignColors(d);
     return d;
@@ -463,6 +479,7 @@
       case 'cash': return tt.adults * 70 + tt.babies * 30;
       case 'mylarBags': return mylarBags();
       case 'diaperBags': return diaperCount();
+      case 'charger': return S('132') > 0 ? 1 : 0;
     }
     switch (g.basis) {
       case 'household': q = n * S('36'); break;
@@ -485,6 +502,19 @@
   function diaperCount() {
     var n = find(data.gear, function (x) { return x.id === 'g72'; });
     var tt = T(); return n && n.active ? gearCalc(n).qty : tt.babies * 8 * tt.days;
+  }
+  // Settings → Battery type: 0 = choose yourself, 1 = rechargeable. AA/AAA/C/D lines follow the choice
+  // (only while they still carry one of the two standard names).
+  var RECH_TYPES = ['AA', 'AAA', 'C', 'D'];
+  function batteryNames(d) {
+    var rech = num(d.settings['132']) > 0;
+    d.gear.forEach(function (g) {
+      var ty = String(g.battery || '').toUpperCase();
+      if (g.calc !== 'batteries' || RECH_TYPES.indexOf(ty) < 0) return;
+      var std = { nl: 'Batterijen ' + ty, en: 'Batteries ' + ty }, rc = { nl: 'Oplaadbare batterijen ' + ty + ' (NiMH)', en: 'Rechargeable batteries ' + ty + ' (NiMH)' };
+      var cur = JSON.stringify(g.name);
+      if (cur === JSON.stringify(std) || cur === JSON.stringify(rc)) g.name = rech ? rc : std;
+    });
   }
   function mylarBags() {
     var grams = 0;
@@ -765,7 +795,7 @@
   // ---------------------------------------------------------------- item lists
   function isBabyItem(x) { return !!x.baby || x.basis === 'babyPerDay' || x.basis === 'baby' || x.cat === 'babies' || x.cat === 'baby-food' || x.cat === 'babies-and-children'; }
   function isPetItem(x) { return x.cat === 'pets' || x.basis === 'pet' || x.basis === 'petPerDay'; }
-  function babyHidden(x) { return (S('8') <= 0 && isBabyItem(x)) || (S('130') <= 0 && isPetItem(x)); }
+  function babyHidden(x) { return (S('8') <= 0 && isBabyItem(x)) || (S('130') <= 0 && isPetItem(x)) || (x.calc === 'charger' && S('132') <= 0); }
   function pageItemsAll() {
     if (typeOf(page) === 'food') return data.food;
     return data.gear.filter(function (g) { return g.group === page && proVisible(g); });
@@ -1095,7 +1125,7 @@
 
   // ---------------------------------------------------------------- settings
   var SETTING_GROUPS = [['set.household', ['6', '7', '8', '130', '36', '40']], ['set.periods', ['12', '13', '14', '15']], ['set.nutrition', ['20', '85', '86']],
-    ['set.baby', ['21', '22', '23']], ['set.water', ['52', '53', '131']], ['set.gear', ['38', '42', '54', '55', '56', '57', '58', '59', '60', '61']], ['set.heating', ['121', '122']]];
+    ['set.baby', ['21', '22', '23']], ['set.water', ['52', '53', '131']], ['set.gear', ['132', '38', '42', '54', '55', '56', '57', '58', '59', '60', '61']], ['set.heating', ['121', '122']]];
   function settingsHtml() {
     var tt = T();
     var html = '<div class="notice">' + t('set.notice') + '</div>';
@@ -1105,7 +1135,8 @@
       html += '<section class="panel"><h3>' + esc(t(gr[0])) + '</h3>' + (gr[0] === 'set.heating' ? '<p class="muted">' + esc(t('set.heatingHelp')) + '</p>' : '') + '<div class="fields">' + gr[1].map(function (k) {
         var guide = I18N[lang]['guide.' + k], def = DEFAULTS.settings[k];
         return '<div class="field"><label>' + esc(t('s.' + k)) + ' <span class="muted">(' + esc(t('u.' + k)) + ')</span>' + (guide ? ' <span class="info" title="' + esc(t('guideSrc.' + k)) + '">ⓘ</span>' : '') + '</label>' +
-          '<input type="number" step="any" min="0" inputmode="decimal" data-act="setting" data-key="' + k + '" value="' + esc(data.settings[k]) + '">' +
+          (k === '132' ? '<select data-act="setting" data-key="132"><option value="0"' + (S('132') > 0 ? '' : ' selected') + '>' + esc(t('bat.choose')) + '</option><option value="1"' + (S('132') > 0 ? ' selected' : '') + '>' + esc(t('bat.rech')) + '</option></select>' :
+          '<input type="number" step="any" min="0" inputmode="decimal" data-act="setting" data-key="' + k + '" value="' + esc(data.settings[k]) + '">') +
           '<small>' + esc(guide ? t('set.recommended', { text: guide }) : t('set.default', { v: nfmt(def, 2) })) + '</small></div>';
       }).join('') + '</div>' + (gr[0] === 'set.heating' && heating().missing ? '<p class="muted">ⓘ ' + esc(t('gas.missing')) + '</p>' : '') + '</section>';
     });
@@ -1433,7 +1464,7 @@
       save(); render();
     }
     else if (act === 'shopSort') { shopSort = el.value; storeSet(SHOPSORTKEY, shopSort); render(); }
-    else if (act === 'setting') { data.settings[el.getAttribute('data-key')] = Math.max(0, num(el.value)); save(); render(); }
+    else if (act === 'setting') { data.settings[el.getAttribute('data-key')] = Math.max(0, num(el.value)); if (el.getAttribute('data-key') === '132') batteryNames(data); save(); render(); }
     else if (act === 'contact') { var c = find(data.contacts, function (y) { return y.id === el.getAttribute('data-id'); }); if (c) { var f = el.getAttribute('data-field'); if (f === 'phone' || f === 'address') c[f] = el.value; else setTx(c, f, el.value); save(); } }
     else if (act === 'toggleTask') { var p = find(data.planning, function (y) { return y.id === el.getAttribute('data-id'); }); if (p) { p.done = el.checked; save(); render(); } }
     else if (act === 'catSelect' && el.value === '__new__') {
