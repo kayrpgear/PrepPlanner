@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.12';
+  var VERSION = '3.13';
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
@@ -619,6 +619,8 @@
   var shopSort = storeGet(SHOPSORTKEY) === 'category' ? 'category' : 'name';
   var NAV = [['dashboard', '▦'], ['food', '◉'], ['gear', '▣'], ['consumables', '◫'], ['planning', '☷'], ['shopping', '◩'], ['settings', '⚙'], ['categories', '▤'], ['trash', '♲'], ['backup', '⇩']];
   var NAV_SUB = { food: 1, gear: 1, consumables: 1, planning: 1 };
+  // Sidebar section headings (only shown in the wide sidebar layout).
+  var NAV_GROUP = { food: 'navgroup.stock', planning: 'navgroup.plan', settings: 'navgroup.manage' };
 
   function navigate(p) {
     page = p; view = { search: '', cat: '', period: '', sort: 'category', activeOnly: false };
@@ -633,7 +635,7 @@
   function shell() {
     var navHtml = NAV.map(function (n) {
       var id = n[0], count = id === 'trash' && data.trash.length ? ' (' + data.trash.length + ')' : '';
-      return '<button type="button" class="' + (page === id ? 'on' : '') + '" data-act="nav" data-id="' + id + '"><span class="navtitle"><span class="navicon">' + n[1] + '</span>' +
+      return (NAV_GROUP[id] ? '<div class="navgroup">' + esc(t(NAV_GROUP[id])) + '</div>' : '') + '<button type="button" class="' + (page === id ? 'on' : '') + '" data-act="nav" data-id="' + id + '"><span class="navtitle"><span class="navicon">' + n[1] + '</span>' +
         esc(t('nav.' + id)) + count + '</span>' + (NAV_SUB[id] ? '<span class="navsub">' + esc(t('navsub.' + id)) + '</span>' : '') + '</button>';
     }).join('');
     byId('brandSub').textContent = t('app.subtitle');

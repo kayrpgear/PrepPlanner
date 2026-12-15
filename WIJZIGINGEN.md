@@ -1,5 +1,8 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.13
+- Zijbalk ingedeeld met kopjes: Voorraad (Voedsel, Gear, Verbruiksartikelen), Plannen (Noodplanning, Boodschappenlijst) en Beheer (Instellingen, Categorieën, Prullenbak, Project & back-up). Alleen in de brede zijbalk; het menu bovenaan op iPhone en staande iPad blijft gelijk.
+
 ## 3.12
 - Batterijen: "Reservebatterijen" heet nu "Batterijen". Het getal is het totaal: 1 set in de apparaten plus de reservesets (standaard 2). De notitie legt wegwerp vs. oplaadbaar uit.
 - Nieuwe instelling "Soort batterijen" (Instellingen → Gear): Zelf kiezen (standaard) of Oplaadbaar (NiMH). Bij Oplaadbaar heten AA, AAA, C en D "Oplaadbare batterijen … (NiMH)" en komt er een USB-batterijlader bij. 9V (wegwerp aangeraden), CR123A (meestal wegwerp) en 18650 (altijd oplaadbaar) veranderen niet mee.

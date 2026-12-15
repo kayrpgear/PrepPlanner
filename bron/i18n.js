@@ -1,6 +1,7 @@
 /* PrepPlanner 3 — all interface text. Every key must exist in both languages (checked at build time). */
 window.PP_I18N = {
   nl: {
+    'navgroup.stock': 'Voorraad', 'navgroup.plan': 'Plannen', 'navgroup.manage': 'Beheer',
     's.132': 'Soort batterijen', 'u.132': 'keuze', 'bat.choose': 'Zelf kiezen', 'bat.rech': 'Oplaadbaar (NiMH)',
     'guide.132': 'Zelf kiezen: je ziet alleen hoeveel batterijen je nodig hebt. Oplaadbaar: AA, AAA, C en D heten “oplaadbaar” en er komt een USB-batterijlader bij.', 'guideSrc.132': '9V, CR123A en 18650 veranderen niet mee',
     'f.calcGear.charger': 'Automatisch: 1 als je bij Instellingen “Oplaadbaar” kiest.',
@@ -177,6 +178,7 @@ window.PP_I18N = {
     'print.contactsIntro': 'Bewaar deze lijst op een goed bereikbare plek. Controleer de gegevens regelmatig.'
   },
   en: {
+    'navgroup.stock': 'Supplies', 'navgroup.plan': 'Planning', 'navgroup.manage': 'Manage',
     's.132': 'Battery type', 'u.132': 'choice', 'bat.choose': 'Choose yourself', 'bat.rech': 'Rechargeable (NiMH)',
     'guide.132': 'Choose yourself: you only see how many batteries you need. Rechargeable: AA, AAA, C and D are named “rechargeable” and a USB battery charger is added.', 'guideSrc.132': '9V, CR123A and 18650 do not change',
     'f.calcGear.charger': 'Automatic: 1 if you choose “Rechargeable” in Settings.',

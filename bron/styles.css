@@ -325,3 +325,6 @@ tr.pro-row td{border-left:5px solid #9b87c9}
 .saved-ask{background:#fff7e8;border:1px solid #f3d9a4;border-radius:10px;padding:10px 14px;margin:14px 0}
 .saved-ask p{margin:4px 0}
 .saved-pop .checkline{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px}
+/* 3.13: sidebar section headings */
+.navgroup{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#7d93ab;margin:16px 12px 4px}
+@media (max-width:1099px){.navgroup{display:none}}
