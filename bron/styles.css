@@ -340,9 +340,19 @@ body.modal-open{overflow:hidden}
   #printArea .box{font-size:17px;width:26px}
   #printArea h3{font-size:13px;margin:12px 0 2px}
   .print-meta{color:#6b7b88;margin:0 0 10px}
-  .print-expl{font-size:11px;color:#444;margin:0 0 6px}
   html,body.printing{background:#fff!important}
   @page{size:A4;margin:14mm}
+  /* shopping list: two columns, one line per product */
+  #printArea .shopprint{font:8.5pt/1.25 Arial,Helvetica,sans-serif;color:#111}
+  .shopprint h1{font-size:13pt;margin:0 0 1mm}
+  .shopprint .sp-meta{font-size:7.5pt;color:#555;margin:0 0 2mm}
+  .sp-cols{column-count:2;column-gap:7mm}
+  .shopprint h2{font-size:10pt;margin:2.5mm 0 1mm;padding:.6mm 1.5mm;background:#eef1f3;break-after:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .shopprint h4{font-size:7pt;text-transform:uppercase;letter-spacing:.05em;color:#666;margin:1.6mm 0 .4mm;break-after:avoid}
+  .sl{display:flex;gap:1.5mm;align-items:baseline;padding:.25mm 0;border-bottom:.3px dotted #bbb;break-inside:avoid}
+  .sl-box{flex:0 0 auto;width:2.6mm;height:2.6mm;border:.6px solid #333;border-radius:.4mm;transform:translateY(.3mm)}
+  .sl-name{flex:1;min-width:0}
+  .sl-qty{white-space:nowrap;font-weight:700}
   /* compact wallet card for emergency contacts */
   #printArea .wallet{width:86mm;border:1px dashed #8a97a3;padding:2.5mm 3mm;font:8.5pt/1.25 Arial,Helvetica,sans-serif;color:#111}
   .wc-head{font-weight:700;font-size:9pt;margin-bottom:1.5mm}

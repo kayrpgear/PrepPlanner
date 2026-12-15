@@ -7,7 +7,10 @@ legacy=json.load(open(W+'legacy.json'))
 units=json.load(open(W+'default-data.units.json'))
 i18n=open(W+'i18n.js',encoding='utf-8').read()
 app=open(W+'app.js',encoding='utf-8').read()
-css=open(W+'styles.css',encoding='utf-8').read()
+# light styles + generated dark theme + hand-made dark adjustments
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools', 'make_dark.py')], check=True)
+dark='\n'.join(open(W+f,encoding='utf-8').read() for f in ['dark.generated.css','dark.css'])
+css=open(W+'styles.css',encoding='utf-8').read()+'\n/* dark theme: screen only, printing stays light */\n@media screen{\n'+dark+'}\n'
 tpl=open(W+'template.html',encoding='utf-8').read()
 qr=open(W+'qr.txt').read()
 # 1) i18n parity

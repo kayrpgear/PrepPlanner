@@ -1,5 +1,10 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.21 — dark mode en compacte boodschappenlijst
+- Dark mode: volgt automatisch het thema van je apparaat (ook live als dat 's avonds omschakelt). Met de knop naast NL/EN kies je Automatisch → Licht → Donker; de keuze wordt onthouden. Printen blijft altijd licht.
+- Boodschappenlijst printen/PDF: twee kolommen, één regel per product met wat je koopt, kleine categoriekopjes. Met de standaardlijst 2 A4 in plaats van 6.
+- Bouw: het donkere thema wordt automatisch gemaakt uit styles.css (tools/make_dark.py) plus kleine handmatige aanpassingen in dark.css.
+
 ## 3.20 — code opgeschoond
 - Huisdieren: kaart zonder icoon en naam (compacter); "Anders / Groot" gebruikt de waarden van een grote kat (80 g, 0,3 L).
 - Stylesheet herschreven zonder stapels overschrijvingen; dode stijlen weg. Het uiterlijk is ongewijzigd (pagina voor pagina vergeleken op pc, iPad en iPhone).

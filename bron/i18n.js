@@ -1,6 +1,7 @@
 /* PrepPlanner 3 — all interface text. Every key must exist in both languages (checked at build time). */
 window.PP_I18N = {
   nl: {
+    'theme.auto': 'Thema: automatisch (volgt je apparaat)', 'theme.light': 'Thema: licht', 'theme.dark': 'Thema: donker',
     'pet.title': 'Huisdieren', 'pet.help': 'Voeg je huisdieren toe. Voer, poepzakjes of kattenbakvulling rekenen automatisch mee bij Verbruiksartikelen; het water telt mee bij het drinkwater. Pas voer en water aan als jouw dier meer of minder nodig heeft.',
     'pet.add': 'Huisdier toevoegen', 'pet.cat': 'Kat', 'pet.dog': 'Hond', 'pet.other': 'Anders', 'pet.small': 'Klein', 'pet.large': 'Groot', 'pet.food': 'Voer per dag', 'pet.water': 'Water per dag',
     'btn.open': 'Open',
@@ -177,6 +178,7 @@ window.PP_I18N = {
     'print.meta': 'Bijgewerkt {date} · gemaakt met PrepPlanner', 'print.shopMeta': '{days} voorraaddagen · nog te kopen',
   },
   en: {
+    'theme.auto': 'Theme: automatic (follows your device)', 'theme.light': 'Theme: light', 'theme.dark': 'Theme: dark',
     'pet.title': 'Pets', 'pet.help': 'Add your pets. Food, poop bags or cat litter are added automatically under Consumables; their water counts towards drinking water. Adjust food and water if your animal needs more or less.',
     'pet.add': 'Add pet', 'pet.cat': 'Cat', 'pet.dog': 'Dog', 'pet.other': 'Other', 'pet.small': 'Small', 'pet.large': 'Large', 'pet.food': 'Food per day', 'pet.water': 'Water per day',
     'btn.open': 'Open',

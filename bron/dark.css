@@ -1,0 +1,17 @@
+/* Dark theme: hand-made adjustments on top of dark.generated.css (see tools/make_dark.py). */
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{background:#0e1620}
+html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] .period-title,html[data-theme="dark"] .grp-title{color:#e6edf3}
+html[data-theme="dark"] .modal-box{background:#172331;color:#dfe7ee}
+/* category pills and the "in stock" tick keep their colour but sit on the dark surface */
+html[data-theme="dark"] .pill:not(.gray){filter:saturate(.9) brightness(.92)}
+html[data-theme="dark"] .hbtn{background:#0f1a25;border-color:#4a5d71}
+html[data-theme="dark"] .hbtn.on{border-color:#3fbf8f}
+html[data-theme="dark"] .hbtn.on::after{color:#3fbf8f}
+@media (hover:hover){html[data-theme="dark"] .hbtn:not(.on):hover{border-color:#3fbf8f}html[data-theme="dark"] .hbtn:not(.on):hover::after{color:#2f6f5a}}
+html[data-theme="dark"] tr.owned td,html[data-theme="dark"] tr.owned td b,html[data-theme="dark"] tr.owned td.name .namebtn{color:#66788a}
+html[data-theme="dark"] tr.owned td.name .namebtn{text-decoration-color:#33465a}
+html[data-theme="dark"] .seg button.on{background:#e6edf3;color:#152438}
+/* theme button in the language row */
+.lang .themebtn{flex:0 0 40px;padding:0}
+.lang .themebtn svg{width:17px;height:17px;box-shadow:none;border-radius:0}

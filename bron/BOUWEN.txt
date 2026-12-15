@@ -28,3 +28,8 @@ Standaardlijst wijzigen:
   - verhoog LIST_VERSION en voeg in normalize() een stap toe aan STEPS, meestal
     `N: function () { addSince(d, N); applyChanges(d, N); }`.
   Elke stap draait één keer per project; wat de gebruiker zelf heeft aangepast blijft staan.
+
+Dark mode:
+  styles.css is het lichte thema. tools/make_dark.py maakt daaruit dark.generated.css
+  (draait automatisch bij build.py). Kleine handmatige aanpassingen staan in dark.css.
+  Beide worden alleen op het scherm gebruikt (@media screen); printen blijft licht.

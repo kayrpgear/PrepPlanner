@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.20';
+  var VERSION = '3.21';
   var LIST_VERSION = 10; // version of the default list; see STEPS in normalize()
   // Pet presets per kind and size: [food g/day, water L/day]; cat litter in kg per cat per day.
   var PET_DEF = { cat: { small: [50, 0.2], large: [80, 0.3] }, dog: { small: [180, 0.6], large: [450, 1.5] }, other: { small: [50, 0.2], large: [80, 0.3] } }, CAT_LITTER = 0.25;
@@ -11,7 +11,7 @@
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
-    WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort', SETUPKEY = 'prepplanner3_setup_done', DONATEASKKEY = 'prepplanner3_donate_ask';
+    WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort', SETUPKEY = 'prepplanner3_setup_done', DONATEASKKEY = 'prepplanner3_donate_ask', THEMEKEY = 'prepplanner3_theme';
   var OLD_KEYS = ['prepplanner_project_en_v1_1', 'noodvoorraad_project_v2', 'prepplanner_legacy_en_1', 'noodvoorraad_v15_proto_1'];
   var BTC_ADDR = 'bc1qs8d6mhplwzv8szsrhllatgjqgh8yg34qfqh7q9';
   var PALETTE = [['#FAEEDA', '#633806', '#BA7517'], ['#E1F5EE', '#085041', '#1D9E75'], ['#FBEAF0', '#72243E', '#D4537E'], ['#E6F1FB', '#0C447C', '#378ADD'],
@@ -644,9 +644,11 @@
     }).join('');
     byId('brandSub').textContent = t('app.subtitle');
     byId('nav').innerHTML = navHtml;
+    var th = themePref();
     byId('langSwitch').innerHTML =
       '<button type="button" data-act="lang" data-id="nl" class="' + (lang === 'nl' ? 'on' : '') + '" aria-pressed="' + (lang === 'nl') + '" title="Nederlands">' + FLAG_NL + '<span>NL</span></button>' +
-      '<button type="button" data-act="lang" data-id="en" class="' + (lang === 'en' ? 'on' : '') + '" aria-pressed="' + (lang === 'en') + '" title="English">' + FLAG_EN + '<span>EN</span></button>';
+      '<button type="button" data-act="lang" data-id="en" class="' + (lang === 'en' ? 'on' : '') + '" aria-pressed="' + (lang === 'en') + '" title="English">' + FLAG_EN + '<span>EN</span></button>' +
+      '<button type="button" class="themebtn" data-act="theme" title="' + esc(t('theme.' + th)) + '" aria-label="' + esc(t('theme.' + th)) + '">' + THEME_ICON[th] + '</button>';
     var showOffline = /^https?:$/.test(location.protocol) && !isIOS();
     var ob = byId('offlineBtn');
     ob.hidden = !showOffline;
@@ -660,6 +662,24 @@
     document.title = 'PrepPlanner ' + VERSION + ' · ' + t('app.subtitleShort');
   }
 
+  var THEME_ICON = {
+    auto: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+    dark: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg>'
+  };
+  // Theme: 'auto' follows the device (prefers-color-scheme), or a fixed 'light' / 'dark'.
+  var darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function themePref() { var p = storeGet(THEMEKEY); return p === 'light' || p === 'dark' ? p : 'auto'; }
+  function applyTheme() {
+    var p = themePref(), dark = p === 'dark' || (p === 'auto' && !!(darkQuery && darkQuery.matches));
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  }
+  function cycleTheme() {
+    var next = { auto: 'light', light: 'dark', dark: 'auto' }[themePref()];
+    storeSet(THEMEKEY, next); applyTheme(); render();
+  }
+  if (darkQuery) { if (darkQuery.addEventListener) darkQuery.addEventListener('change', applyTheme); else if (darkQuery.addListener) darkQuery.addListener(applyTheme); }
+  applyTheme();
   function topBar() {
     var newBtn = (page === 'food' || page === 'gear' || page === 'consumables') ? '<button type="button" class="btn light" data-act="newItem">＋ ' + esc(t('btn.newItem')) + '</button>' : '';
     return '<div class="top"><div><h2>' + esc(t('nav.' + page)) + '</h2><p class="muted">' + esc(t('status.offline')) + ' · <span id="saveIndicator"></span></p></div>' +
@@ -1318,25 +1338,27 @@
     document.body.classList.add('printing');
     setTimeout(function () { window.print(); }, 60);
   }
+  // Shopping list on paper: two columns, one line per product (what to buy), small category headings.
   function printShopping() {
-    var rows = shopRows();
-    var body = '<p>' + esc(t('print.shopMeta', { days: nfmt(T().days) })) + '</p>';
-    ['food', 'gear', 'consumables'].forEach(function (g) {
-      var list = rows.filter(function (r) { return r.group === g; }).sort(function (a, b) { return shopSort === 'category' ? cmp(a.catLabel, b.catLabel) || cmp(a.name, b.name) : cmp(a.name, b.name); });
-      if (g === 'food' && list.length) {
-        body += '<h2>' + esc(t('nav.food')) + '</h2>';
-        ['regular', 'long', 'ration'].forEach(function (p) {
-          var part = list.filter(function (r) { return r.period === p; });
-          if (!part.length) return;
-          body += '<h3>' + esc(t('period.' + p)) + '</h3><p class="print-expl">' + esc(t('periodx.' + p)) + '</p><table><thead><tr><th>✓</th><th>' + esc(t('col.product')) + '</th><th>' + esc(t('col.category')) + '</th><th>' + esc(t('col.required')) + '</th><th>' + esc(t('col.toBuy')) + '</th></tr></thead><tbody>' +
-            part.map(function (r) { return '<tr><td class="box">☐</td><td>' + esc(r.name) + '</td><td>' + esc(r.catLabel) + '</td><td>' + qtyFmt(r.qty, r.unit) + ' ' + esc(unitTx(r.unit)) + '</td><td>' + esc(buyFmt(r.pack, r.packSize, r.unit)) + '</td></tr>'; }).join('') + '</tbody></table>';
-        });
-        return;
-      }
-      body += '<h2>' + esc(t('nav.' + g)) + '</h2>' + (list.length ? '<table><thead><tr><th>✓</th><th>' + esc(t('col.product')) + '</th><th>' + esc(t('col.category')) + '</th><th>' + esc(t('col.required')) + '</th><th>' + esc(t('col.toBuy')) + '</th></tr></thead><tbody>' +
-        list.map(function (r) { return '<tr><td class="box">☐</td><td>' + esc(r.name) + '</td><td>' + esc(r.catLabel) + '</td><td>' + qtyFmt(r.qty, r.unit) + ' ' + esc(unitTx(r.unit)) + '</td><td>' + esc(buyFmt(r.pack, r.packSize, r.unit)) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p>' + esc(t('shop.readyText')) + '</p>');
+    var rows = shopRows(), html = '';
+    var section = function (title, list) {
+      if (!list.length) return;
+      var cat = null;
+      html += '<h2>' + esc(title) + '</h2>';
+      list.slice().sort(function (a, b) { return cmp(a.catLabel, b.catLabel) || cmp(a.name, b.name); }).forEach(function (r) {
+        if (r.catLabel !== cat) { cat = r.catLabel; html += '<h4>' + esc(cat) + '</h4>'; }
+        html += '<div class="sl"><span class="sl-box"></span><span class="sl-name">' + esc(r.name) + '</span><span class="sl-qty">' + esc(buyFmt(r.pack, r.packSize, r.unit)) + '</span></div>';
+      });
+    };
+    ['regular', 'long', 'ration'].forEach(function (p) {
+      section(t('nav.food') + ' · ' + t('period.' + p), rows.filter(function (r) { return r.group === 'food' && r.period === p; }));
     });
-    printHtml('PrepPlanner · ' + t('nav.shopping'), body);
+    section(t('nav.gear'), rows.filter(function (r) { return r.group === 'gear'; }));
+    section(t('nav.consumables'), rows.filter(function (r) { return r.group === 'consumables'; }));
+    byId('printArea').innerHTML = '<div class="shopprint"><h1>PrepPlanner · ' + esc(t('nav.shopping')) + '</h1><p class="sp-meta">' + esc(t('print.shopMeta', { days: nfmt(T().days) })) + '</p>' +
+      (html ? '<div class="sp-cols">' + html + '</div>' : '<p>' + esc(t('shop.readyTitle')) + '</p>') + '</div>';
+    document.body.classList.add('printing');
+    setTimeout(function () { window.print(); }, 60);
   }
   function printContacts() {
     var ice = data.iceContact, groups = [];
@@ -1415,6 +1437,7 @@
     deleteFromModal: function (el) { var ty = el.getAttribute('data-type'), id = el.getAttribute('data-id'); closeModal(); deleteItem(ty, id); },
     duplicate: function (el) { duplicateItem(el.getAttribute('data-type'), el.getAttribute('data-id')); },
     closeModal: closeModal,
+    theme: cycleTheme,
     petAdd: function () { data.pets.push(newPet()); save(); render(); },
     petDel: function (el) { data.pets = data.pets.filter(function (p) { return p.id !== el.getAttribute('data-id'); }); save(); render(); },
     petKind: function (el) { petSet(el.getAttribute('data-id'), 'kind', el.getAttribute('data-val')); },
