@@ -138,6 +138,17 @@ tr.owned td.name .namebtn{text-decoration-color:#e3e7eb}
 .hbtn input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
 .hbtn:focus-within{box-shadow:0 0 0 3px rgba(29,158,117,.3)}
 .hbtn.on{border-color:#1D9E75}
+.hbtn.part{border-color:#1D9E75;background:linear-gradient(90deg,#9FE1CB 50%,#fff 50%)}
+.buy .part-left{color:#8a5a0c}
+.buy .part-have{display:block;font-size:12px;font-weight:400;color:#8896a4;margin-top:2px}
+/* partial stock box at the top of the edit window: light contrast only */
+.havebox{background:#f3f6f8;border:1px solid #e3e9ee;border-radius:12px;padding:14px 16px;margin:4px 0 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.havebox .hbtn{cursor:default}
+.havebox .hb-title{font-weight:700;font-size:15px;color:#1c2937;margin:0}
+.havebox input{width:80px;text-align:center;font-weight:700}
+.havebox .hb-of{font-size:15px}
+.havebox .hb-state{margin-left:auto;font-size:13px;font-weight:600;color:#5d6b77;background:#fff;border:1px solid #e3e9ee;border-radius:999px;padding:4px 10px}
+.havebox .hb-hint{flex-basis:100%;font-size:12px;color:#5d6b77;margin-top:-2px}
 /* the tick is always there (invisible when off), so hovering never changes the row height */
 .hbtn::after{content:"✓";font-size:15px;font-weight:800;line-height:1;color:transparent}
 .hbtn.on::after{color:#1D9E75}

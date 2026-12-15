@@ -18,3 +18,11 @@ html[data-theme="dark"] .seg button.on{background:#e6edf3;color:#152438}
 
 /* QR codes stay black on white, also in dark mode (the Bitcoin SVG is transparent) */
 html[data-theme="dark"] .qr{background:#fff}
+
+/* partial stock */
+html[data-theme="dark"] .hbtn.part{border-color:#3fbf8f;background:linear-gradient(90deg,#2f6f5a 50%,#0f1a25 50%)}
+html[data-theme="dark"] .buy .part-left{color:#e0b062}
+html[data-theme="dark"] .havebox{background:#1d2a39;border-color:#2c3b4c}
+html[data-theme="dark"] .havebox .hb-title,html[data-theme="dark"] .havebox .hb-of{color:#e6edf3}
+html[data-theme="dark"] .havebox .hb-state{background:#172331;border-color:#2c3b4c;color:#9fb0c2}
+html[data-theme="dark"] .havebox .hb-hint{color:#9fb0c2}

@@ -1,5 +1,11 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.28 — gedeeltelijke voorraad
+- Bovenaan het bewerkvenster van een product staat "Al in huis: [ ] van 9 × 400 g". Vul in hoeveel verpakkingen je hebt.
+- Heb je een deel, dan is het rondje half en staat bij Kopen "nog 5 × 400 g" (met "4 van 9 in huis"). De boodschappenlijst en print tonen alleen wat er nog mist.
+- Alles in huis wordt vanzelf een groen vinkje. Aanvinken in de lijst onthoudt het aantal; komt er iemand bij, dan wordt het product weer half.
+- Op het dashboard telt een product pas mee als het compleet is. Wie dit niet gebruikt, ziet niets anders dan eerst.
+
 ## 3.27.1
 - Rijen verspringen niet meer in hoogte als je met de muis over het rondje gaat (het vinkje staat er nu altijd, onzichtbaar tot je hovert of aanvinkt).
 
