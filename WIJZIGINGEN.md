@@ -1,5 +1,8 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.13.1
+- Subtitels onder de menu-items weggehaald; de beschrijving staat al op de pagina zelf. Het menu is daardoor rustiger.
+
 ## 3.13
 - Zijbalk ingedeeld met kopjes: Voorraad (Voedsel, Gear, Verbruiksartikelen), Plannen (Noodplanning, Boodschappenlijst) en Beheer (Instellingen, Categorieën, Prullenbak, Project & back-up). Alleen in de brede zijbalk; het menu bovenaan op iPhone en staande iPad blijft gelijk.
 
