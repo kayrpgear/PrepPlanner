@@ -3,7 +3,8 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.13.1';
+  var VERSION = '3.14';
+  var RECH_TYPES = ['AA', 'AAA', 'C', 'D']; // battery types with a rechargeable (NiMH) choice
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
@@ -398,6 +399,26 @@
       });
       d.listVersion = 8;
     }
+    if ((d.listVersion || 1) < 9) { // 3.14: rechargeable per device instead of one setting
+      var gone9 = {}; d.trash.forEach(function (tr) { if (tr.item && tr.item.id) gone9[tr.item.id] = true; });
+      DEFAULTS.gear.forEach(function (def) {
+        if (def.since !== 9 || gone9[def.id] || find(d.gear, function (x) { return x.id === def.id; })) return;
+        d.gear.push(clone(def)); addDefCat(d, 'gear', def.cat);
+      });
+      var wasRech = num(d.settings['132']) > 0;
+      d.gear.forEach(function (g) {
+        var ty = String(g.battery || '').toUpperCase();
+        if (RECH_TYPES.indexOf(ty) < 0) return;
+        if (g.calc === 'batteries' && !g.rech && JSON.stringify(g.name) === JSON.stringify({ nl: 'Oplaadbare batterijen ' + ty + ' (NiMH)', en: 'Rechargeable batteries ' + ty + ' (NiMH)' })) g.name = { nl: 'Batterijen ' + ty, en: 'Batteries ' + ty };
+        if (wasRech && g.calc !== 'batteries') g.rech = true;
+      });
+      delete d.settings['132'];
+      (LEGACY.changes9 || []).forEach(function (c) {
+        var x = find(d[c[0]], function (y) { return y.id === c[1]; }), def = defaultItem(c[0], c[1]);
+        if (x && def && JSON.stringify(x[c[2]] === undefined ? null : x[c[2]]) === JSON.stringify(c[3])) x[c[2]] = clone(def[c[2]]);
+      });
+      d.listVersion = 9;
+    }
     d.proGearEnabled = !!d.proGearEnabled;
     assignColors(d);
     return d;
@@ -475,11 +496,11 @@
       case 'waterFilters': return dep('g6') > 0 ? dep('g6') * S('59') * (S('61') + ceil(tt.days / Math.max(1, S('60')))) : 0;
       case 'fuel': return dep('g19') * tt.days * S('56') * S('57');
       case 'fuelCans': var fuel = dep('g104'); return fuel > 0 ? ceil(fuel / Math.max(1, S('58'))) : 0;
-      case 'batteries': return batteryCells(g.battery);
+      case 'batteries': return batteryCells(g.battery, RECH_TYPES.indexOf(String(g.battery || '').toUpperCase()) >= 0 && !!g.rech);
       case 'cash': return tt.adults * 70 + tt.babies * 30;
       case 'mylarBags': return mylarBags();
       case 'diaperBags': return diaperCount();
-      case 'charger': return S('132') > 0 ? 1 : 0;
+      case 'charger': return anyRech() ? 1 : 0;
     }
     switch (g.basis) {
       case 'household': q = n * S('36'); break;
@@ -503,19 +524,12 @@
     var n = find(data.gear, function (x) { return x.id === 'g72'; });
     var tt = T(); return n && n.active ? gearCalc(n).qty : tt.babies * 8 * tt.days;
   }
-  // Settings → Battery type: 0 = choose yourself, 1 = rechargeable. AA/AAA/C/D lines follow the choice
-  // (only while they still carry one of the two standard names).
-  var RECH_TYPES = ['AA', 'AAA', 'C', 'D'];
-  function batteryNames(d) {
-    var rech = num(d.settings['132']) > 0;
-    d.gear.forEach(function (g) {
-      var ty = String(g.battery || '').toUpperCase();
-      if (g.calc !== 'batteries' || RECH_TYPES.indexOf(ty) < 0) return;
-      var std = { nl: 'Batterijen ' + ty, en: 'Batteries ' + ty }, rc = { nl: 'Oplaadbare batterijen ' + ty + ' (NiMH)', en: 'Rechargeable batteries ' + ty + ' (NiMH)' };
-      var cur = JSON.stringify(g.name);
-      if (cur === JSON.stringify(std) || cur === JSON.stringify(rc)) g.name = rech ? rc : std;
-    });
+  // Rechargeable (NiMH) is chosen per device (x.rech) for these types; 9V, CR123A and 18650 have no choice.
+  function usesRech(g) { return !!g.rech && RECH_TYPES.indexOf(String(g.battery || '').toUpperCase()) >= 0; }
+  function batteryLineFor(type, rech) {
+    return find(data.gear, function (x) { return x.calc === 'batteries' && String(x.battery || '').toUpperCase() === type && !!x.rech === !!rech; });
   }
+  function anyRech() { return activeGear().some(function (g) { return g.calc !== 'batteries' && usesRech(g) && num(g.cells) > 0 && gearQty(g) > 0; }); }
   function mylarBags() {
     var grams = 0;
     data.food.forEach(function (f) { if (f.active && f.seal && f.period === 'long' && String(tx(f.unit)).toLowerCase() === 'g') grams += foodCalc(f).qty; });
@@ -523,11 +537,11 @@
   }
   // Food rates are defined per 'reference person' of 2250 kcal; fixed since 3.9.
   var REF_KCAL = 2250;
-  function batteryCells(type) {
+  function batteryCells(type, rech) {
     type = String(type || '').toUpperCase(); if (!type) return 0;
     var sum = 0;
     activeGear().forEach(function (g) {
-      if (g.calc === 'batteries' || String(g.battery || '').toUpperCase() !== type || num(g.cells) <= 0) return;
+      if (g.calc === 'batteries' || String(g.battery || '').toUpperCase() !== type || num(g.cells) <= 0 || usesRech(g) !== !!rech) return;
       sum += num(g.cells) * ceil(gearQty(g));
     });
     return sum * (1 + S('38'));
@@ -796,7 +810,7 @@
   // ---------------------------------------------------------------- item lists
   function isBabyItem(x) { return !!x.baby || x.basis === 'babyPerDay' || x.basis === 'baby' || x.cat === 'babies' || x.cat === 'baby-food' || x.cat === 'babies-and-children'; }
   function isPetItem(x) { return x.cat === 'pets' || x.basis === 'pet' || x.basis === 'petPerDay'; }
-  function babyHidden(x) { return (S('8') <= 0 && isBabyItem(x)) || (S('130') <= 0 && isPetItem(x)) || (x.calc === 'charger' && S('132') <= 0); }
+  function babyHidden(x) { return (S('8') <= 0 && isBabyItem(x)) || (S('130') <= 0 && isPetItem(x)) || (x.calc === 'charger' && !anyRech()) || (x.calc === 'batteries' && gearCalc(x).qty <= 0); }
   function pageItemsAll() {
     if (typeOf(page) === 'food') return data.food;
     return data.gear.filter(function (g) { return g.group === page && proVisible(g); });
@@ -960,10 +974,20 @@
       }
       f += field(t('f.unit'), input('unit', tx(item.unit)));
       f += item.calc === 'cookingGas' ? field(t('f.packQty'), input('pack', S('55'), 'number', ' disabled'), { small: t('f.gasPackHelp') }) : field(t('f.packQty'), input('pack', item.pack, 'number'));
-      if (item.calc === 'batteries') f += field(t('f.battery'), input('battery', item.battery, 'text', ' disabled'));
-      else {
-        f += field(t('f.battery'), '<select name="battery">' + uniq(BATTERY_TYPES.concat([String(item.battery || '').toUpperCase()])).map(function (b) { return '<option value="' + esc(b) + '"' + (String(item.battery || '').toUpperCase() === b ? ' selected' : '') + '>' + esc(b || t('f.none')) + '</option>'; }).join('') + '</select>');
+      var bty = String(item.battery || '').toUpperCase(), canRech = RECH_TYPES.indexOf(bty) >= 0;
+      if (item.calc === 'batteries') {
+        f += field(t('f.battery'), input('battery', item.battery, 'text', ' disabled'));
+        if (canRech) f += '<div class="field all rechbox"><p class="muted small">' + esc(t('bat.switchHelp')) + '</p><div class="actions">' +
+          '<button type="button" class="btn light tiny" data-act="setRech" data-bat="' + esc(bty) + '" data-val="1">🔋 ' + esc(t('bat.allRech', { type: bty })) + '</button>' +
+          '<button type="button" class="btn light tiny" data-act="setRech" data-bat="' + esc(bty) + '" data-val="0">' + esc(t('bat.allDisp', { type: bty })) + '</button></div></div>';
+      } else {
+        f += field(t('f.battery'), '<select name="battery">' + uniq(BATTERY_TYPES.concat([bty])).map(function (b) { return '<option value="' + esc(b) + '"' + (bty === b ? ' selected' : '') + '>' + esc(b || t('f.none')) + '</option>'; }).join('') + '</select>');
         f += field(t('f.cells'), input('cells', item.cells, 'number'));
+        if (canRech && !isNew) {
+          var line = batteryLineFor(bty, usesRech(item));
+          f += '<div class="field all rechbox"><label class="checkline"><input type="checkbox" name="rech"' + (item.rech ? ' checked' : '') + '> 🔋 ' + esc(t('f.rech')) + '</label>' +
+            (line ? '<small>' + esc(t('f.countsIn')) + ' <button type="button" class="linkbtn" data-act="edit" data-type="gear" data-id="' + esc(line.id) + '">' + esc(tx(line.name)) + '</button></small>' : '') + '</div>';
+        }
       }
     }
     f += field(t('f.link'), input('link', item.link, 'url', ' placeholder="https://…" inputmode="url"'), { all: type === 'food' });
@@ -1001,6 +1025,7 @@
       if (get('norm') !== null) item.norm = Math.max(0, num(get('norm')));
       if (get('battery') !== null) item.battery = String(get('battery')).toUpperCase();
       if (get('cells') !== null) item.cells = Math.max(0, num(get('cells')));
+      if (form.elements.rech) item.rech = form.elements.rech.checked;
       item.proGear = !!(form.elements.proGear && form.elements.proGear.checked);
     }
     var target = form.elements.mainGroup ? form.elements.mainGroup.value : (type === 'food' ? 'food' : item.group);
@@ -1126,7 +1151,7 @@
 
   // ---------------------------------------------------------------- settings
   var SETTING_GROUPS = [['set.household', ['6', '7', '8', '130', '36', '40']], ['set.periods', ['12', '13', '14', '15']], ['set.nutrition', ['20', '85', '86']],
-    ['set.baby', ['21', '22', '23']], ['set.water', ['52', '53', '131']], ['set.gear', ['132', '38', '42', '54', '55', '56', '57', '58', '59', '60', '61']], ['set.heating', ['121', '122']]];
+    ['set.baby', ['21', '22', '23']], ['set.water', ['52', '53', '131']], ['set.gear', ['38', '42', '54', '55', '56', '57', '58', '59', '60', '61']], ['set.heating', ['121', '122']]];
   function settingsHtml() {
     var tt = T();
     var html = '<div class="notice">' + t('set.notice') + '</div>';
@@ -1136,8 +1161,7 @@
       html += '<section class="panel"><h3>' + esc(t(gr[0])) + '</h3>' + (gr[0] === 'set.heating' ? '<p class="muted">' + esc(t('set.heatingHelp')) + '</p>' : '') + '<div class="fields">' + gr[1].map(function (k) {
         var guide = I18N[lang]['guide.' + k], def = DEFAULTS.settings[k];
         return '<div class="field"><label>' + esc(t('s.' + k)) + ' <span class="muted">(' + esc(t('u.' + k)) + ')</span>' + (guide ? ' <span class="info" title="' + esc(t('guideSrc.' + k)) + '">ⓘ</span>' : '') + '</label>' +
-          (k === '132' ? '<select data-act="setting" data-key="132"><option value="0"' + (S('132') > 0 ? '' : ' selected') + '>' + esc(t('bat.choose')) + '</option><option value="1"' + (S('132') > 0 ? ' selected' : '') + '>' + esc(t('bat.rech')) + '</option></select>' :
-          '<input type="number" step="any" min="0" inputmode="decimal" data-act="setting" data-key="' + k + '" value="' + esc(data.settings[k]) + '">') +
+          '<input type="number" step="any" min="0" inputmode="decimal" data-act="setting" data-key="' + k + '" value="' + esc(data.settings[k]) + '">' +
           '<small>' + esc(guide ? t('set.recommended', { text: guide }) : t('set.default', { v: nfmt(def, 2) })) + '</small></div>';
       }).join('') + '</div>' + (gr[0] === 'set.heating' && heating().missing ? '<p class="muted">ⓘ ' + esc(t('gas.missing')) + '</p>' : '') + '</section>';
     });
@@ -1376,6 +1400,11 @@
     deleteFromModal: function (el) { var ty = el.getAttribute('data-type'), id = el.getAttribute('data-id'); closeModal(); deleteItem(ty, id); },
     duplicate: function (el) { duplicateItem(el.getAttribute('data-type'), el.getAttribute('data-id')); },
     closeModal: closeModal,
+    setRech: function (el) {
+      var ty = el.getAttribute('data-bat'), on = el.getAttribute('data-val') === '1';
+      data.gear.forEach(function (g) { if (g.calc !== 'batteries' && String(g.battery || '').toUpperCase() === ty) g.rech = on; });
+      save(); closeModal(); render();
+    },
     clearSearch: function (el) {
       var act = el.getAttribute('data-target');
       if (act === 'viewSearch') { view.search = ''; render(); }
@@ -1465,7 +1494,7 @@
       save(); render();
     }
     else if (act === 'shopSort') { shopSort = el.value; storeSet(SHOPSORTKEY, shopSort); render(); }
-    else if (act === 'setting') { data.settings[el.getAttribute('data-key')] = Math.max(0, num(el.value)); if (el.getAttribute('data-key') === '132') batteryNames(data); save(); render(); }
+    else if (act === 'setting') { data.settings[el.getAttribute('data-key')] = Math.max(0, num(el.value)); save(); render(); }
     else if (act === 'contact') { var c = find(data.contacts, function (y) { return y.id === el.getAttribute('data-id'); }); if (c) { var f = el.getAttribute('data-field'); if (f === 'phone' || f === 'address') c[f] = el.value; else setTx(c, f, el.value); save(); } }
     else if (act === 'toggleTask') { var p = find(data.planning, function (y) { return y.id === el.getAttribute('data-id'); }); if (p) { p.done = el.checked; save(); render(); } }
     else if (act === 'catSelect' && el.value === '__new__') {

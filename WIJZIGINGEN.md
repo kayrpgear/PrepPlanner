@@ -1,5 +1,12 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.14 — oplaadbaar per apparaat
+- Bij elk apparaat met AA-, AAA-, C- of D-batterijen (Gear → tik op het apparaat) staat een vinkje "Gebruikt oplaadbare batterijen (NiMH)", met een link naar de batterijregel waar het meetelt.
+- Per type zijn er nu twee regels bij Verbruiksartikelen: "Batterijen AA" (wegwerp) en "Oplaadbare batterijen AA (NiMH)". Een regel die op 0 uitkomt, wordt niet getoond.
+- In de batterijregel zet je met één knop alle apparaten van dat type op oplaadbaar of terug op wegwerp.
+- De USB-batterijlader verschijnt automatisch zodra een apparaat oplaadbare batterijen gebruikt.
+- De algemene instelling "Soort batterijen" is weg; wie die op Oplaadbaar had staan, krijgt alle AA/AAA/C/D-apparaten op oplaadbaar.
+
 ## 3.13.1
 - Subtitels onder de menu-items weggehaald; de beschrijving staat al op de pagina zelf. Het menu is daardoor rustiger.
 

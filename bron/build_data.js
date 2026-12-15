@@ -356,6 +356,17 @@ gear.push({ id: 'g-charger', active: true, owned: false, group: 'gear', cat: 'po
 gear.push({ id: 'p-dehydrator', active: true, owned: false, group: 'gear', cat: 'cooking-and-food-preparation', since: 8,
   name: L('Voedseldroger (dehydrator)', 'Food dehydrator'), kind: 'once', basis: 'household', norm: 1, unit: L('stuks', 'pcs'), pack: 1, battery: '', cells: 0, link: '', proGear: true,
   note: L('Zelf fruit, groente, vlees en kruiden drogen. Goed gedroogd en vacuüm verpakt (met zuurstofabsorber) blijft het jarenlang goed. Werkt op stroom, dus vóór een crisis gebruiken om voorraad op te bouwen.', 'Dry your own fruit, vegetables, meat and herbs. Properly dried and vacuum-packed (with an oxygen absorber) it keeps for years. Runs on mains power, so use it before a crisis to build up stock.') });
+// ---------- 3.14: rechargeable per device; separate rechargeable battery lines ----------
+const CH9 = [];
+const chg9 = (id, field, val) => { const x = gear.find(y => y.id === id); if (!x) throw new Error('no ' + id);
+  CH9.push(['gear', id, field, x[field] === undefined ? null : JSON.parse(JSON.stringify(x[field]))]); x[field] = val; };
+const DISPNOTE = L('Wegwerpbatterijen (alkaline), tot 10 jaar houdbaar. Totaal: 1 set in de apparaten plus de reservesets uit Instellingen (standaard 2).', 'Disposable batteries (alkaline), keep up to 10 years. Total: 1 set in the devices plus the spare sets from Settings (default 2).');
+const RECHNOTE = L('NiMH: kies “low self-discharge” (bijv. Eneloop) en laad ze elke 3–6 maanden bij. Totaal: 1 set in de apparaten plus de reservesets uit Instellingen (standaard 2).', 'NiMH: choose “low self-discharge” (e.g. Eneloop) and top them up every 3–6 months. Total: 1 set in the devices plus the spare sets from Settings (default 2).');
+['g95', 'g96', 'g97', 'g98'].forEach(id => chg9(id, 'note', DISPNOTE));
+chg9('g-charger', 'note', L('Verschijnt zodra een apparaat oplaadbare batterijen gebruikt. Laad hem op via een powerbank, powerstation of zonnepaneel.', 'Appears as soon as a device uses rechargeable batteries. Charge it from a power bank, power station or solar panel.'));
+[['g95r', 'AA', 4], ['g96r', 'AAA', 4], ['g97r', 'C', 2], ['g98r', 'D', 2]].forEach(([id, ty, pack]) => gear.push({ id, active: true, owned: false, group: 'consumables', cat: 'power-and-energy', since: 9,
+  calc: 'batteries', rech: true, name: L('Oplaadbare batterijen ' + ty + ' (NiMH)', 'Rechargeable batteries ' + ty + ' (NiMH)'), kind: 'consumable', basis: 'manual', norm: 0,
+  unit: L('stuks', 'pcs'), pack, battery: ty, cells: 0, link: '', proGear: false, note: RECHNOTE }));
 const FOOD_CATS = [
   ['breakfast-spreads', 'Ontbijt & beleg', 'Breakfast & spreads', 'f5 f6 f7 f8 f9 f10 f11 f33 f-coffee'],
   ['grains-v2', 'Rijst, pasta & granen', 'Rice, pasta & grains', 'f16 f17 f12 f18 f40 f42 f-wheat'],
@@ -399,12 +410,12 @@ const v34 = { food: {}, gear: {}, cats: { food: {}, gear: {} } };
   OLD.categories[type].forEach(c => { v34.cats[type][c.id] = H(c.label); });
 });
 const legPath = out.replace(/default-data\.json$/, 'legacy.json');
-const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF; leg.changes5 = CH5; leg.changes6 = CH6; leg.changes7 = CH7; leg.changes8 = CH8;
+const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF; leg.changes5 = CH5; leg.changes6 = CH6; leg.changes7 = CH7; leg.changes8 = CH8; leg.changes9 = CH9;
 leg.removedCat = {}; ['food', 'gear'].forEach(type => OLD[type].forEach(x => { if (!({ food, gear })[type].some(y => y.id === x.id)) leg.removedCat[x.id] = x.cat; }));
 fs.writeFileSync(legPath, JSON.stringify(leg));
 
 // ---------- settings ----------
-const settings = Object.assign({}, en.settings, { '121': 0, '122': 0, '12': 7, '13': 7, '130': 0, '131': 0.5, '85': 2500, '86': 2000, '21': 1, '132': 0 });
+const settings = Object.assign({}, en.settings, { '121': 0, '122': 0, '12': 7, '13': 7, '130': 0, '131': 0.5, '85': 2500, '86': 2000, '21': 1 });
 
 // ---------- emergency plan seeds ----------
 const PLAN = [
@@ -447,7 +458,7 @@ const contacts = CONTACTS.map((a, i) => ({ id: 'c' + i, name: L(a[0], a[1]), pho
 cats.food.set('other', { id: 'other', label: L('Overig', 'Other') });
 cats.gear.set('other', { id: 'other', label: L('Overig', 'Other') });
 const result = {
-  schema: 3, catVersion: 2, listVersion: 8, settings,
+  schema: 3, catVersion: 2, listVersion: 9, settings,
   categories: { food: [...cats.food.values()], gear: [...cats.gear.values()] },
   food, gear, planning, contacts, iceContact: { name: '', phone: '' },
   specialOwned: {}, trash: [], proGearEnabled: false

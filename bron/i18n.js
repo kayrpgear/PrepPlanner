@@ -1,10 +1,11 @@
 /* PrepPlanner 3 — all interface text. Every key must exist in both languages (checked at build time). */
 window.PP_I18N = {
   nl: {
+    'f.rech': 'Gebruikt oplaadbare batterijen (NiMH)', 'f.countsIn': 'Telt mee bij:', 'bat.allRech': 'Alle apparaten met {type} op oplaadbaar', 'bat.allDisp': 'Alle apparaten met {type} op wegwerp',
+    'bat.switchHelp': 'Zet hier alle apparaten met dit type in één keer om, of per apparaat bij Gear: tik op het apparaat en vink “Gebruikt oplaadbare batterijen” aan.',
+    'f.calcGear.charger': 'Automatisch: 1 zodra een apparaat oplaadbare batterijen gebruikt.',
     'navgroup.stock': 'Voorraad', 'navgroup.plan': 'Plannen', 'navgroup.manage': 'Beheer',
-    's.132': 'Soort batterijen', 'u.132': 'keuze', 'bat.choose': 'Zelf kiezen', 'bat.rech': 'Oplaadbaar (NiMH)',
-    'guide.132': 'Zelf kiezen: je ziet alleen hoeveel batterijen je nodig hebt. Oplaadbaar: AA, AAA, C en D heten “oplaadbaar” en er komt een USB-batterijlader bij.', 'guideSrc.132': '9V, CR123A en 18650 veranderen niet mee',
-    'f.calcGear.charger': 'Automatisch: 1 als je bij Instellingen “Oplaadbaar” kiest.',
+    
     'saved.title': 'Je project is opgeslagen', 'saved.text': 'Goed bezig! Bewaar het bestand op een veilige plek, bijvoorbeeld in je cloud of op een USB-stick. Met Project openen zet je het later terug, ook in de offline versie.',
     'saved.askTitle': 'Vind je PrepPlanner handig?', 'saved.ask': 'Overweeg dan een kleine donatie. Zo kan ik de tool gratis houden en blijven verbeteren. Dank je wel! 🙏', 'saved.hideAsk': 'Donatievraag niet meer tonen',
     'f.calcGear.diaperBags': 'Automatisch: 1 zakje per luier.',
@@ -176,10 +177,11 @@ window.PP_I18N = {
     'print.contactsIntro': 'Bewaar deze lijst op een goed bereikbare plek. Controleer de gegevens regelmatig.'
   },
   en: {
+    'f.rech': 'Uses rechargeable batteries (NiMH)', 'f.countsIn': 'Counted in:', 'bat.allRech': 'All devices with {type} to rechargeable', 'bat.allDisp': 'All devices with {type} to disposable',
+    'bat.switchHelp': 'Switch all devices of this type at once here, or per device under Gear: tap the device and tick “Uses rechargeable batteries”.',
+    'f.calcGear.charger': 'Automatic: 1 as soon as a device uses rechargeable batteries.',
     'navgroup.stock': 'Supplies', 'navgroup.plan': 'Planning', 'navgroup.manage': 'Manage',
-    's.132': 'Battery type', 'u.132': 'choice', 'bat.choose': 'Choose yourself', 'bat.rech': 'Rechargeable (NiMH)',
-    'guide.132': 'Choose yourself: you only see how many batteries you need. Rechargeable: AA, AAA, C and D are named “rechargeable” and a USB battery charger is added.', 'guideSrc.132': '9V, CR123A and 18650 do not change',
-    'f.calcGear.charger': 'Automatic: 1 if you choose “Rechargeable” in Settings.',
+    
     'saved.title': 'Your project has been saved', 'saved.text': 'Nice work! Keep the file somewhere safe, such as your cloud or a USB stick. Use Open project to restore it later, also in the offline version.',
     'saved.askTitle': 'Finding PrepPlanner useful?', 'saved.ask': 'Then consider a small donation. It helps me keep the tool free and keep improving it. Thank you! 🙏', 'saved.hideAsk': 'Don’t show the donation request again',
     'f.calcGear.diaperBags': 'Automatic: one bag per nappy.',
