@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.14';
+  var VERSION = '3.15';
   var RECH_TYPES = ['AA', 'AAA', 'C', 'D']; // battery types with a rechargeable (NiMH) choice
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
@@ -874,7 +874,7 @@
   function itemTable() {
     var type = typeOf(page), food = type === 'food', rows = filteredItems();
     var grouped = view.sort === 'category' || view.sort === 'pro';
-    var head = '<tr><th>' + esc(t('col.inStock')) + '</th><th>' + esc(t('col.product')) + '</th>' + (grouped ? '' : '<th>' + esc(t('col.category')) + '</th>') + '<th>' + esc(food ? t('col.shelf') : t('col.basis')) + '</th><th>' +
+    var head = '<tr><th>' + esc(t('col.have')) + '</th><th>' + esc(t('col.product')) + '</th>' + (grouped ? '' : '<th>' + esc(t('col.category')) + '</th>') + '<th>' + esc(food ? t('col.shelf') : t('col.basis')) + '</th><th>' +
       esc(t('col.required')) + '</th><th>' + esc(t('col.packs')) + '</th><th>' + esc(t('col.order')) + '</th><th>' + esc(t('col.actions')) + '</th></tr>';
     var ncols = grouped ? 7 : 8, lastCat = null, lastPeriod = null, lastPro = null;
     var body = rows.map(function (x) {
@@ -895,7 +895,7 @@
       var c = food ? foodCalc(x) : gearCalc(x), w = warnings(x, type);
       var basisCell = food ? periodPill(x.period) : '<span class="pill gray">' + esc(x.calc ? t('basis.auto') : t('basis.' + x.basis)) + '</span>';
       var link = /^https?:\/\/\S+$/i.test(String(x.link || '').trim()) ? '<a class="order-link" href="' + esc(String(x.link).trim()) + '" target="_blank" rel="noopener noreferrer">' + esc(t('btn.buy')) + ' ↗</a>' : '';
-      return groupRow + '<tr class="' + (x.active ? '' : 'off') + (x.owned ? ' owned' : '') + '"><td><input type="checkbox" data-act="own" data-type="' + type + '" data-id="' + esc(x.id) + '"' + (x.owned ? ' checked' : '') + ' aria-label="' + esc(t('col.inStock') + ': ' + tx(x.name)) + '"></td>' +
+      return groupRow + '<tr class="' + (x.active ? '' : 'off') + (x.owned ? ' owned' : '') + '"><td class="havecell"><label class="hbtn' + (x.owned ? ' on' : '') + '"><input type="checkbox" data-act="own" data-type="' + type + '" data-id="' + esc(x.id) + '"' + (x.owned ? ' checked' : '') + ' aria-label="' + esc(t('col.have') + ': ' + tx(x.name)) + '"><span class="h-on">✓ ' + esc(t('have.on')) + '</span><span class="h-off">+ ' + esc(t('have.off')) + '</span></label></td>' +
         '<td class="name"><button type="button" class="namebtn" data-act="edit" data-type="' + type + '" data-id="' + esc(x.id) + '" title="' + esc(t('btn.edit')) + '">' + esc(tx(x.name)) + '</button>' + (food ? shelfTag(x) : '') + (w.length ? ' <span class="warn" title="' + esc(w.join('; ')) + '">⚠</span>' : '') + (x.proGear ? ' <span class="pro-tag">◆ Pro Gear</span>' : '') +
         (!x.active ? ' <span class="pill gray">' + esc(t('items.inactive')) + '</span>' : '') + '</td>' +
         (grouped ? '' : '<td>' + catPill(type, x.cat) + '</td>') + '<td>' + basisCell + '</td>' +
@@ -1486,7 +1486,7 @@
     else if (act === 'viewActive') { view.activeOnly = el.checked; render(); }
     else if (act === 'hideDonateAsk') storeSet(DONATEASKKEY, el.checked ? '0' : '1');
     else if (act === 'toggleProGear') { data.proGearEnabled = el.checked; if (!el.checked && view.sort === 'pro') view.sort = 'category'; save(); render(); }
-    else if (act === 'own') { var x = find(data[el.getAttribute('data-type')], function (y) { return y.id === el.getAttribute('data-id'); }); if (x) { x.owned = el.checked; save(); } }
+    else if (act === 'own') { var x = find(data[el.getAttribute('data-type')], function (y) { return y.id === el.getAttribute('data-id'); }); if (x) { x.owned = el.checked; save(); var tr = el.closest ? el.closest('tr') : null; if (tr) tr.classList.toggle('owned', el.checked); if (el.parentNode && el.parentNode.classList) el.parentNode.classList.toggle('on', el.checked); } }
     else if (act === 'ownSystem') { if (el.checked) data.specialOwned[el.getAttribute('data-id')] = true; else delete data.specialOwned[el.getAttribute('data-id')]; save(); }
     else if (act === 'shopCheck') {
       var type = el.getAttribute('data-type'), id = el.getAttribute('data-id');

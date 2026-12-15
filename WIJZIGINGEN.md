@@ -1,5 +1,9 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.15
+- Op Voedsel, Gear en Verbruiksartikelen is het kleine vinkje vervangen door een knop: "+ Heb ik" wordt groen "✓ In huis" als je erop tikt. Kolomkop "In huis". De boodschappenlijst blijft zoals hij was.
+- Op de iPhone tonen deze lijsten alleen "Totaal nodig" (niet ook "Kopen"), zodat productnamen niet meer worden afgekapt en je niet hoeft te scrollen.
+
 ## 3.14 — oplaadbaar per apparaat
 - Bij elk apparaat met AA-, AAA-, C- of D-batterijen (Gear → tik op het apparaat) staat een vinkje "Gebruikt oplaadbare batterijen (NiMH)", met een link naar de batterijregel waar het meetelt.
 - Per type zijn er nu twee regels bij Verbruiksartikelen: "Batterijen AA" (wegwerp) en "Oplaadbare batterijen AA (NiMH)". Een regel die op 0 uitkomt, wordt niet getoond.

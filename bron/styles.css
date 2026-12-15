@@ -334,3 +334,23 @@ tr.pro-row td{border-left:5px solid #9b87c9}
 .linkbtn{background:none;border:0;padding:0;color:#1f5fa8;text-decoration:underline;cursor:pointer;font:inherit}
 .rechbox label.checkline{display:flex;gap:8px;align-items:center;justify-content:flex-start;font-weight:600;margin:0 0 4px;width:auto}
 .rechbox label.checkline input{width:18px;height:18px;min-height:0;flex:0 0 auto;margin:0;padding:0}
+/* 3.15: "+ Heb ik" / "✓ In huis" button instead of a bare checkbox on the item pages */
+td.havecell{width:1%;white-space:nowrap}
+.hbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:84px;height:34px;padding:0 12px;border-radius:17px;border:1.5px solid #b9c3cc;background:#fff;color:#4b5b69;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .12s,border-color .12s}
+@media (hover:hover){.hbtn:hover{border-color:#1D9E75;color:#0F6E56}}
+.hbtn input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.hbtn:focus-within{box-shadow:0 0 0 3px rgba(29,158,117,.3)}
+.hbtn .h-on{display:none}
+.hbtn.on{background:#1D9E75;border-color:#1D9E75;color:#fff}
+.hbtn.on .h-on{display:inline}
+.hbtn.on .h-off{display:none}
+tr.owned td.name .namebtn{color:#8fa39a}
+@media (max-width:699px){.hbtn{min-width:70px;height:32px;padding:0 9px;font-size:12px}}
+@media print{.hbtn{border:0;padding:0;min-width:0;background:none!important;color:#111!important}.hbtn .h-off{display:inline!important}.hbtn.on .h-off{display:none!important}}
+@media (max-width:699px){
+  #itemTable td.name{min-width:0}
+  #itemTable table.items tr>:nth-child(5){display:none}
+  #itemTable table.items tr.grouprow>:nth-child(5){display:table-cell}
+  #itemTable td,#itemTable th{padding-left:6px;padding-right:6px}
+  .hbtn{min-width:0;height:30px;padding:0 8px;font-size:11.5px}
+}
