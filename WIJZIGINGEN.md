@@ -1,5 +1,10 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.26 — Metrisch of Imperial (US)
+- Instellingen → Eenheden: kies Metrisch (standaard, ook in het Engels) of Imperial (US). Dan zie je gallon, fl oz, oz, lb en ft in alle lijsten, het dashboard, de boodschappenlijst en de print.
+- Alleen de weergave verandert; berekeningen en projectbestand blijven metrisch. Instellingen en huisdieren kun je in Imperial invullen. Producten bewerk je in gram, ml en liter.
+- De keuze geldt per apparaat.
+
 ## 3.25
 - Bij Documenten & geld: "Bank- en beleggingsoverzicht (geprint)" en "Externe harde schijf of USB-stick met back-up", met uitleg. Bestaande gebruikers krijgen ze automatisch.
 

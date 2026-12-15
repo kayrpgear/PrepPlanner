@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.25';
+  var VERSION = '3.26';
   var LIST_VERSION = 12; // version of the default list; see STEPS in normalize()
   // Pet presets per kind and size: [food g/day, water L/day]; cat litter in kg per cat per day.
   var PET_DEF = { cat: { small: [50, 0.2], large: [80, 0.3] }, dog: { small: [180, 0.6], large: [450, 1.5] }, other: { small: [50, 0.2], large: [80, 0.3] } }, CAT_LITTER = 0.25;
@@ -11,7 +11,7 @@
   // Website: show the short address (…/prepplanner/) also when an old link to PrepPlanner.html was used.
   try { if (/^https?:$/.test(location.protocol) && /\/PrepPlanner\.html$/i.test(location.pathname) && window.history && history.replaceState) history.replaceState(null, '', location.pathname.replace(/PrepPlanner\.html$/i, '') + location.search + location.hash); } catch (e) { /* ignore */ }
   var STORE = 'prepplanner3_data', LANGKEY = 'prepplanner3_lang', EXPKEY = 'prepplanner3_exported',
-    WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort', SETUPKEY = 'prepplanner3_setup_done', DONATEASKKEY = 'prepplanner3_donate_ask', THEMEKEY = 'prepplanner3_theme';
+    WELCOMEKEY = 'prepplanner3_welcome_closed', SHOPSORTKEY = 'prepplanner3_shop_sort', SETUPKEY = 'prepplanner3_setup_done', DONATEASKKEY = 'prepplanner3_donate_ask', THEMEKEY = 'prepplanner3_theme', UNITSKEY = 'prepplanner3_units';
   var OLD_KEYS = ['prepplanner_project_en_v1_1', 'noodvoorraad_project_v2', 'prepplanner_legacy_en_1', 'noodvoorraad_v15_proto_1'];
   var BTC_ADDR = 'bc1qs8d6mhplwzv8szsrhllatgjqgh8yg34qfqh7q9';
   var DONATE_URL = 'https://donate.stripe.com/cNi4gz4O6dqu4uqeYdcZa01'; // Stripe Payment Link (iDEAL | Wero, card, Apple Pay)
@@ -76,7 +76,37 @@
     return Number(n || 0).toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB', { maximumFractionDigits: d || 0 });
   }
   function unitTx(u) { return tx(u); }
+  // 3.26: display units. Everything is stored and calculated in metric; "imperial" (US) only changes what is shown.
+  var unitSys = storeGet(UNITSKEY) === 'imperial' ? 'imperial' : 'metric';
+  function imp() { return unitSys === 'imperial'; }
+  function mkey(u) { // metric unit of an item/line: g, kg, ml, L, Lgas, m, or '' (not convertible)
+    var s = String(u && typeof u === 'object' ? (u.en || u.nl) : u || '').trim().toLowerCase();
+    if (s === 'g') return 'g'; if (s === 'kg') return 'kg'; if (s === 'ml') return 'ml';
+    if (/liquid gas|vloeibaar gas/.test(s)) return 'Lgas';
+    if (/^(l|liter|liters|litre|litres)$/.test(s)) return 'L';
+    if (/^(m|meter|meters|metre|metres)$/.test(s)) return 'm';
+    return '';
+  }
+  // metric amount -> [value, unit] in US units; small = keep oz / fl oz (no lb / gal)
+  function toImp(n, k, small) {
+    n = num(n);
+    if (k === 'g') return !small && n >= 453.592 ? [n / 453.592, 'lb'] : [n / 28.3495, 'oz'];
+    if (k === 'kg') return [n * 2.20462, 'lb'];
+    if (k === 'ml') return !small && n >= 3785.41 ? [n / 3785.41, 'gal'] : [n / 29.5735, 'fl oz'];
+    if (k === 'L') return [n / 3.78541, 'gal'];
+    if (k === 'Lgas') return [n / 3.78541, t('unit.galGas')];
+    if (k === 'm') return [n * 3.28084, 'ft'];
+    return null;
+  }
+  function ifmt(v) { var a = Math.abs(v); return nfmt(v, a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 1 : a >= 0.1 ? 2 : 3); }
+  function quParts(n, u) { // [number, unit] for a required quantity
+    var c = imp() && toImp(n, mkey(u));
+    return c ? [ifmt(c[0]), c[1]] : [qtyFmt(n, u), unitTx(u)];
+  }
+  function volL(litres, d) { var c = imp() && toImp(litres, 'L'); return c ? ifmt(c[0]) + ' gal' : nfmt(litres, d) + ' L'; }
   function packFmt(size, u) {
+    var c = imp() && toImp(size, mkey(u));
+    if (c) return ifmt(c[0]) + ' ' + c[1];
     var unit = String(tx(u)).trim(), lu = unit.toLowerCase();
     if (lu === 'g' && size >= 1000) return nfmt(size / 1000, 2) + ' kg';
     if (lu === 'ml' && size >= 1000) return nfmt(size / 1000, 2) + ' L';
@@ -84,13 +114,26 @@
   }
   function buyFmt(n, size, u) {
     var lu = String(tx(u)).trim().toLowerCase();
-    if (num(size) === 1 && lu !== 'g' && lu !== 'ml') return nfmt(n) + ' ' + tx(u);
+    if (num(size) === 1 && lu !== 'g' && lu !== 'ml') {
+      var c = imp() && toImp(n, mkey(u));
+      return c ? ifmt(c[0]) + ' ' + c[1] : nfmt(n) + ' ' + tx(u);
+    }
     return nfmt(n) + ' × ' + packFmt(num(size), u);
   }
   function qtyFmt(n, u) {
     var unit = String(tx(u)).trim().toLowerCase();
     return unit === 'g' || unit === 'ml' ? nfmt(ceil(n)) : nfmt(n, 1);
   }
+  // Settings that hold a metric quantity: factor metric -> US and the US unit.
+  var SET_CONV = { 20: 'L', 21: 'floz', 23: 'floz', 52: 'L', 53: 'L', 54: 'Lgas', 55: 'Lgas', 56: 'L', 58: 'L', 121: 'Lgas', 22: 'ozgal' };
+  function setFactor(k) { var c = SET_CONV[k]; return !imp() || !c ? 1 : c === 'floz' ? 1000 / 29.5735 : c === 'ozgal' ? 3.78541 / 28.3495 : 1 / 3.78541; }
+  function setUnit(k) {
+    var u = t('u.' + k), c = SET_CONV[k];
+    if (!imp() || !c) return u;
+    if (c === 'ozgal') return 'oz/gal';
+    return u.replace(/liters?|litres?/i, c === 'floz' ? 'fl oz' : 'gal');
+  }
+  function setShow(k, v) { var f = setFactor(k); return f === 1 ? v : Math.round(num(v) * f * 1000) / 1000; }
 
   // ---------------------------------------------------------------- data + migration
   var data;
@@ -763,10 +806,10 @@
       progressCard(t('nav.food'), progress('food')) + progressCard(t('nav.gear'), progress('gear')) +
       progressCard(t('nav.consumables'), progress('consumables')) + progressCard(t('dash.total'), progress('')) + '</div>';
     html += '<h3 class="dash-heading">' + esc(t('dash.required')) + '</h3><div class="cards">' +
-      card(t('sys.drinkWater'), nfmt(ceil(w.drink)) + ' L', t('dash.drinkSub')) +
-      card(t('sys.householdWater'), nfmt(ceil(w.household)) + ' L', t('dash.householdSub')) +
-      card(t('dash.gas'), nfmt(cooking + h.litres, 1) + ' L', t('dash.gasSub')) +
-      card(t('dash.fuel'), nfmt(fuelLitres(), 1) + ' L', t('dash.fuelSub')) + '</div>';
+      card(t('sys.drinkWater'), volL(ceil(w.drink)), t('dash.drinkSub')) +
+      card(t('sys.householdWater'), volL(ceil(w.household)), t('dash.householdSub')) +
+      card(t('dash.gas'), volL(cooking + h.litres, 1), t('dash.gasSub')) +
+      card(t('dash.fuel'), volL(fuelLitres(), 1), t('dash.fuelSub')) + '</div>';
     html += '<div class="grid2">' + daysPanel() + babyPanel() + '</div>';
     html += '<h3 class="dash-heading">' + esc(t('dash.nutrition')) + '</h3>' + caloriePanel();
     html += '<section class="panel"><h3>' + esc(t('gas.title')) + '</h3><p>' + esc(t('gas.cooking')) + ': <b>' + nfmt(cooking, 1) + ' L</b> · ' + esc(t('gas.heating')) + ': <b>' + nfmt(h.litres, 1) + ' L</b></p>' +
@@ -787,8 +830,8 @@
   }
   function babyPanel() {
     return '<section class="panel"><h3>' + esc(t('baby.title')) + '</h3><p class="muted">' + esc(t('baby.sub')) + '</p><div class="cards two">' +
-      card(t('baby.perDay'), nfmt(S('21'), 2) + ' L', t('baby.perBaby')) + card(t('baby.powder'), nfmt(S('22')) + ' g', t('baby.prepared')) +
-      card(t('baby.extraWater'), nfmt(S('23'), 2) + ' L', t('baby.perBabyDay')) + card(t('baby.babies'), nfmt(S('8')), t('baby.formulaFed')) + '</div></section>';
+      card(t('baby.perDay'), imp() ? ifmt(setShow('21', S('21'))) + ' fl oz' : nfmt(S('21'), 2) + ' L', t('baby.perBaby')) + card(t(imp() ? 'baby.powderGal' : 'baby.powder'), imp() ? ifmt(setShow('22', S('22'))) + ' oz/gal' : nfmt(S('22')) + ' g', t('baby.prepared')) +
+      card(t('baby.extraWater'), imp() ? ifmt(setShow('23', S('23'))) + ' fl oz' : nfmt(S('23'), 2) + ' L', t('baby.perBabyDay')) + card(t('baby.babies'), nfmt(S('8')), t('baby.formulaFed')) + '</div></section>';
   }
   function calorieGroups() {
     var tt = T();
@@ -924,14 +967,14 @@
         '<td class="name"><button type="button" class="namebtn" data-act="edit" data-type="' + type + '" data-id="' + esc(x.id) + '" title="' + esc(t('btn.edit')) + '">' + esc(tx(x.name)) + '</button>' + (food ? shelfTag(x) : '') + (w.length ? ' <span class="warn" title="' + esc(w.join('; ')) + '">⚠</span>' : '') + (x.proGear ? ' <span class="pro-tag">◆ Pro Gear</span>' : '') +
         (!x.active ? ' <span class="pill gray">' + esc(t('items.inactive')) + '</span>' : '') + '</td>' +
         (grouped ? '' : '<td>' + catPill(type, x.cat) + '</td>') + '<td>' + basisCell + '</td>' +
-        '<td><b>' + (x.active ? qtyFmt(c.qty, x.unit) : '—') + '</b> ' + esc(x.active ? unitTx(x.unit) : '') + '</td><td class="buy">' + (x.active && c.pack > 0 ? esc(buyFmt(c.pack, food ? num(x.pack) : c.packSize, x.unit)) : '—') + '</td>' +
+        '<td><b>' + (x.active ? quParts(c.qty, x.unit)[0] : '—') + '</b> ' + esc(x.active ? quParts(c.qty, x.unit)[1] : '') + '</td><td class="buy">' + (x.active && c.pack > 0 ? esc(buyFmt(c.pack, food ? num(x.pack) : c.packSize, x.unit)) : '—') + '</td>' +
         '<td></td></tr>'; // actions column kept empty (hidden): edit/delete via the product name
     }).join('');
     if (page === 'consumables' && !view.search && !view.cat && !view.activeOnly) {
       var sys = systemLines().map(function (l) {
         return '<tr class="sysrow' + (l.owned ? ' owned' : '') + '"><td class="havecell">' + haveBtn('ownSystem', ' data-id="' + esc(l.id) + '"', l.owned, l.name) + '</td>' +
           '<td class="name">' + esc(l.name) + '</td>' + (grouped ? '' : '<td>' + catPill('gear', l.catLabel, l.catLabel) + '</td>') + '<td><span class="pill gray">' + esc(t('basis.auto')) + '</span></td>' +
-          '<td><b>' + nfmt(l.qty, 1) + '</b> ' + esc(l.unit) + '</td><td class="buy">' + esc(buyFmt(l.pack, l.packSize, l.unit)) + '</td><td></td></tr>';
+          '<td><b>' + (imp() && mkey(l.unit) ? quParts(l.qty, l.unit)[0] : nfmt(l.qty, 1)) + '</b> ' + esc(imp() && mkey(l.unit) ? quParts(l.qty, l.unit)[1] : l.unit) + '</td><td class="buy">' + esc(buyFmt(l.pack, l.packSize, l.unit)) + '</td><td></td></tr>';
       }).join('');
       if (sys) body = (grouped ? catHeading('gear', '', t('items.autoGroup'), null, ncols) : '') + sys + body;
     }
@@ -1168,8 +1211,8 @@
         '<div class="tablewrap"><table class="shop"><thead><tr><th>' + esc(t('col.inStock')) + '</th><th>' + esc(t('col.product')) + '</th><th>' + esc(t('col.required')) + '</th><th>' + esc(t('col.toBuy')) + '</th><th>' + esc(t('col.link')) + '</th></tr></thead><tbody>' +
         gr[1].map(function (r) {
           return '<tr><td><input type="checkbox" data-act="shopCheck" data-type="' + r.type + '" data-id="' + esc(r.id) + '" aria-label="' + esc(t('col.inStock') + ': ' + r.name) + '"></td><td class="name">' + esc(r.name) +
-            '<small class="phone-only">' + esc(t('col.required')) + ': ' + qtyFmt(r.qty, r.unit) + ' ' + esc(unitTx(r.unit)) + '</small></td>' +
-            '<td>' + qtyFmt(r.qty, r.unit) + ' ' + esc(unitTx(r.unit)) + '</td><td class="buy"><b>' + esc(buyFmt(r.pack, r.packSize, r.unit)) + '</b></td>' +
+            '<small class="phone-only">' + esc(t('col.required')) + ': ' + quParts(r.qty, r.unit).join(' ') + '</small></td>' +
+            '<td>' + quParts(r.qty, r.unit).join(' ') + '</td><td class="buy"><b>' + esc(buyFmt(r.pack, r.packSize, r.unit)) + '</b></td>' +
             '<td>' + (/^https?:\/\//i.test(r.link || '') ? '<a class="order-link" href="' + esc(r.link) + '" target="_blank" rel="noopener noreferrer">' + esc(t('btn.buy')) + ' ↗</a>' : '') + '</td></tr>';
         }).join('') + '</tbody></table></div>';
     }).join('');
@@ -1186,8 +1229,8 @@
       return '<div class="petcard"><div class="pettop">' + seg('petKind', p.id, ['cat', 'dog', 'other'], p.kind) +
         '<button type="button" class="petdel" data-act="petDel" data-id="' + esc(p.id) + '" title="' + esc(t('btn.delete')) + '" aria-label="' + esc(t('btn.delete')) + '">×</button></div>' +
         seg('petSize', p.id, ['small', 'large'], p.size) +
-        '<div class="petrow"><label>' + esc(t('pet.food')) + '<span><input type="number" step="any" min="0" inputmode="decimal" data-act="petField" data-field="food" data-id="' + esc(p.id) + '" value="' + esc(p.food) + '"> g</span></label>' +
-        '<label>' + esc(t('pet.water')) + '<span><input type="number" step="any" min="0" inputmode="decimal" data-act="petField" data-field="water" data-id="' + esc(p.id) + '" value="' + esc(p.water) + '"> L</span></label></div></div>';
+        '<div class="petrow"><label>' + esc(t('pet.food')) + '<span><input type="number" step="any" min="0" inputmode="decimal" data-act="petField" data-field="food" data-id="' + esc(p.id) + '" value="' + esc(imp() ? Math.round(p.food / 28.3495 * 100) / 100 : p.food) + '"> ' + (imp() ? 'oz' : 'g') + '</span></label>' +
+        '<label>' + esc(t('pet.water')) + '<span><input type="number" step="any" min="0" inputmode="decimal" data-act="petField" data-field="water" data-id="' + esc(p.id) + '" value="' + esc(imp() ? Math.round(p.water * 1000 / 29.5735 * 10) / 10 : p.water) + '"> ' + (imp() ? 'fl oz' : 'L') + '</span></label></div></div>';
     }).join('');
     return '<section class="panel" id="petsPanel"><h3>' + esc(t('pet.title')) + '</h3><p class="muted">' + esc(t('pet.help')) + '</p><div class="pets">' + cards +
       '<button type="button" class="petadd" data-act="petAdd">+ ' + esc(t('pet.add')) + '</button></div></section>';
@@ -1196,14 +1239,17 @@
     var tt = T();
     var html = '<div class="notice">' + t('set.notice') + '</div>';
     html += '<div class="actions" style="margin-bottom:18px"><button type="button" class="btn light" data-act="rerunSetup">⚙ ' + esc(t('set.rerunSetup')) + '</button></div>';
+    html += '<section class="panel" id="unitsPanel"><h3>' + esc(t('set.unitsTitle')) + '</h3><div class="unitrow"><span>' + esc(t('set.unitsLabel')) + '</span><div class="seg unitseg">' +
+      ['metric', 'imperial'].map(function (u) { return '<button type="button" class="' + (unitSys === u ? 'on' : '') + '" data-act="unitSys" data-id="' + u + '" aria-pressed="' + (unitSys === u) + '">' + esc(t('set.' + u)) + '</button>'; }).join('') +
+      '</div></div><p class="muted small">' + esc(t('set.unitsHelp')) + '</p></section>';
     html += '<section class="panel"><h3>' + esc(t('set.calTitle')) + '</h3><p>' + esc(t('set.calText')) + '</p><p><b>' + esc(t('set.calTotal', { kcal: nfmt(tt.kcalDay) })) + '</b></p></section>';
     SETTING_GROUPS.forEach(function (gr, gi) {
       if (gi === 1) html += petsPanel();
       html += '<section class="panel"><h3>' + esc(t(gr[0])) + '</h3>' + (gr[0] === 'set.heating' ? '<p class="muted">' + esc(t('set.heatingHelp')) + '</p>' : '') + '<div class="fields">' + gr[1].map(function (k) {
         var guide = I18N[lang]['guide.' + k], def = DEFAULTS.settings[k];
-        return '<div class="field"><label>' + esc(t('s.' + k)) + ' <span class="muted">(' + esc(t('u.' + k)) + ')</span>' + (guide ? ' <span class="info" title="' + esc(t('guideSrc.' + k)) + '">ⓘ</span>' : '') + '</label>' +
-          '<input type="number" step="any" min="0" inputmode="decimal" data-act="setting" data-key="' + k + '" value="' + esc(data.settings[k]) + '">' +
-          '<small>' + esc(guide ? t('set.recommended', { text: guide }) : t('set.default', { v: nfmt(def, 2) })) + '</small></div>';
+        return '<div class="field"><label>' + esc(t('s.' + k)) + ' <span class="muted">(' + esc(setUnit(k)) + ')</span>' + (guide ? ' <span class="info" title="' + esc(t('guideSrc.' + k)) + '">ⓘ</span>' : '') + '</label>' +
+          '<input type="number" step="any" min="0" inputmode="decimal" data-act="setting" data-key="' + k + '" value="' + esc(setShow(k, data.settings[k])) + '">' +
+          '<small>' + esc(guide ? t('set.recommended', { text: guide }) + (setFactor(k) !== 1 ? ' (≈ ' + ifmt(setShow(k, def)) + ' ' + setUnit(k).split(' ')[0] + ')' : '') : t('set.default', { v: setFactor(k) !== 1 ? ifmt(setShow(k, def)) : nfmt(def, 2) })) + '</small></div>';
       }).join('') + '</div>' + (gr[0] === 'set.heating' && heating().missing ? '<p class="muted">ⓘ ' + esc(t('gas.missing')) + '</p>' : '') + '</section>';
     });
     return html;
@@ -1510,6 +1556,7 @@
     reset: function () { if (!confirm(t('confirm.reset'))) return; data = normalize(clone(DEFAULTS)); save(); render(); },
     publish: publishDefaults,
     copyBtc: function () { copyText(BTC_ADDR); },
+    unitSys: function (el) { unitSys = el.getAttribute('data-id') === 'imperial' ? 'imperial' : 'metric'; storeSet(UNITSKEY, unitSys); render(); },
     donateTab: function (el) { donateTab = el.getAttribute('data-id'); donate(); }
   };
   document.addEventListener('click', function (e) {
@@ -1548,7 +1595,7 @@
     else if (act === 'viewActive') { view.activeOnly = el.checked; render(); }
     else if (act === 'petField') {
       var pp = find(data.pets, function (x) { return x.id === el.getAttribute('data-id'); }), pf = el.getAttribute('data-field');
-      if (pp) { pp[pf] = Math.max(0, num(el.value)); save(); render(); }
+      if (pp) { var pv = Math.max(0, num(el.value)); if (imp()) pv = pf === 'food' ? pv * 28.3495 : pv * 29.5735 / 1000; pp[pf] = pv; save(); render(); }
     }
     else if (act === 'hideDonateAsk') storeSet(DONATEASKKEY, el.checked ? '0' : '1');
     else if (act === 'toggleProGear') { data.proGearEnabled = el.checked; if (!el.checked && view.sort === 'pro') view.sort = 'category'; save(); render(); }
@@ -1560,7 +1607,7 @@
       save(); render();
     }
     else if (act === 'shopSort') { shopSort = el.value; storeSet(SHOPSORTKEY, shopSort); render(); }
-    else if (act === 'setting') { data.settings[el.getAttribute('data-key')] = Math.max(0, num(el.value)); save(); render(); }
+    else if (act === 'setting') { var sk = el.getAttribute('data-key'); data.settings[sk] = Math.max(0, num(el.value)) / setFactor(sk); save(); render(); }
     else if (act === 'contact') { var c = find(data.contacts, function (y) { return y.id === el.getAttribute('data-id'); }); if (c) { var f = el.getAttribute('data-field'); if (f === 'phone' || f === 'address') c[f] = el.value; else setTx(c, f, el.value); save(); } }
     else if (act === 'toggleTask') { var p = find(data.planning, function (y) { return y.id === el.getAttribute('data-id'); }); if (p) { p.done = el.checked; save(); render(); } }
     else if (act === 'catSelect' && el.value === '__new__') {

@@ -215,6 +215,10 @@ form.toolbar input{flex:1;min-width:160px}
 .petcard{border:1px solid #dfe4e9;border-radius:12px;padding:12px;background:#fff}
 .pettop{display:flex;gap:8px;align-items:flex-start}
 .pettop .seg{flex:1}
+.petrow label>span{white-space:nowrap}
+.unitrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.unitrow .unitseg{margin:0;flex:none}
+.seg.unitseg button{padding:8px 18px;min-width:96px;white-space:nowrap;font-size:14px}
 .petdel{flex:0 0 auto;width:34px;height:34px;border:1px solid #eecbcb;border-radius:9px;background:#fff;color:#c44949;font-size:18px;line-height:1;padding:0}
 .seg{display:flex;border:1px solid #cfd6dc;border-radius:9px;overflow:hidden;margin-bottom:8px}
 .seg button{flex:1;border:0;border-right:1px solid #cfd6dc;background:#fff;padding:7px 4px;font:inherit;font-size:13px;color:#4b5b69;cursor:pointer}
