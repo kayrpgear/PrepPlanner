@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.26';
+  var VERSION = '3.27';
   var LIST_VERSION = 12; // version of the default list; see STEPS in normalize()
   // Pet presets per kind and size: [food g/day, water L/day]; cat litter in kg per cat per day.
   var PET_DEF = { cat: { small: [50, 0.2], large: [80, 0.3] }, dog: { small: [180, 0.6], large: [450, 1.5] }, other: { small: [50, 0.2], large: [80, 0.3] } }, CAT_LITTER = 0.25;
@@ -1148,14 +1148,18 @@
     html += '<section class="panel"><div class="toolbar"><h3>' + esc(t('plan.checklist')) + '</h3><div class="actions"><button type="button" class="btn light" data-act="printTasks">⎙ ' + esc(t('plan.printTasks')) + '</button>' +
       '<button type="button" class="btn" data-act="editTask">＋ ' + esc(t('plan.addTask')) + '</button></div></div>' +
       '<div class="toolbar"><div class="left">' + searchBox('taskSearch', '', t('plan.search')) + '</div><span class="muted">' + esc(t('plan.progress', { done: done, total: tasks })) + '</span></div>' +
+      '<div class="tablewrap"><table class="items grouped plantable"><thead><tr><th class="havecell"></th><th>' + esc(t('plan.colTask')) + '</th><th></th></tr></thead><tbody>' +
       cats.map(function (cat) {
         var list = data.planning.filter(function (p) { return (tx(p.cat) || t('cat.other')) === cat; }).sort(function (a, b) { return cmp(tx(a.name), tx(b.name)); });
-        return '<details open class="taskgroup"><summary>' + catPill('gear', cat, cat) + ' <span class="muted">· ' + list.length + '</span></summary>' + list.map(function (p) {
-          return '<div class="plan-row' + (p.done ? ' done' : '') + '" data-task-row><input type="checkbox" data-act="toggleTask" data-id="' + esc(p.id) + '"' + (p.done ? ' checked' : '') + ' aria-label="' + esc(tx(p.name)) + '">' +
-            '<div class="grow"><b>' + esc(tx(p.name)) + '</b>' + (tx(p.note) ? '<small>' + esc(tx(p.note)) + '</small>' : '') + (p.review ? '<small>' + esc(t('plan.review')) + ': ' + esc(p.review) + '</small>' : '') + '</div>' +
-            '<button type="button" class="btn light tiny" data-act="editTask" data-id="' + esc(p.id) + '">' + esc(t('btn.edit')) + '</button><button type="button" class="btn danger tiny" data-act="removeTask" data-id="' + esc(p.id) + '">' + esc(t('btn.delete')) + '</button></div>';
-        }).join('') + '</details>';
-      }).join('') + '</section>';
+        var col = PALETTE[hashIndex(cat)];
+        // same look as the item lists: coloured category heading, round tick, name opens the edit window (delete is there)
+        return '<tr class="grouprow"><td colspan="3" style="border-bottom-color:' + col[2] + '"><span class="grp-bar" style="background:' + col[2] + '"></span><span class="grp-title">' + esc(cat) + '</span> <span class="grp-count">· ' + esc(t(list.length === 1 ? 'plan.taskOne' : 'plan.taskCount', { n: list.length })) + '</span></td></tr>' +
+          list.map(function (p) {
+            return '<tr class="' + (p.done ? 'owned' : '') + '" data-task-row><td class="havecell">' + haveBtn('toggleTask', ' data-id="' + esc(p.id) + '"', p.done, tx(p.name)) + '</td>' +
+              '<td class="name"><button type="button" class="namebtn" data-act="editTask" data-id="' + esc(p.id) + '" title="' + esc(t('btn.edit')) + '">' + esc(tx(p.name)) + '</button>' +
+              (tx(p.note) ? '<small class="tasknote">' + esc(tx(p.note)) + '</small>' : '') + (p.review ? '<small class="tasknote">' + esc(t('plan.review')) + ': ' + esc(p.review) + '</small>' : '') + '</td><td></td></tr>';
+          }).join('');
+      }).join('') + '</tbody></table></div></section>';
     return html;
   }
   function editTask(id) {
@@ -1166,7 +1170,8 @@
       field(t('task.review'), input('review', p ? p.review : '', 'date')) +
       field(t('task.name'), input('name', p ? tx(p.name) : '', 'text', ' required'), { all: true }) +
       field(t('f.note'), '<textarea name="note" rows="3">' + esc(p ? tx(p.note) : '') + '</textarea>', { all: true }) +
-      '</div><div class="modalfooter"><button type="button" class="btn light" data-act="closeModal">' + esc(t('btn.cancel')) + '</button><button type="submit" class="btn">' + esc(t('btn.save')) + '</button></div></form>';
+      '</div><div class="modalfooter">' + (p ? '<button type="button" class="btn danger" data-act="removeTask" data-id="' + esc(p.id) + '">' + esc(t('btn.delete')) + '</button><span class="spacer"></span>' : '') +
+      '<button type="button" class="btn light" data-act="closeModal">' + esc(t('btn.cancel')) + '</button><button type="submit" class="btn">' + esc(t('btn.save')) + '</button></div></form>';
     openModal(html);
   }
   function submitTask(form) {
@@ -1524,6 +1529,7 @@
     removeTask: function (el) {
       var id = el.getAttribute('data-id'), p = find(data.planning, function (x) { return x.id === id; });
       if (!p || !confirm(t('confirm.taskToTrash'))) return;
+      closeModal();
       data.planning = data.planning.filter(function (x) { return x !== p; }); data.trash.push({ type: 'planning', item: p, deletedAt: new Date().toISOString() }); save(); render();
     },
     printContacts: printContacts, printTasks: printTasks, exportPdf: printShopping, exportXlsx: exportXlsx,

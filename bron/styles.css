@@ -191,14 +191,7 @@ td.buy{white-space:nowrap;font-weight:700;color:#1c2937}
 .contactwrap table{white-space:normal;min-width:720px}
 .contactwrap td{vertical-align:top;padding:5px 4px}
 .contactwrap input{width:100%;font-size:12.5px;padding:7px}
-.taskgroup>summary{list-style:none;display:flex;align-items:center;gap:8px}
-.taskgroup>summary::-webkit-details-marker{display:none}
-.taskgroup>summary::before{content:'▸';font-size:15px;color:#577183;display:inline-block;transition:transform .15s}
-.taskgroup[open]>summary::before{transform:rotate(90deg)}
-.plan-row{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid #edf1f5}
-.plan-row .grow{flex:1;min-width:0}
-.plan-row small{display:block;color:#8896a4;margin-top:4px}
-.plan-row.done .grow{text-decoration:line-through;color:#8896a4}
+.plantable .tasknote{display:block;color:#8896a4;font-size:12px;font-weight:400;margin-top:3px}
 
 /* ---------- settings / categories ---------- */
 .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
