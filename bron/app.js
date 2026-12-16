@@ -3,8 +3,8 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.29';
-  var LIST_VERSION = 12; // version of the default list; see STEPS in normalize()
+  var VERSION = '3.30';
+  var LIST_VERSION = 13; // version of the default list; see STEPS in normalize()
   // Pet presets per kind and size: [food g/day, water L/day]; cat litter in kg per cat per day.
   var PET_DEF = { cat: { small: [50, 0.2], large: [80, 0.3] }, dog: { small: [180, 0.6], large: [450, 1.5] }, other: { small: [50, 0.2], large: [80, 0.3] } }, CAT_LITTER = 0.25;
   var RECH_TYPES = ['AA', 'AAA', 'C', 'D']; // battery types with a rechargeable (NiMH) choice
@@ -437,6 +437,7 @@
         delete d.settings['132'];
         applyChanges(d, 9);
       },
+      13: function () { applyChanges(d, 13); }, // 3.30: EN "deep storage" -> "long-term storage"
       12: function () { addSince(d, 12); }, // 3.25: bank statements + backup drive
       11: function () { applyChanges(d, 11); }, // 3.24: "diepe voorraad" -> "langetermijnvoorraad" in notes/names
       10: function () { // 3.19: pets per animal; the old "number of pets" becomes small dogs
@@ -549,7 +550,7 @@
     }
     return Math.max(0, q);
   }
-  // About 1 mylar bag per 3 kg of sealable dry goods in deep storage.
+  // About 1 mylar bag per 3 kg of sealable dry goods in long-term storage.
   function diaperCount() {
     var n = find(data.gear, function (x) { return x.id === 'g72'; });
     var tt = T(); return n && n.active ? gearCalc(n).qty : tt.babies * 8 * tt.days;

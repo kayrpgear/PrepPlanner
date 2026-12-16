@@ -436,6 +436,16 @@ change(11, 'gear', 'p-mill', 'note', L("Nodig voor de tarwekorrels in de langete
       'Store your important files here: scans of passports and insurance, photos, contacts and your PrepPlanner project file. Encrypt it and update it a few times a year.'));
 })();
 
+
+// ---------- 3.30: EN "deep storage" -> "long-term storage" (NL unchanged) ----------
+(() => {
+  const fix = v => v.replace(/Deep storage/g, 'Long-term storage').replace(/deep storage/g, 'long-term storage');
+  [['food', 'f-formula', 'note'], ['gear', 'g11', 'note'], ['gear', 'g-mylar', 'name'], ['gear', 'g-mylar', 'note'], ['gear', 'p-mill', 'note']].forEach(([type, id, field]) => {
+    const x = (type === 'food' ? food : gear).find(y => y.id === id);
+    change(13, type, id, field, L(x[field].nl, fix(x[field].en)));
+  });
+})();
+
 const leg = JSON.parse(fs.readFileSync(legPath, 'utf8')); leg.cat = oldCat; leg.v34 = v34; leg.v34fields = FF; leg.changes = CHANGES; ['changes5', 'changes6', 'changes7', 'changes8', 'changes9'].forEach(k => delete leg[k]);
 leg.removedCat = {}; ['food', 'gear'].forEach(type => OLD[type].forEach(x => { if (!({ food, gear })[type].some(y => y.id === x.id)) leg.removedCat[x.id] = x.cat; }));
 fs.writeFileSync(legPath, JSON.stringify(leg));
@@ -484,7 +494,7 @@ const contacts = CONTACTS.map((a, i) => ({ id: 'c' + i, name: L(a[0], a[1]), pho
 cats.food.set('other', { id: 'other', label: L('Overig', 'Other') });
 cats.gear.set('other', { id: 'other', label: L('Overig', 'Other') });
 const result = {
-  schema: 3, catVersion: 2, listVersion: 12, pets: [], settings,
+  schema: 3, catVersion: 2, listVersion: 13, pets: [], settings,
   categories: { food: [...cats.food.values()], gear: [...cats.gear.values()] },
   food, gear, planning, contacts, iceContact: { name: '', phone: '' },
   specialOwned: {}, trash: [], proGearEnabled: false

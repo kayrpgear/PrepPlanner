@@ -1,5 +1,8 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.30
+- In het Engels heet "Deep storage" nu "Long-term storage" (lijsten, instellingen, boodschappenlijst en uitleg bij producten). Bestaande gebruikers krijgen de nieuwe namen automatisch.
+
 ## 3.29
 - "Al in huis" werkt ook voor de automatische regels: drinkwater, huishoudwater, gas voor verwarming en automatische batterijen. Klik op de naam en vul in hoeveel liter (of stuks) je al hebt.
 
