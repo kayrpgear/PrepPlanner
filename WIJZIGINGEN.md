@@ -1,5 +1,8 @@
 # PrepPlanner — wat is er veranderd
 
+## 3.29
+- "Al in huis" werkt ook voor de automatische regels: drinkwater, huishoudwater, gas voor verwarming en automatische batterijen. Klik op de naam en vul in hoeveel liter (of stuks) je al hebt.
+
 ## 3.28 — gedeeltelijke voorraad
 - Bovenaan het bewerkvenster van een product staat "Al in huis: [ ] van 9 × 400 g". Vul in hoeveel verpakkingen je hebt.
 - Heb je een deel, dan is het rondje half en staat bij Kopen "nog 5 × 400 g" (met "4 van 9 in huis"). De boodschappenlijst en print tonen alleen wat er nog mist.

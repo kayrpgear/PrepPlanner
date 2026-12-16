@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '3.28';
+  var VERSION = '3.29';
   var LIST_VERSION = 12; // version of the default list; see STEPS in normalize()
   // Pet presets per kind and size: [food g/day, water L/day]; cat litter in kg per cat per day.
   var PET_DEF = { cat: { small: [50, 0.2], large: [80, 0.3] }, dog: { small: [180, 0.6], large: [450, 1.5] }, other: { small: [50, 0.2], large: [80, 0.3] } }, CAT_LITTER = 0.25;
@@ -408,6 +408,7 @@
     }) : [];
     d.iceContact = d.iceContact && typeof d.iceContact === 'object' ? d.iceContact : { name: '', phone: '' };
     d.specialOwned = d.specialOwned || {};
+    d.specialHave = d.specialHave || {}; // 3.29: amount at home for automatic lines (litres / pieces)
     d.trash = Array.isArray(d.trash) ? d.trash : [];
     if ((d.listVersion || 1) < 2) updateList(d);
     // One-off updates of the default list for existing users, in order. Each step runs once (d.listVersion).
@@ -774,7 +775,7 @@
       var c = gearCalc(g); if (c.qty <= 0 || c.pack <= 0) return;
       rows.push({ id: g.id, type: 'gear', group: g.group, owned: g.owned, name: tx(g.name), catLabel: catLabel('gear', g.cat), catType: 'gear', catId: g.cat, qty: c.qty, unit: g.unit, packSize: c.packSize, pack: haveLeft('gear', g) || c.pack, link: g.link });
     });
-    systemLines().forEach(function (l) { rows.push({ id: l.id, type: 'system', group: 'consumables', owned: l.owned, name: l.name, catLabel: l.catLabel, catType: '', catId: l.catLabel, qty: l.qty, unit: l.unit, packSize: l.packSize, pack: l.pack, link: '' }); });
+    systemLines().forEach(function (l) { rows.push({ id: l.id, type: 'system', group: 'consumables', owned: l.owned, name: l.name, catLabel: l.catLabel, catType: '', catId: l.catLabel, qty: l.qty, unit: l.unit, packSize: l.packSize, pack: sysLeft(l) || l.pack, link: '' }); });
     return rows;
   }
   function shopRows() { return neededRows().filter(function (r) { return !r.owned; }); }
@@ -793,7 +794,13 @@
         if (n > 0) x.owned = num(x.have) >= n;
       });
     });
+    systemLines().forEach(function (l) {
+      var hv = data.specialHave[l.id];
+      if (hv === undefined || hv === null) { if (data.specialOwned[l.id]) data.specialHave[l.id] = l.pack; return; }
+      if (num(hv) >= l.pack) data.specialOwned[l.id] = true; else delete data.specialOwned[l.id];
+    });
   }
+  function sysLeft(l) { var h = num(data.specialHave[l.id]); return h > 0 && h < l.pack ? l.pack - h : 0; }
   function haveLeft(type, x) { var n = packsNeeded(type, x), h = num(x.have); return n > 0 && h > 0 && h < n ? n - h : 0; }
   function progress(group) {
     var all = neededRows().filter(function (r) { return !group || r.group === group; });
@@ -990,9 +997,10 @@
     }).join('');
     if (page === 'consumables' && !view.search && !view.cat && !view.activeOnly) {
       var sys = systemLines().map(function (l) {
-        return '<tr class="sysrow' + (l.owned ? ' owned' : '') + '"><td class="havecell">' + haveBtn('ownSystem', ' data-id="' + esc(l.id) + '"', l.owned, l.name) + '</td>' +
-          '<td class="name">' + esc(l.name) + '</td>' + (grouped ? '' : '<td>' + catPill('gear', l.catLabel, l.catLabel) + '</td>') + '<td><span class="pill gray">' + esc(t('basis.auto')) + '</span></td>' +
-          '<td><b>' + (imp() && mkey(l.unit) ? quParts(l.qty, l.unit)[0] : nfmt(l.qty, 1)) + '</b> ' + esc(imp() && mkey(l.unit) ? quParts(l.qty, l.unit)[1] : l.unit) + '</td><td class="buy">' + esc(buyFmt(l.pack, l.packSize, l.unit)) + '</td><td></td></tr>';
+        var sl = sysLeft(l);
+        return '<tr class="sysrow' + (l.owned ? ' owned' : '') + '"><td class="havecell">' + haveBtn('ownSystem', ' data-id="' + esc(l.id) + '"', l.owned, l.name, !!sl) + '</td>' +
+          '<td class="name"><button type="button" class="namebtn" data-act="editSystem" data-id="' + esc(l.id) + '" title="' + esc(t('have.title')) + '">' + esc(l.name) + '</button></td>' + (grouped ? '' : '<td>' + catPill('gear', l.catLabel, l.catLabel) + '</td>') + '<td><span class="pill gray">' + esc(t('basis.auto')) + '</span></td>' +
+          '<td><b>' + (imp() && mkey(l.unit) ? quParts(l.qty, l.unit)[0] : nfmt(l.qty, 1)) + '</b> ' + esc(imp() && mkey(l.unit) ? quParts(l.qty, l.unit)[1] : l.unit) + '</td><td class="buy">' + (sl ? '<span class="part-left">' + esc(t('part.left', { x: buyFmt(sl, l.packSize, l.unit) })) + '</span><small class="part-have">' + esc(t('part.have', { h: (imp() && toImp(1, mkey(l.unit)) ? ifmt(toImp(num(data.specialHave[l.id]), mkey(l.unit))[0]) : nfmt(num(data.specialHave[l.id]))), n: buyFmt(l.pack, l.packSize, l.unit) })) + '</small>' : esc(buyFmt(l.pack, l.packSize, l.unit))) + '</td><td></td></tr>';
       }).join('');
       if (sys) body = (grouped ? catHeading('gear', '', t('items.autoGroup'), null, ncols) : '') + sys + body;
     }
@@ -1093,6 +1101,27 @@
       '<div class="modalfooter">' + (isNew ? '' : '<button type="button" class="btn danger" data-act="deleteFromModal" data-type="' + type + '" data-id="' + esc(id) + '">' + esc(t('btn.delete')) + '</button><button type="button" class="btn light" data-act="duplicate" data-type="' + type + '" data-id="' + esc(id) + '">⧉ ' + esc(t('btn.duplicate')) + '</button><span class="spacer"></span>') +
       '<button type="button" class="btn light" data-act="closeModal">' + esc(t('btn.cancel')) + '</button><button type="submit" class="btn">' + esc(t('btn.save')) + '</button></div></form>';
     openModal(html);
+  }
+  // Automatic lines (water, heating gas, batteries): only the "already at home" box. Water/gas in litres (gal in Imperial), batteries in pieces.
+  function sysFactor(l) { return imp() && (mkey(l.unit) === 'L' || mkey(l.unit) === 'Lgas') ? 1 / 3.78541 : 1; }
+  function editSystem(id) {
+    var l = find(systemLines(), function (x) { return x.id === id; }); if (!l) return;
+    var f = sysFactor(l), round = function (v) { return f === 1 ? Math.round(v) : Math.round(v * f * 10) / 10; };
+    var h = num(data.specialHave[id]), n = round(l.pack), u = f === 1 ? tx(l.unit) : (mkey(l.unit) === 'Lgas' ? t('unit.galGas') : 'gal');
+    openModal('<h3>' + esc(l.name) + '</h3><form id="sysHaveForm" data-id="' + esc(id) + '">' +
+      '<div class="havebox"><span class="hbtn' + (h >= l.pack ? ' on' : h > 0 ? ' part' : '') + '" aria-hidden="true"></span><label class="hb-title" for="haveIn">' + esc(t('have.title')) + '</label>' +
+      '<input id="haveIn" type="number" name="have" min="0" step="' + (f === 1 ? 1 : 0.1) + '" inputmode="decimal" data-act="haveInput" data-need="' + n + '" value="' + round(h) + '">' +
+      '<span class="hb-of">' + esc(t('have.of', { x: nfmt(n, 1) + ' ' + u })) + '</span><span class="hb-state">' + esc(haveState(round(h), n)) + '</span>' +
+      '<div class="hb-hint">' + esc(t('have.hintAuto')) + '</div></div>' +
+      '<div class="modalfooter"><button type="button" class="btn light" data-act="closeModal">' + esc(t('btn.cancel')) + '</button><button type="submit" class="btn">' + esc(t('btn.save')) + '</button></div></form>');
+  }
+  function submitSysHave(form) {
+    var id = form.getAttribute('data-id'), l = find(systemLines(), function (x) { return x.id === id; }); if (!l) { closeModal(); return; }
+    var v = Math.max(0, num(form.elements.have.value)) / sysFactor(l);
+    if (Math.abs(v - l.pack) < 0.06 / sysFactor(l)) v = l.pack; // a rounded gallon value that means "all"
+    data.specialHave[id] = Math.round(v * 100) / 100;
+    if (data.specialHave[id] >= l.pack) data.specialOwned[id] = true; else delete data.specialOwned[id];
+    save(); closeModal(); render();
   }
   function haveState(h, n) { return h >= n ? t('have.done') : t('have.left', { n: nfmt(n - h) }); }
   function submitItem(form) {
@@ -1355,7 +1384,7 @@
     o.contacts = clone(DEFAULTS.contacts); o.iceContact = { name: '', phone: '' };
     o.planning.forEach(function (p) { p.done = false; p.review = ''; });
     o.food.forEach(function (x) { x.owned = false; delete x.have; }); o.gear.forEach(function (x) { x.owned = false; delete x.have; });
-    o.specialOwned = {}; o.trash = [];
+    o.specialOwned = {}; o.specialHave = {}; o.trash = [];
     return o;
   }
   function publishDefaults() {
@@ -1590,6 +1619,7 @@
     reset: function () { if (!confirm(t('confirm.reset'))) return; data = normalize(clone(DEFAULTS)); save(); render(); },
     publish: publishDefaults,
     copyBtc: function () { copyText(BTC_ADDR); },
+    editSystem: function (el) { editSystem(el.getAttribute('data-id')); },
     unitSys: function (el) { unitSys = el.getAttribute('data-id') === 'imperial' ? 'imperial' : 'metric'; storeSet(UNITSKEY, unitSys); render(); },
     donateTab: function (el) { donateTab = el.getAttribute('data-id'); donate(); }
   };
@@ -1618,7 +1648,7 @@
     else if (act === 'shopSearch') { shopSearch = el.value; keepFocus(function () { render(); }, 'shopSearch'); }
     else if (act === 'taskSearch') filterTasks(el.value);
     else if (act === 'haveInput') {
-      var hv = Math.max(0, Math.round(num(el.value))), hn2 = num(el.getAttribute('data-need')), box = el.parentNode;
+      var hv = Math.max(0, num(el.value)), hn2 = num(el.getAttribute('data-need')), box = el.parentNode;
       box.querySelector('.hb-state').textContent = haveState(hv, hn2);
       box.querySelector('.hbtn').className = 'hbtn' + (hv >= hn2 ? ' on' : hv > 0 ? ' part' : '');
     }
@@ -1639,10 +1669,10 @@
     else if (act === 'hideDonateAsk') storeSet(DONATEASKKEY, el.checked ? '0' : '1');
     else if (act === 'toggleProGear') { data.proGearEnabled = el.checked; if (!el.checked && view.sort === 'pro') view.sort = 'category'; save(); render(); }
     else if (act === 'own') { var ot = el.getAttribute('data-type'), x = find(data[ot], function (y) { return y.id === el.getAttribute('data-id'); }); if (x) { var wasPart = !!haveLeft(ot, x); x.owned = el.checked; x.have = el.checked ? packsNeeded(ot, x) : 0; save(); if (wasPart) { refreshTable(); return; } var tr = el.closest ? el.closest('tr') : null; if (tr) tr.classList.toggle('owned', el.checked); if (el.parentNode && el.parentNode.classList) el.parentNode.classList.toggle('on', el.checked); } }
-    else if (act === 'ownSystem') { if (el.checked) data.specialOwned[el.getAttribute('data-id')] = true; else delete data.specialOwned[el.getAttribute('data-id')]; save(); var trs = el.closest ? el.closest('tr') : null; if (trs) trs.classList.toggle('owned', el.checked); if (el.parentNode && el.parentNode.classList) el.parentNode.classList.toggle('on', el.checked); }
+    else if (act === 'ownSystem') { var sid = el.getAttribute('data-id'), sline = find(systemLines(), function (l) { return l.id === sid; }), sPart = sline && sysLeft(sline); if (el.checked) data.specialOwned[sid] = true; else delete data.specialOwned[sid]; data.specialHave[sid] = el.checked && sline ? sline.pack : 0; if (sPart) { save(); refreshTable(); return; } save(); var trs = el.closest ? el.closest('tr') : null; if (trs) trs.classList.toggle('owned', el.checked); if (el.parentNode && el.parentNode.classList) el.parentNode.classList.toggle('on', el.checked); }
     else if (act === 'shopCheck') {
       var type = el.getAttribute('data-type'), id = el.getAttribute('data-id');
-      if (type === 'system') data.specialOwned[id] = true; else { var it = find(data[type], function (y) { return y.id === id; }); if (it) { it.owned = true; it.have = packsNeeded(type, it); } }
+      if (type === 'system') { data.specialOwned[id] = true; var shl = find(systemLines(), function (l) { return l.id === id; }); if (shl) data.specialHave[id] = shl.pack; } else { var it = find(data[type], function (y) { return y.id === id; }); if (it) { it.owned = true; it.have = packsNeeded(type, it); } }
       save(); render();
     }
     else if (act === 'shopSort') { shopSort = el.value; storeSet(SHOPSORTKEY, shopSort); render(); }
@@ -1659,6 +1689,7 @@
   document.addEventListener('submit', function (e) {
     var f = e.target; e.preventDefault();
     if (f.id === 'itemForm') submitItem(f);
+    else if (f.id === 'sysHaveForm') submitSysHave(f);
     else if (f.id === 'setupForm') submitSetup(f);
     else if (f.id === 'taskForm') submitTask(f);
     else if (f.getAttribute('data-form') === 'addCategory') {
